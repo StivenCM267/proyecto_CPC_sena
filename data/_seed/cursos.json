@@ -1,0 +1,22 @@
+[
+  {
+    "id_curso": 1,
+    "nombre_curso": "11-A",
+    "id_colegio_curso": 1
+  },
+  {
+    "id_curso": 3,
+    "nombre_curso": "11-A",
+    "id_colegio_curso": 2
+  },
+  {
+    "id_curso": 2,
+    "nombre_curso": "11-B",
+    "id_colegio_curso": 1
+  },
+  {
+    "id_curso": 4,
+    "nombre_curso": "11-B",
+    "id_colegio_curso": 2
+  }
+]

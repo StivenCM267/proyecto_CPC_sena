@@ -1,0 +1,11 @@
+[
+  {
+    "id_venta": 1,
+    "id_cotizacion_venta": 1,
+    "fecha_venta": "2026-08-06 11:24:17",
+    "id_usuario_venta": 1,
+    "id_metodo_pago_venta": 1,
+    "id_estado_venta": 3,
+    "id_colegio_venta": 1
+  }
+]

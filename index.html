@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CPC Turismo - Explorando Colombia con pasión. Planes turísticos, Prom 11, excursiones y más.">
+  <title>CPC Turismo — Explora Colombia con nosotros</title>
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tutorial.css">
+  <link rel="stylesheet" href="css/cpc-account.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       1. HEADER STICKY
+  ══════════════════════════════════════ -->
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="header-inner">
+
+      <!-- Logo -->
+      <a href="#inicio" class="header-logo" aria-label="CPC Turismo - Inicio">
+        <div class="logo-mark" aria-hidden="true"><img src="imagenes/cpc_logo.png"></div>
+        <div class="logo-info">
+          <span class="logo-text">CAMINANTES POR COLOMBIA</span>
+          <span class="logo-tagline">Explora Colombia con nosotros</span>
+        </div>
+      </a>
+
+      <!-- Navegación principal -->
+      <nav class="header-nav" id="mainNav" role="navigation" aria-label="Navegación principal">
+        <a href="#inicio"          class="nav-link active" data-section="inicio">Inicio</a>
+        <a href="#informacion"    class="nav-link" data-section="informacion" id="navInfoBtn">Información</a>
+        <a href="catalogo.html"           class="nav-link" data-section="planes">Planes</a>
+        <a href="#contacto"       class="nav-link" data-section="contacto">Contacto</a>
+      </nav>
+
+      <!-- Acciones -->
+      <div class="header-actions" id="headerAccountArea">
+        <button type="button" class="account-btn" onclick="location.href='login.html'"><i class="ti ti-user-circle"></i> <span>Mi cuenta</span></button>
+      </div>
+
+      <!-- Hamburger (móvil) -->
+      <button class="hamburger" id="hamburger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+      </button>
+    </div>
+
+    <!-- Menú móvil overlay -->
+    <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menú de navegación" hidden>
+      <nav class="mobile-nav" aria-label="Navegación móvil">
+        <a href="#inicio"         class="mobile-link" data-section="inicio">Inicio</a>
+        <a href="#informacion"   class="mobile-link" data-section="informacion" id="mobileInfoBtn">Información</a>
+        <a href="catalogo.html"          class="mobile-link" data-section="planes">Planes</a>
+        <a href="#contacto"      class="mobile-link" data-section="contacto">Contacto</a>
+      </nav>
+      <div class="mobile-actions" id="mobileAccountArea">
+        <button class="btn-ghost-lg" onclick="window.location.href='login.html'"><i class="ti ti-user-circle"></i> Mi cuenta</button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ══════════════════════════════════════
+       2. HERO FULLSCREEN (CARRUSEL)
+  ══════════════════════════════════════ -->
+  <section class="hero-section" id="inicio" aria-label="Hero principal">
+
+    <!-- Slides de fondo — soporta video (.mp4/.webm) e imagen desde carpeta imagenes/
+         Para usar un VIDEO: data-video="imagenes/mi_video.mp4"
+         Para usar una IMAGEN: data-img="imagenes/mi_foto.jpg"
+         Los videos tienen PREFERENCIA; si hay video se ignora la imagen.
+         Si ninguno, se usa el fallback de background-image definido en style.
+    -->
+    <div class="hero-slides" id="heroSlides" aria-live="polite">
+      <div class="hero-slide active" data-slide="0"
+           data-video="./imagenes/video2.mp4"
+           data-img=""
+           data-fallback=""
+           aria-hidden="false"></div>
+      <div class="hero-slide" data-slide="1"
+           data-video="./imagenes/video3.mp4"
+           data-img=""
+           data-fallback=""
+           aria-hidden="true"></div>
+      <div class="hero-slide" data-slide="2"
+           data-video="./imagenes/video4.mp4"
+           data-img=""
+           data-fallback=""
+           aria-hidden="true"></div>
+      <div class="hero-slide" data-slide="3"
+           data-video="./imagenes/video1.mp4"
+           data-img=""
+           data-fallback=""
+           aria-hidden="true"></div>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <div class="hero-container">
+
+      <!-- Contenido principal -->
+      <div class="hero-content" data-aos="fade-up">
+        <span class="hero-badge">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <span id="heroBadgeText">Destino activo: Valledupar</span>
+        </span>
+
+        <h1 class="hero-title">
+          Momentos Unicos <span class="hero-accent">RECUERDOS</span><br>
+          PASIEMPRE
+        </h1>
+        <p class="hero-sub">
+          Experiencias inolvidables, planes memorables<br>
+          y aventuras que duran toda la vida.
+        </p>
+
+        <!-- Contadores -->
+        <div class="hero-counters" role="region" aria-label="Estadísticas">
+          <div class="counter">
+            <div class="counter-num" data-target="12000" data-suffix="k+">0k+</div>
+            <div class="counter-label">Excursionistas</div>
+          </div>
+          <div class="counter">
+            <div class="counter-num" data-target="48">0</div>
+            <div class="counter-label">Destinos</div>
+          </div>
+          <div class="counter">
+            <div class="counter-num" data-target="20">0</div>
+            <div class="counter-label">Años</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Miniaturas de slides (lateral) -->
+      <div class="hero-thumbs" role="tablist" aria-label="Seleccionar destino del carrusel">
+        <button class="slide-thumb active" data-slide="0" role="tab" aria-selected="true" aria-controls="heroSlides">
+          <i class="ti ti-building-lighthouse" aria-hidden="true"></i>
+          <span>Valledupar</span>
+        </button>
+        <button class="slide-thumb" data-slide="1" role="tab" aria-selected="false" aria-controls="heroSlides">
+          <i class="ti ti-trees" aria-hidden="true"></i>
+          <span>Cartagena</span>
+        </button>
+        <button class="slide-thumb" data-slide="2" role="tab" aria-selected="false" aria-controls="heroSlides">
+          <i class="ti ti-waves" aria-hidden="true"></i>
+          <span>Barranquilla</span>
+        </button>
+        <button class="slide-thumb" data-slide="3" role="tab" aria-selected="false" aria-controls="heroSlides">
+          <i class="ti ti-sunset" aria-hidden="true"></i>
+          <span>Santa Marta</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicador de scroll -->
+    <div class="scroll-down-hint" aria-hidden="true">
+      <div class="scroll-dot"></div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       3. INFORMACIÓN
+  ══════════════════════════════════════ -->
+  <section class="section info-section" id="informacion" aria-labelledby="info-heading">
+    <div class="container">
+      <div class="section-header" data-aos="fade-up">
+        <span class="section-eyebrow">Sobre nosotros</span>
+        <h2 class="section-title" id="info-heading">Conoce las mejores Excursiones, Deportes Extremos y Destinos de Colombia</h2>
+        <p class="section-sub">Conoce nuestra historia, y vive la adrenalina al maximo</p>
+      </div>
+    </div>
+
+    <!-- Carrusel de cards foto-estilo — fuera del .container para ancho completo -->
+    <div class="info-carousel-wrapper" data-aos="fade-up" data-aos-delay="100" aria-label="Carrusel de información">
+
+      <!-- Botón anterior -->
+      <button class="info-carousel-btn info-carousel-btn--prev" id="infoCarouselPrev" type="button" aria-label="Tarjeta anterior">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+
+      <!-- Track deslizable -->
+      <div class="info-carousel-viewport" id="infoCarouselViewport">
+        <div class="info-photo-grid info-carousel-track" id="infoCarouselTrack">
+
+            <!-- Tarjeta 1: Historia -->
+            <div class="info-photo-card" data-info="historia" role="button" tabindex="0" aria-label="Ver información sobre nuestra historia">
+              <div class="ipc-photo">
+                <img src="imagenes/historia.png" alt="Foto Historia CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,30 C30,5 60,55 100,25 C140,-5 170,50 210,20 C250,-10 280,45 320,15 C355,-10 380,40 400,20 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Historia</span>
+                <h3 class="ipc-title">Nuestra Historia</h3> 
+                <p class="ipc-desc">20 años explorando Colombia con pasión, llevando miles de viajeros a descubrir sus rincones más mágicos.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 2: Misión -->
+            <div class="info-photo-card" data-info="mision" role="button" tabindex="0" aria-label="Ver información sobre nuestra misión">
+              <div class="ipc-photo">
+                <img src="imagenes/mision.png" alt="Foto Misión CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,20 C40,50 70,0 110,35 C145,60 175,10 215,40 C255,65 285,5 325,30 C360,52 385,15 400,30 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Misión</span>
+                <h3 class="ipc-title">Nuestra Misión</h3>
+                <p class="ipc-desc">Crear experiencias únicas que conecten a las personas con la riqueza natural y cultural de Colombia.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 3: Equipo -->
+            <div class="info-photo-card" data-info="equipo" role="button" tabindex="0" aria-label="Ver información sobre nuestro equipo">
+              <div class="ipc-photo">
+                <img src="imagenes/equipo.png" alt="Foto Equipo CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,40 C35,10 65,55 105,20 C140,-5 165,45 205,15 C245,-10 275,50 315,22 C350,-2 378,42 400,18 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Equipo</span>
+                <h3 class="ipc-title">Nuestro Equipo</h3>
+                <p class="ipc-desc">Guías certificados, expertos en logística y apasionados por el turismo que harán tu viaje perfecto.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 4: Valores -->
+            <div class="info-photo-card" data-info="valores" role="button" tabindex="0" aria-label="Ver información sobre nuestros valores">
+              <div class="ipc-photo">
+                <img src="imagenes/valores.png" alt="Foto Valores CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,25 C25,50 55,5 95,35 C130,60 160,8 200,32 C240,56 270,10 310,28 C345,44 375,12 400,22 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Valores</span>
+                <h3 class="ipc-title">Nuestros Valores</h3>
+                <p class="ipc-desc">Responsabilidad, respeto por la naturaleza, autenticidad y compromiso con cada viajero que confía en nosotros.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 5: Alianzas -->
+            <div class="info-photo-card" data-info="alianzas" role="button" tabindex="0" aria-label="Ver información sobre nuestras alianzas">
+              <div class="ipc-photo">
+                <img src="imagenes/alianza.png" alt="Foto Alianzas CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,35 C30,8 60,50 100,18 C135,-8 165,42 205,12 C245,-14 278,48 318,20 C352,-4 380,38 400,15 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Alianzas</span>
+                <h3 class="ipc-title">Nuestras Alianzas</h3>
+                <p class="ipc-desc">Más de 280 colegios e instituciones educativas confían en CPC Turismo para sus excursiones y viajes escolares.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 6: Sostenibilidad -->
+            <div class="info-photo-card" data-info="sostenibilidad" role="button" tabindex="0" aria-label="Ver información sobre sostenibilidad">
+              <div class="ipc-photo">
+                <img src="imagenes/sostenible.png" alt="Foto Sostenibilidad CPC Turismo" class="ipc-img">
+              </div>
+              <div class="ipc-tear" aria-hidden="true">
+                <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0,15 C35,42 65,2 105,30 C140,55 172,5 212,28 C252,50 282,8 322,34 C357,56 382,18 400,28 L400,60 L0,60 Z" fill="#0C1E3E"/>
+                </svg>
+              </div>
+              <div class="ipc-body">
+                <span class="ipc-tag">Sostenibilidad</span>
+                <h3 class="ipc-title">Turismo Sostenible</h3>
+                <p class="ipc-desc">Cada plan que diseñamos incluye prácticas de turismo responsable que preservan los ecosistemas únicos de Colombia.</p>
+                <button class="ipc-btn" type="button">Ver más <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+        </div>
+      </div>
+
+      <!-- Botón siguiente -->
+      <button class="info-carousel-btn info-carousel-btn--next" id="infoCarouselNext" type="button" aria-label="Tarjeta siguiente">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+
+      <!-- Dots de paginación -->
+      <div class="info-carousel-dots" id="infoCarouselDots" role="tablist" aria-label="Páginas del carrusel"></div>
+
+    </div>
+
+  </section>
+
+  <!-- Modal de Información -->
+  <div class="info-modal-overlay" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" hidden>
+    <div class="info-modal-box">
+      <button class="info-modal-close" type="button" id="infoModalClose" aria-label="Cerrar modal de información">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="info-modal-img" id="infoModalImg"></div>
+      <div class="info-modal-content">
+        <span class="info-modal-tag" id="infoModalTag"></span>
+        <h3 class="info-modal-title" id="infoModalTitle"></h3>
+        <p class="info-modal-desc" id="infoModalDesc"></p>
+        <div class="info-modal-facts" id="infoModalFacts"></div>
+        <button class="info-modal-cta" type="button" id="infoModalCta">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Contáctanos ahora
+        </button>
+      </div>
+    </div>
+  </div>s
+
+  <!-- ══════════════════════════════════════
+       6. PLANES DESTACADOS
+  ══════════════════════════════════════ -->
+  <section class="section planes-dest-section" id="planes" aria-labelledby="planes-dest-heading">
+    <div class="container">
+
+      <div class="section-header" data-aos="fade-up">
+        <span class="section-eyebrow">Nuestros planes</span>
+        <h2 class="section-title" id="planes-dest-heading">Planes destacados</h2>
+        <p class="section-sub">Una muestra de lo que te espera — el catálogo completo tiene mucho más para cotizar</p>
+      </div>
+
+      <div id="planesDestacadosWrap" data-aos="fade-up">
+        <!-- Se llena dinámicamente desde js/script.js (initPlanesDestacados),
+             leyendo los planes reales del catálogo (misma "BD" que usa el
+             panel de administración), para no duplicar información a mano
+             en dos lugares distintos. -->
+      </div>
+
+      <div class="section-cta" data-aos="fade-up">
+        <button class="btn-primary" type="button" onclick="location.href='catalogo.html'"><i class="ti ti-compass"></i> Ver todos los planes</button>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       7. CONTACTO (REDISEÑADO)
+  ══════════════════════════════════════ -->
+  <section class="section contact-section" id="contacto" aria-labelledby="contact-heading">
+
+    <!-- Fondo decorativo con ondas -->
+    <div class="contact-bg-deco" aria-hidden="true">
+      <svg class="contact-wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C240,110 480,10 720,60 C960,110 1200,10 1440,60 L1440,0 L0,0 Z" fill="#F4F6F9"/>
+      </svg>
+      <div class="contact-bg-blob contact-bg-blob--1" aria-hidden="true"></div>
+      <div class="contact-bg-blob contact-bg-blob--2" aria-hidden="true"></div>
+    </div>
+
+    <div class="container">
+
+      <!-- Encabezado de sección -->
+      <div class="section-header" data-aos="fade-up">
+        <span class="section-eyebrow">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          Contáctanos
+        </span>
+        <h2 class="section-title" id="contact-heading">Hablemos de tu próxima aventura</h2>
+        <p class="section-sub">Estamos listos para ayudarte a planear la experiencia perfecta. Escríbenos, llámanos o visítanos.</p>
+      </div>
+
+      <!-- ── TARJETAS DE INFORMACIÓN RÁPIDA ── -->
+      <div class="contact-info-strip" data-aos="fade-up" data-aos-delay="100">
+
+        <!-- Correo -->
+        <a href="mailto:caminates.col@gmail.com" class="cinfo-card" aria-label="Enviar correo electrónico">
+          <div class="cinfo-icon cinfo-icon--blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <div class="cinfo-body">
+            <span class="cinfo-label">Correo electrónico</span>
+            <span class="cinfo-value">kevinwas038@gmail.com</span>
+          </div>
+          <svg class="cinfo-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+
+        <!-- Teléfono / WhatsApp -->
+        <a href="https://w.app/k0myt7" class="cinfo-card" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+          <div class="cinfo-icon cinfo-icon--green">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          </div>
+          <div class="cinfo-body">
+            <span class="cinfo-label">Teléfono / WhatsApp</span>
+            <span class="cinfo-value">+57 319 3288672</span>
+          </div>
+          <svg class="cinfo-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+
+        <!-- Dirección -->
+        <div class="cinfo-card cinfo-card--static" aria-label="Dirección de oficina">
+          <div class="cinfo-icon cinfo-icon--yellow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="cinfo-body">
+            <span class="cinfo-label">Dirección</span>
+            <span class="cinfo-value">Bogotá, Colombia</span>
+          </div>
+          <svg class="cinfo-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+
+        <!-- Horario -->
+        <div class="cinfo-card cinfo-card--static" aria-label="Horario de atención">
+          <div class="cinfo-icon cinfo-icon--red">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="cinfo-body">
+            <span class="cinfo-label">Horario de atención</span>
+            <span class="cinfo-value">Lun–Dom · 7am – 9pm</span>
+          </div>
+          <span class="cinfo-badge-live" aria-label="Disponible ahora">En línea</span>
+        </div>
+
+      </div>
+
+      <!-- ── GRID PRINCIPAL ── -->
+      <div class="contact-main-grid" data-aos="fade-up" data-aos-delay="150">
+
+        <!-- COLUMNA IZQUIERDA: Formulario -->
+        <div class="contact-form-card">
+          <div class="form-card-header">
+            <div class="form-card-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </div>
+            <div>
+              <div class="form-title">Envíanos un mensaje</div>
+              <p class="form-subtitle">Te respondemos en menos de 24 horas</p>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contactForm" novalidate aria-label="Formulario de contacto">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="contactNombre">
+                  <i class="ti ti-user" aria-hidden="true"></i>
+                  Nombre completo <span class="form-required" aria-hidden="true">*</span>
+                </label>
+                <div class="form-input-wrap">
+                  <input class="form-input" id="contactNombre" type="text"
+                    placeholder="Ej: María García López"
+                    required autocomplete="name" aria-required="true">
+                  <i class="ti ti-check form-input-check" aria-hidden="true"></i>
+                </div>
+                <span class="form-error" id="nombreError" role="alert" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactEmail">
+                  <i class="ti ti-mail" aria-hidden="true"></i>
+                  Correo electrónico <span class="form-required" aria-hidden="true">*</span>
+                </label>
+                <div class="form-input-wrap">
+                  <input class="form-input" id="contactEmail" type="email"
+                    placeholder="tu@correo.com"
+                    required autocomplete="email" aria-required="true">
+                  <i class="ti ti-check form-input-check" aria-hidden="true"></i>
+                </div>
+                <span class="form-error" id="emailError" role="alert" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contactAsunto">
+                <i class="ti ti-tag" aria-hidden="true"></i>
+                Asunto <span class="form-required" aria-hidden="true">*</span>
+              </label>
+              <div class="form-input-wrap">
+                <select class="form-input form-select" id="contactAsunto" required aria-required="true">
+                  <option value="" disabled selected>Selecciona el motivo de contacto</option>
+                  <option value="cotizacion">💰 Solicitar cotización de plan</option>
+                  <option value="prom11">🎓 Información Prom 11</option>
+                  <option value="excursion">🏔️ Excursiones y aventura</option>
+                  <option value="bicilogistica">🚴 BiciLogística</option>
+                  <option value="grupos">👥 Planes para grupos</option>
+                  <option value="otro">💬 Otro motivo</option>
+                </select>
+                <i class="ti ti-chevron-down form-select-arrow" aria-hidden="true"></i>
+              </div>
+              <span class="form-error" id="asuntoError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contactMsg">
+                <i class="ti ti-message" aria-hidden="true"></i>
+                Mensaje <span class="form-required" aria-hidden="true">*</span>
+              </label>
+              <div class="form-input-wrap form-textarea-wrap">
+                <textarea class="form-input form-textarea" id="contactMsg"
+                  placeholder="Cuéntanos sobre tu viaje ideal: destino, fechas, número de personas, presupuesto…"
+                  required rows="4" aria-required="true" maxlength="600"></textarea>
+                <span class="form-char-count" id="charCount" aria-live="polite">0 / 600</span>
+              </div>
+              <span class="form-error" id="msgError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Accesos rápidos sociales dentro del formulario -->
+            <div class="form-social-row" aria-label="O contáctanos directamente por">
+              <span class="form-social-label">O escríbenos directo:</span>
+              <a href="https://w.app/k0myt7" class="form-social-btn form-social-btn--wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                WhatsApp
+              </a>
+              <a href="mailto:caminates.col@gmail.com" class="form-social-btn form-social-btn--mail" aria-label="Correo electrónico">
+                <i class="ti ti-mail" aria-hidden="true"></i>
+                Email
+              </a>
+              <a href="#" class="form-social-btn form-social-btn--ig" aria-label="Instagram">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                Instagram
+              </a>
+            </div>
+
+            <button class="btn-send" type="submit" id="btnSend" aria-label="Enviar mensaje de contacto">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Enviar mensaje
+              <span class="btn-send-shimmer" aria-hidden="true"></span>
+            </button>
+
+            <div class="form-success" id="formSuccess" role="status" aria-live="polite" hidden>
+              <div class="form-success-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+              </div>
+              <div>
+                <strong>¡Mensaje enviado con éxito!</strong>
+                <p>Nos pondremos en contacto contigo en menos de 24 horas. ¡Gracias por escribirnos!</p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- COLUMNA DERECHA: Extras -->
+        <div class="contact-extras">
+
+          <!-- WhatsApp CTA mejorado -->
+          <a href="https://w.app/k0myt7" class="whatsapp-card" target="_blank" rel="noopener noreferrer"
+             aria-label="Chatear con CPC Turismo en WhatsApp">
+            <div class="wa-pulse-ring" aria-hidden="true"></div>
+            <div class="wa-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            </div>
+            <div class="wa-text">
+              <div class="wa-title">Chat en WhatsApp</div>
+              <div class="wa-sub">Respuesta inmediata · Lun–Dom 7am–9pm</div>
+            </div>
+            <div class="wa-cta-badge" aria-hidden="true">Abrir chat</div>
+            <svg class="wa-arrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+
+          <!-- FAQ mejorado -->
+          <div class="faq-card" role="region" aria-labelledby="faq-heading">
+            <div class="faq-title" id="faq-heading">
+              <div class="faq-title-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              Preguntas frecuentes
+            </div>
+
+            <div class="faq-item" data-faq="0" tabindex="0" role="button" aria-expanded="false" aria-controls="faqAnswer0">
+              <span class="faq-q">¿Qué incluye el plan padrino?</span>
+              <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="faq-answer" id="faqAnswer0" hidden>
+              El Plan Padrino incluye financiación en cuotas, coordinador exclusivo, seguro viajero, transporte y alojamiento en hoteles seleccionados.
+            </div>
+
+            <div class="faq-item" data-faq="1" tabindex="0" role="button" aria-expanded="false" aria-controls="faqAnswer1">
+              <span class="faq-q">¿Puedo cancelar mi reserva?</span>
+              <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="faq-answer" id="faqAnswer1" hidden>
+              Sí, puedes cancelar hasta 15 días antes del viaje con reembolso del 80%. Menos de 15 días aplica política especial según el plan.
+            </div>
+
+            <div class="faq-item" data-faq="2" tabindex="0" role="button" aria-expanded="false" aria-controls="faqAnswer2">
+              <span class="faq-q">¿Qué documentos necesito?</span>
+              <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="faq-answer" id="faqAnswer2" hidden>
+              Cédula de ciudadanía o tarjeta de identidad vigente, y para San Andrés tarjeta de turismo disponible en el aeropuerto.
+            </div>
+
+            <div class="faq-item faq-item--last" data-faq="3" tabindex="0" role="button" aria-expanded="false" aria-controls="faqAnswer3">
+              <span class="faq-q">¿Hay planes para grupos grandes?</span>
+              <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="faq-answer faq-answer--last" id="faqAnswer3" hidden>
+              ¡Claro! Tenemos planes especiales para grupos de 20 a 200 personas con descuentos exclusivos y coordinador dedicado.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           NEWSLETTER — BLOQUE DESTACADO
+      ══════════════════════════════════════ -->
+      <div class="newsletter-section" data-aos="fade-up" data-aos-delay="200" role="region" aria-labelledby="nl-heading">
+
+        <div class="newsletter-deco" aria-hidden="true">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="nl-deco-svg nl-deco-svg--1">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(245,166,35,0.15)" stroke-width="2"/>
+            <circle cx="100" cy="100" r="50" fill="none" stroke="rgba(245,166,35,0.1)" stroke-width="1"/>
+          </svg>
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="nl-deco-svg nl-deco-svg--2">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+          </svg>
+          <div class="nl-deco-icon nl-deco-icon--1" aria-hidden="true">✈️</div>
+          <div class="nl-deco-icon nl-deco-icon--2" aria-hidden="true">🗺️</div>
+          <div class="nl-deco-icon nl-deco-icon--3" aria-hidden="true">⛰️</div>
+        </div>
+
+        <div class="newsletter-inner">
+
+          <!-- Izquierda: Copy -->
+          <div class="nl-copy">
+            <span class="nl-eyebrow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+              Newsletter CPC Turismo
+            </span>
+            <h3 class="nl-title" id="nl-heading">
+              Recibe los mejores destinos<br>
+              <span class="nl-title-accent">directamente en tu bandeja</span>
+            </h3>
+            <p class="nl-desc">Únete a más de <strong>1.000 viajeros</strong> que ya reciben nuestras novedades cada semana.</p>
+
+            <ul class="nl-benefits" aria-label="Beneficios de suscripción">
+              <li class="nl-benefit">
+                <span class="nl-benefit-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.25l-2.122 2.122a3 3 0 1 0 4.243 4.243L13.243 18.5M14.75 9.75l2.122-2.122a3 3 0 1 0-4.243-4.243L10.757 5.5"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
+                <span>Promociones y descuentos exclusivos para suscriptores</span>
+              </li>
+              <li class="nl-benefit">
+                <span class="nl-benefit-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+                <span>Nuevos destinos y planes antes que nadie</span>
+              </li>
+              <li class="nl-benefit">
+                <span class="nl-benefit-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                <span>Fotos, guías y contenido especial de viajes</span>
+              </li>
+              <li class="nl-benefit">
+                <span class="nl-benefit-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+                <span>Novedades del sitio y actualizaciones de planes</span>
+              </li>
+            </ul>
+
+            <p class="nl-privacy">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Sin spam. Puedes darte de baja en cualquier momento.
+            </p>
+          </div>
+
+          <!-- Derecha: Formulario -->
+          <div class="nl-form-block">
+            <div class="nl-form-card">
+              <div class="nl-form-header" aria-hidden="true">
+                <div class="nl-envelope-anim">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><polyline points="2 6 12 13 22 6"/></svg>
+                </div>
+                <span>¡Suscríbete gratis!</span>
+              </div>
+
+              <form class="nl-form" id="nlForm" novalidate aria-label="Formulario de suscripción al newsletter">
+                <div class="nl-field-group">
+                  <label class="nl-field-label" for="nlNombre">Tu nombre</label>
+                  <input class="nl-input" id="nlNombre" type="text"
+                    placeholder="Ej: Juan Pérez"
+                    autocomplete="given-name"
+                    aria-label="Nombre para newsletter">
+                </div>
+                <div class="nl-field-group">
+                  <label class="nl-field-label" for="nlEmail">
+                    Correo electrónico <span aria-hidden="true">*</span>
+                  </label>
+                  <input class="nl-input" id="nlEmail" type="email"
+                    placeholder="tu@correo.com"
+                    required autocomplete="email"
+                    aria-label="Correo electrónico para newsletter"
+                    aria-required="true">
+                  <span class="nl-input-error" id="nlEmailError" role="alert" aria-live="polite"></span>
+                </div>
+
+                <button class="nl-btn" type="submit" aria-label="Suscribirse al newsletter">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+                  Suscribirme ahora
+                  <span class="nl-btn-shine" aria-hidden="true"></span>
+                </button>
+
+                <p class="nl-form-note">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Más de 1.000 viajeros ya están suscritos
+                </p>
+              </form>
+
+              <div class="nl-success" id="nlSuccess" role="status" aria-live="polite" hidden>
+                <div class="nl-success-icon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+                </div>
+                <div class="nl-success-text">
+                  <strong>¡Bienvenido/a a bordo! 🎉</strong>
+                  <p>Revisa tu bandeja de entrada para confirmar tu suscripción.</p>
+                </div>
+              </div>  
+            </div>
+
+
+          </div>
+
+        </div>
+      </div><!-- /newsletter-section -->
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       8. FOOTER
+  ══════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo" aria-label="Pie de página">
+    <div class="footer-inner">
+
+      <div class="footer-grid">
+
+        <!-- Columna 1: Info -->
+        <div class="footer-col footer-col--brand">
+          <div class="footer-logo" aria-label="CPC Turismo">
+            <div class="logo-mark" aria-hidden="true">
+            <img src="imagenes/cpc_logo.png" alt="CPC Turismo">
+        </div>
+
+        <div class="logo-info">
+          <span class="logo-text">CPC Turismo</span>
+          <span class="logo-tagline">Explora Colombia con nosotros</span>
+        </div>
+      </div>
+          <p class="footer-about">Explorando Colombia con pasión desde 2010. Tu agencia de viajes de confianza.</p>
+          <address class="footer-contact">
+            <a href="mailto:info@cpcturismo.com" class="footer-contact-item">
+              <i class="ti ti-mail" aria-hidden="true"></i> caminates.col@gmail.com
+            </a>
+            <a href="tel:+57 3222323442" class="footer-contact-item">
+              <i class="ti ti-phone" aria-hidden="true"></i> +57 322 2323442
+            </a>
+          </address>
+        </div>
+
+        <!-- Columna 2: Navegación -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-link" aria-hidden="true"></i> Navegación
+          </div>
+          <nav aria-label="Navegación del pie de página">
+            <a href="#inicio"        class="footer-link">Inicio</a>
+            <a href="#informacion"   class="footer-link">Información</a>
+            <a href="#bicilogistica" class="footer-link">BiciLogística</a>
+            <a href="#planes"          class="footer-link">Planes Destacados</a>
+            <a href="#contacto"      class="footer-link">Contacto</a>
+          </nav>
+        </div>
+
+        <!-- Columna 3: Destinos populares -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-map-pin" aria-hidden="true"></i> Destinos populares
+          </div>
+          <nav aria-label="Destinos populares">
+            <a href="#destinos" class="footer-link">San Andrés Islas</a>
+            <a href="#destinos" class="footer-link">Leticia, Amazonas</a>
+            <a href="#destinos" class="footer-link">Buenaventura</a>
+            <a href="#destinos" class="footer-link">Llanos Orientales</a>
+            <a href="#destinos" class="footer-link">Cartagena de Indias</a>
+            <a href="#destinos" class="footer-link">Medellín</a>
+          </nav>
+        </div>
+
+        <!-- Columna 4: Redes + Legal -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-share" aria-hidden="true"></i> Redes sociales
+          </div>
+          <div class="footer-social footer-social--enhanced" role="list">
+            <!-- Facebook -->
+            <a href="#" class="social-btn social-btn--facebook" role="listitem" aria-label="Facebook de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <!-- Instagram -->
+            <a href="#" class="social-btn social-btn--instagram" role="listitem" aria-label="Instagram de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <!-- WhatsApp -->
+            <a href="https://w.app/k0myt7" class="social-btn social-btn--whatsapp" role="listitem" aria-label="WhatsApp de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            </a>
+            <!-- TikTok -->
+            <a href="#" class="social-btn social-btn--tiktok" role="listitem" aria-label="TikTok de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06Z"/></svg>
+            </a>
+            <!-- LinkedIn -->
+            <a href="#" class="social-btn social-btn--linkedin" role="listitem" aria-label="LinkedIn de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </div>
+
+          <div class="footer-col-title" style="margin-top: 1.25rem;">
+            <i class="ti ti-file-text" aria-hidden="true"></i> Legal
+          </div>
+          <nav aria-label="Legal">
+            <a href="#" class="footer-link">Política de privacidad</a>
+            <a href="#" class="footer-link">Términos y condiciones</a>
+            <a href="#" class="footer-link">Política de cookies</a>
+          </nav>
+        </div>
+
+      </div>
+
+      <!-- Footer bottom -->
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 CPC Turismo. Todos los derechos reservados. 3406013</p>
+        <p class="footer-made">
+          Hecho con <i class="ti ti-heart" aria-hidden="true"></i> en Colombia
+        </p>
+        <a href="https://w.app/k0myt7" class="footer-wa-btn" target="_blank" rel="noopener noreferrer" aria-label="Contactar CPC Turismo por WhatsApp">
+          <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+          WhatsApp
+        </a>
+      </div>
+
+    </div>
+  </footer>
+
+<!-- LEO — MASCOTA ASISTENTE VIRTUAL -->
+<div class="leo-wrapper" id="leoWrapper" aria-live="polite">
+  <div class="leo-burbuja" id="leoBurbuja" aria-hidden="true">
+    <span class="leo-burbuja-nombre">¡Soy Leo! 🦁</span>
+    ¿A dónde quieres viajar hoy?
+  </div>
+  <div class="leo-figure" id="leoFigure"
+       role="button" tabindex="0"
+       aria-label="Leo, asistente virtual de CPC Turismo"
+       aria-expanded="false" aria-controls="leoPanel">
+    <div class="leo-pulse" id="leoPulse" aria-hidden="true"></div>
+    <div class="leo-badge" id="leoBadge" aria-label="1 mensaje nuevo">1</div>
+    <img src="imagenes/Mascota_CPC.png" alt="Leo, mascota de CPC Turismo" draggable="false">
+  </div>
+</div>
+
+<div class="leo-panel" id="leoPanel" role="dialog" aria-modal="true" aria-label="Chat con Leo">
+  <div class="leo-panel-header">
+    <div class="leo-avatar-mini" id="leoAvatarMini" aria-hidden="true">
+      <img src="imagenes/Mascota_CPC.png" alt="">
+    </div>
+    <div class="leo-panel-info">
+      <div class="leo-panel-nombre">Leo — Asistente CPC 🦁</div>
+      <div class="leo-panel-estado">
+        <div class="leo-dot" aria-hidden="true"></div>
+        <span class="leo-estado-texto">En línea · responde al instante</span>
+      </div>
+    </div>
+    <button class="leo-cerrar" id="leoCerrar" type="button" aria-label="Cerrar chat">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="leo-sugerencias" id="leoSugerencias" role="list">
+    <button class="leo-chip" type="button" data-msg="¿Cuáles son sus destinos?" role="listitem">🗺️ Destinos</button>
+    <button class="leo-chip" type="button" data-msg="¿Cuánto cuestan los planes?" role="listitem">💰 Precios</button>
+    <button class="leo-chip" type="button" data-msg="Información de Prom 11" role="listitem">🎓 Prom 11</button>
+    <button class="leo-chip" type="button" data-msg="¿Cómo los contacto?" role="listitem">📞 Contacto</button>
+  </div>
+  <div class="leo-body" id="leoBody" role="log" aria-live="polite"></div>
+  <div class="leo-input-row">
+    <input class="leo-input" id="leoInput" type="text" placeholder="Escríbele a Leo..." maxlength="300" aria-label="Mensaje para Leo">
+    <button class="leo-send" id="leoSend" type="button" aria-label="Enviar mensaje">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- Overlay del menú móvil -->
+  <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
+  <script src="js/main.js"></script>
+
+  <script src="js/cpc-seed.js"></script>
+  <script src="js/cpc-afk.js"></script>
+  <script src="js/cpc-account.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/tutorial.js"></script>
+</body>
+</html>

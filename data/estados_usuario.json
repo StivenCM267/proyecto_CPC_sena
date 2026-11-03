@@ -1,0 +1,14 @@
+[
+  {
+    "id_estado_usuario": 1,
+    "descripcion_estado": "Activo"
+  },
+  {
+    "id_estado_usuario": 3,
+    "descripcion_estado": "Bloqueado"
+  },
+  {
+    "id_estado_usuario": 2,
+    "descripcion_estado": "Inactivo"
+  }
+]

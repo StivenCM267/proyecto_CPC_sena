@@ -1,0 +1,58 @@
+[
+  {
+    "id_usuario": 1,
+    "nombres_usuario": "Camila Andrea Restrepo",
+    "correo_usuario": "camila.restrepo@example.com",
+    "contrasena_usuario": "$2b$10$hashexample01",
+    "telefono_usuario": "3011234561",
+    "tipo_documento_usuario": "TI",
+    "numero_documento_usuario": "1002345671",
+    "id_rol_usuario": 2,
+    "id_estado_usuario": 1,
+    "id_colegio_usuario": 1,
+    "id_curso_pertenece_usuario": 1,
+    "fecha_registro_usuario": "2026-08-06 11:24:08"
+  },
+  {
+    "id_usuario": 2,
+    "nombres_usuario": "Juan Sebastián Torres",
+    "correo_usuario": "juan.torres@example.com",
+    "contrasena_usuario": "$2b$10$hashexample02",
+    "telefono_usuario": "3011234562",
+    "tipo_documento_usuario": "TI",
+    "numero_documento_usuario": "1002345672",
+    "id_rol_usuario": 2,
+    "id_estado_usuario": 1,
+    "id_colegio_usuario": 1,
+    "id_curso_pertenece_usuario": 2,
+    "fecha_registro_usuario": "2026-08-06 11:24:08"
+  },
+  {
+    "id_usuario": 3,
+    "nombres_usuario": "Mariana Isabel Cárdenas",
+    "correo_usuario": "mariana.cardenas@example.com",
+    "contrasena_usuario": "$2b$10$hashexample03",
+    "telefono_usuario": "3011234563",
+    "tipo_documento_usuario": "CC",
+    "numero_documento_usuario": "1020456783",
+    "id_rol_usuario": 2,
+    "id_estado_usuario": 1,
+    "id_colegio_usuario": null,
+    "id_curso_pertenece_usuario": null,
+    "fecha_registro_usuario": "2026-08-06 11:24:08"
+  },
+  {
+    "id_usuario": 4,
+    "nombres_usuario": "Diego Alejandro Peña",
+    "correo_usuario": "diego.pena@example.com",
+    "contrasena_usuario": "$2b$10$hashexample04",
+    "telefono_usuario": "3011234570",
+    "tipo_documento_usuario": "CC",
+    "numero_documento_usuario": "1020456790",
+    "id_rol_usuario": 1,
+    "id_estado_usuario": 1,
+    "id_colegio_usuario": null,
+    "id_curso_pertenece_usuario": null,
+    "fecha_registro_usuario": "2026-08-06 11:24:08"
+  }
+]

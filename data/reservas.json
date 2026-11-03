@@ -1,0 +1,51 @@
+[
+  {
+    "id_reserva": 1,
+    "id_detalle_venta_reserva": 1,
+    "fecha_inicio_reserva": "2026-09-10",
+    "fecha_fin_reserva": "2026-09-12",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 2,
+    "id_detalle_venta_reserva": 2,
+    "fecha_inicio_reserva": "2026-09-10",
+    "fecha_fin_reserva": "2026-09-11",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 3,
+    "id_detalle_venta_reserva": 3,
+    "fecha_inicio_reserva": "2026-09-11",
+    "fecha_fin_reserva": "2026-09-11",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 4,
+    "id_detalle_venta_reserva": 4,
+    "fecha_inicio_reserva": "2026-09-12",
+    "fecha_fin_reserva": "2026-09-12",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 5,
+    "id_detalle_venta_reserva": 5,
+    "fecha_inicio_reserva": "2026-09-12",
+    "fecha_fin_reserva": "2026-09-12",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 6,
+    "id_detalle_venta_reserva": 6,
+    "fecha_inicio_reserva": "2026-09-10",
+    "fecha_fin_reserva": "2026-09-12",
+    "estado_reserva": "confirmada"
+  },
+  {
+    "id_reserva": 7,
+    "id_detalle_venta_reserva": 7,
+    "fecha_inicio_reserva": "2026-09-10",
+    "fecha_fin_reserva": "2026-09-10",
+    "estado_reserva": "confirmada"
+  }
+]

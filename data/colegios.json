@@ -1,0 +1,20 @@
+[
+  {
+    "id_colegio": 1,
+    "nombre_colegio": "Colegio San José",
+    "correo_colegio": "contacto@colegiosanjose.edu.co",
+    "tel_colegio": "6041234567",
+    "direccion_colegio": "Calle 45 # 12-30, Medellín",
+    "num_estudiantes_colegio": 45,
+    "id_estado_colegio": 1
+  },
+  {
+    "id_colegio": 2,
+    "nombre_colegio": "Institución Educativa Simón Bolívar",
+    "correo_colegio": "contacto@iesimonbolivar.edu.co",
+    "tel_colegio": "6015678901",
+    "direccion_colegio": "Carrera 30 # 24-15, Bogotá",
+    "num_estudiantes_colegio": 60,
+    "id_estado_colegio": 1
+  }
+]

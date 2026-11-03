@@ -1,0 +1,262 @@
+/**
+ * CPC TURISMO — cpc-account.css
+ * Botón "Mi cuenta" profesional + menú desplegable con simulación de roles.
+ * Se usa en el header de index.html (y se reutiliza en mi-viaje.html).
+ */
+
+/* ── Botón "Mi cuenta" (visitante, sin sesión) ─────────── */
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 8px 18px 8px 14px;
+  border-radius: 50px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  color: var(--white);
+  background: transparent;
+  transition: border-color 0.25s, background 0.25s, transform 0.2s var(--ease-spring);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.account-btn:hover {
+  border-color: rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-1px);
+}
+.account-btn i { font-size: 1.05rem; }
+
+/* ── Chip de cuenta (con sesión iniciada) ──────────────── */
+.account-chip-wrap { position: relative; }
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 50px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease-spring);
+}
+.account-chip:hover { border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.14); }
+.account-chip.open { border-color: var(--yellow); background: rgba(245,166,35,0.14); }
+
+.account-chip-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yellow), #ffcc50);
+  color: var(--blue-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.account-chip-text { text-align: left; line-height: 1.2; }
+.account-chip-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-chip-role {
+  font-size: 0.66rem;
+  color: var(--yellow);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.account-chip i.chip-caret {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.6);
+  transition: transform 0.2s var(--ease);
+}
+.account-chip.open i.chip-caret { transform: rotate(180deg); }
+
+/* ── Menú desplegable ───────────────────────────────────── */
+.account-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 268px;
+  background: var(--white);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(10,25,41,0.06);
+  padding: 0.6rem;
+  z-index: 400;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), transform 0.2s var(--ease-spring);
+}
+.account-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+.account-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.65rem 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--gray-border, #EEF1F4);
+  margin-bottom: 0.4rem;
+}
+.account-menu-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-mid));
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.account-menu-name { font-size: 0.86rem; font-weight: 700; color: var(--blue-dark); line-height: 1.25; }
+.account-menu-email { font-size: 0.72rem; color: var(--gray-mid, #6b7280); word-break: break-all; }
+.account-role-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 3px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.account-role-badge--admin { background: var(--red-light, #FFEBEE); color: var(--red); }
+.account-role-badge--estudiante { background: var(--blue-light, #E3F0FF); color: var(--blue); }
+.account-role-badge--cliente { background: var(--yellow-light, #FFF8E7); color: #b45309; }
+
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.65rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #1f2937;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.account-menu-item i:first-child { width: 18px; color: var(--blue-mid); font-size: 1rem; text-align: center; }
+.account-menu-item:hover { background: var(--blue-light, #E3F0FF); }
+.account-menu-item.danger { color: var(--red); }
+.account-menu-item.danger i:first-child { color: var(--red); }
+.account-menu-item.danger:hover { background: var(--red-light, #FFEBEE); }
+.account-menu-item .item-sub {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--gray-mid, #6b7280);
+  margin-top: 1px;
+}
+.account-menu-item.disabled { cursor: default; opacity: 0.55; }
+.account-menu-item.disabled:hover { background: transparent; }
+.account-menu-item .soon-tag {
+  margin-left: auto;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--gray-bg, #F3F5F7);
+  color: var(--gray-mid, #6b7280);
+  padding: 2px 6px;
+  border-radius: 20px;
+}
+.account-menu-sep { height: 1px; background: var(--gray-border, #EEF1F4); margin: 0.4rem 0.2rem; }
+
+/* ── Mobile: dentro del overlay de menú ────────────────── */
+.mobile-account-card {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.6rem;
+}
+.mobile-account-card .account-menu-avatar { width: 38px; height: 38px; font-size: 0.9rem; }
+.mobile-account-card .mobile-account-name { color: #fff; font-weight: 700; font-size: 0.86rem; }
+.mobile-account-card .mobile-account-email { color: rgba(255,255,255,0.55); font-size: 0.7rem; word-break: break-all; }
+
+.mobile-account-link {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.85);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.mobile-account-link i:first-child { color: var(--yellow); width: 18px; text-align: center; }
+.mobile-account-link.danger { color: #ffb4b4; }
+.mobile-account-link.danger i:first-child { color: var(--red); }
+
+/* ══════════════════════════════════════
+   Tarjeta de "cuentas demo" — login.html
+   (usa las variables de color de login.css: --blue, --blue-mid,
+   --blue-light, --radius-md, --gray-mid, --gray-border)
+══════════════════════════════════════ */
+.demo-roles-box {
+  background: var(--blue-light, #E3F0FF);
+  border: 1px solid #B5D4F4;
+  border-radius: var(--radius-md, 12px);
+  padding: 0.85rem 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.demo-roles-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--blue, #0C3B6E);
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.demo-role-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(255,255,255,0.6);
+  cursor: pointer;
+  font-family: var(--font-body, inherit);
+  margin-bottom: 0.35rem;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.demo-role-chip:last-of-type { margin-bottom: 0.4rem; }
+.demo-role-chip:hover { background: #fff; border-color: var(--blue-mid, #1565C0); transform: translateY(-1px); }
+.demo-role-chip i { color: var(--blue-mid, #1565C0); font-size: 0.95rem; width: 18px; text-align: center; flex-shrink: 0; }
+.demo-role-chip span { display: flex; flex-direction: column; font-size: 0.78rem; font-weight: 600; color: #1f2937; }
+.demo-role-chip span small { font-weight: 400; color: var(--gray-mid, #6b7280); font-size: 0.68rem; margin-top: 1px; }
+.demo-roles-hint { font-size: 0.68rem; color: var(--gray-mid, #6b7280); line-height: 1.4; margin: 0; }
+
+/* ── Responsive: el dropdown de cuenta no se debe salir de
+   pantalla en móviles angostos (se ancla a la derecha con
+   width fija de 268px, lo que en <340px se corría del borde). */
+@media (max-width: 380px) {
+  .account-menu {
+    width: min(268px, calc(100vw - 1.5rem));
+    right: -0.75rem;
+  }
+}

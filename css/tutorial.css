@@ -1,0 +1,568 @@
+/* ══════════════════════════════════════════════════════════════
+   CPC TURISMO — tutorial.css
+   Sistema de tutorial interactivo con mascota Leo
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  --tut-primary:  #f5a800;
+  --tut-dark:     #1a1a1a;
+  --tut-white:    #ffffff;
+  --tut-shadow:   0 8px 40px rgba(0,0,0,0.35);
+  --tut-radius:   18px;
+  --tut-accent:   #e63946;
+  --tut-overlay:  rgba(0, 0, 0, 0.55);   /* más transparente para ver fondo */
+  --tut-z-overlay:   99990;
+  --tut-z-spotlight: 99991;
+  --tut-z-arrow:     99992;
+  --tut-z-mascot:    99993;
+  --tut-z-bubble:    99994;
+  --tut-z-welcome:   99996;
+}
+
+/* ── Overlay oscuro (más claro para ver la página) ─────────── */
+#tutOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--tut-overlay);
+  z-index: var(--tut-z-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+#tutOverlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── Spotlight — recorte que resalta el elemento ───────────── */
+#tutSpotlight {
+  position: fixed;
+  z-index: var(--tut-z-spotlight);
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    top    0.55s cubic-bezier(.4,0,.2,1),
+    left   0.55s cubic-bezier(.4,0,.2,1),
+    width  0.55s cubic-bezier(.4,0,.2,1),
+    height 0.55s cubic-bezier(.4,0,.2,1),
+    opacity 0.35s ease;
+  /* Borde brillante + caja negra fuera = efecto spotlight */
+  box-shadow:
+    0 0 0 4px var(--tut-primary),
+    0 0 0 9999px rgba(0,0,0,0.55);
+  animation: spotPulse 2.2s infinite ease-in-out;
+}
+#tutSpotlight.active { opacity: 1; }
+
+@keyframes spotPulse {
+  0%,100% { box-shadow: 0 0 0 4px var(--tut-primary), 0 0 0 9999px rgba(0,0,0,0.55); }
+  50%      { box-shadow: 0 0 0 8px var(--tut-primary), 0 0 0 9999px rgba(0,0,0,0.55); }
+}
+
+/* ── Flecha apuntadora ─────────────────────────────────────── */
+#tutArrow {
+  position: fixed;
+  z-index: var(--tut-z-arrow);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease, top 0.5s cubic-bezier(.4,0,.2,1), left 0.5s cubic-bezier(.4,0,.2,1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+#tutArrow.active { opacity: 1; }
+
+.tut-arrow-label {
+  background: var(--tut-primary);
+  color: var(--tut-dark);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 5px 13px;
+  border-radius: 20px;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 10px rgba(245,168,0,0.4);
+}
+
+.tut-arrow-shaft {
+  width: 3px;
+  height: 28px;
+  background: linear-gradient(180deg, var(--tut-primary), transparent);
+  border-radius: 3px;
+  animation: arrowBob 0.8s infinite ease-in-out alternate;
+}
+.tut-arrow-head {
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 13px solid var(--tut-primary);
+  animation: arrowBob 0.8s infinite ease-in-out alternate;
+  filter: drop-shadow(0 2px 4px rgba(245,168,0,0.5));
+}
+
+@keyframes arrowBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(6px); }
+}
+
+/* ── Mascota del tutorial ──────────────────────────────────── */
+#tutMascot {
+  position: fixed;
+  bottom: -240px;
+  right: 28px;
+  width: 130px;
+  z-index: var(--tut-z-mascot);
+  pointer-events: none;
+  transition: bottom 0.7s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.45));
+  transform-origin: bottom center;
+}
+#tutMascot.visible { bottom: 28px; }
+#tutMascot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: mascotBreathe 3s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+
+/* Estados de animación de la mascota */
+#tutMascot.state-wave img      { animation: mascotWave      0.9s ease-in-out; }
+#tutMascot.state-jump img      { animation: mascotJump      0.7s ease-in-out; }
+#tutMascot.state-point img     { animation: mascotPoint     1s  ease-in-out infinite; }
+#tutMascot.state-think img     { animation: mascotThink     2s  ease-in-out infinite; }
+#tutMascot.state-celebrate img { animation: mascotCelebrate 0.6s ease-in-out infinite alternate; }
+#tutMascot.state-surprise img  { animation: mascotSurprise  0.5s ease-in-out; }
+#tutMascot.state-bye img       { animation: mascotBye       1.2s ease-in-out; }
+
+@keyframes mascotBreathe {
+  0%,100% { transform: scaleY(1) translateY(0); }
+  50%     { transform: scaleY(1.03) translateY(-4px); }
+}
+@keyframes mascotWave {
+  0%   { transform: rotate(0deg); }
+  25%  { transform: rotate(-8deg) translateY(-6px); }
+  50%  { transform: rotate(6deg) translateY(-12px); }
+  75%  { transform: rotate(-5deg) translateY(-6px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+@keyframes mascotJump {
+  0%   { transform: translateY(0) scaleY(1); }
+  30%  { transform: translateY(-30px) scaleY(1.05); }
+  80%  { transform: translateY(-5px) scaleY(1); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes mascotPoint {
+  0%,100% { transform: translateX(0) rotate(0deg); }
+  25%     { transform: translateX(-8px) rotate(-3deg); }
+  75%     { transform: translateX(4px) rotate(2deg); }
+}
+@keyframes mascotThink {
+  0%,100% { transform: rotate(0deg) translateY(0); }
+  30%     { transform: rotate(-4deg) translateY(-3px); }
+  70%     { transform: rotate(3deg) translateY(-5px); }
+}
+@keyframes mascotCelebrate {
+  0%   { transform: translateY(0) rotate(-5deg) scale(1); }
+  100% { transform: translateY(-15px) rotate(5deg) scale(1.06); }
+}
+@keyframes mascotSurprise {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.18) translateY(-10px); }
+  60%  { transform: scale(0.95) translateY(2px); }
+  100% { transform: scale(1); }
+}
+@keyframes mascotBye {
+  0%   { transform: rotate(0deg) translateY(0); }
+  20%  { transform: rotate(-10deg) translateY(-8px); }
+  40%  { transform: rotate(10deg) translateY(-14px); }
+  60%  { transform: rotate(-8deg) translateY(-8px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+/* Partículas de celebración */
+.tut-particle {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: var(--tut-z-mascot);
+  animation: particleFly 1.2s ease-out forwards;
+}
+@keyframes particleFly {
+  0%   { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(0.3); }
+}
+
+/* ── Burbuja de diálogo ────────────────────────────────────── */
+#tutBubble {
+  position: fixed;
+  bottom: 175px;
+  right: 170px;
+  width: min(340px, calc(100vw - 60px));
+  /* Mismo resguardo que en las tarjetas de bienvenida/cierre: si el
+     mensaje es largo y la pantalla es baja, se desplaza dentro de la
+     burbuja en vez de salirse de la vista. */
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: var(--tut-white);
+  border-radius: var(--tut-radius) var(--tut-radius) 4px var(--tut-radius);
+  padding: 20px 22px;
+  box-shadow: var(--tut-shadow);
+  z-index: var(--tut-z-bubble);
+  opacity: 0;
+  transform: scale(0.85) translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(.34,1.56,.64,1);
+}
+#tutBubble.active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: all;
+}
+/* Pico que apunta a la mascota */
+#tutBubble::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  right: 22px;
+  border: 8px solid transparent;
+  border-top-color: var(--tut-white);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,0.1));
+}
+
+.tut-bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tut-bubble-icon {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--tut-primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.tut-bubble-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--tut-dark);
+}
+.tut-bubble-step {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #888;
+  font-family: 'DM Sans', sans-serif;
+}
+.tut-progress-bar {
+  height: 4px;
+  background: #eee;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.tut-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--tut-primary), var(--tut-accent));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.tut-bubble-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #2a2a2a;
+  margin-bottom: 16px;
+}
+.tut-bubble-text strong { color: var(--tut-dark); font-weight: 600; }
+
+.tut-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tut-btn {
+  flex: 1;
+  min-width: 70px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.tut-btn:hover  { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.tut-btn:active { transform: translateY(0); }
+.tut-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.tut-btn-prev   { background: #f0f0f0; color: #555; }
+.tut-btn-next   { background: var(--tut-primary); color: var(--tut-dark); }
+.tut-btn-skip   { background: transparent; color: #999; border: 1px solid #ddd; }
+.tut-btn-finish { background: linear-gradient(135deg, #f5a800, var(--tut-accent)); color: #fff; flex: 2; }
+
+/* ── Panel de bienvenida ───────────────────────────────────── */
+#tutWelcome {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--tut-z-welcome);
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#tutWelcome.active { opacity: 1; pointer-events: all; }
+
+.tut-welcome-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 40px 36px;
+  max-width: 420px;
+  width: 100%;
+  /* Antes no tenía tope de altura: en pantallas bajas (celular en
+     horizontal, o simplemente ventanas de poca altura) la tarjeta se
+     cortaba por arriba Y por abajo. Ahora nunca es más alta que el
+     espacio disponible, y si el contenido no cabe, se desplaza dentro
+     de la tarjeta en vez de cortarse. */
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  animation: welcomeIn 0.6s cubic-bezier(.34,1.56,.64,1) forwards;
+  border-top: 5px solid var(--tut-primary);
+}
+@keyframes welcomeIn {
+  from { transform: scale(0.7) translateY(30px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+.tut-welcome-mascot {
+  width: 120px;
+  margin: 0 auto 16px;
+  animation: mascotBounce 1s ease-in-out infinite alternate;
+}
+@keyframes mascotBounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
+}
+.tut-welcome-mascot img { width: 100%; }
+.tut-welcome-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--tut-dark);
+  margin-bottom: 10px;
+}
+.tut-welcome-title span { color: var(--tut-primary); }
+.tut-welcome-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+.tut-welcome-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.tut-welcome-start {
+  background: var(--tut-primary);
+  color: var(--tut-dark);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 30px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.97rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.01em;
+}
+.tut-welcome-start:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(245,168,0,0.45);
+}
+.tut-welcome-skip {
+  background: transparent;
+  color: #aaa;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 13px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tut-welcome-skip:hover { color: #555; border-color: #aaa; }
+
+/* ── Panel de finalización ─────────────────────────────────── */
+#tutFinish {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--tut-z-welcome);
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+#tutFinish.active { opacity: 1; pointer-events: all; }
+
+.tut-finish-card {
+  background: linear-gradient(135deg, #fff9ec, #fff);
+  border-radius: 24px;
+  padding: 40px 36px;
+  max-width: 400px;
+  width: 100%;
+  /* Mismo problema y misma solución que .tut-welcome-card. */
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  animation: welcomeIn 0.6s cubic-bezier(.34,1.56,.64,1) forwards;
+  border-top: 5px solid var(--tut-primary);
+}
+.tut-finish-emoji { font-size: 3rem; margin-bottom: 10px; display: block; }
+.tut-finish-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--tut-dark);
+  margin-bottom: 8px;
+}
+.tut-finish-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.93rem;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.tut-finish-btn {
+  background: var(--tut-primary);
+  color: var(--tut-dark);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 32px;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.tut-finish-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(245,168,0,0.45);
+}
+
+/* ── Botón permanente "Repetir tutorial" ──────────────────────
+   Siempre visible una vez que el usuario ha visto el tutorial.
+─────────────────────────────────────────────────────────────── */
+#tutRepeatBtn {
+  position: fixed;
+  bottom: 28px;
+  left: 28px;
+  z-index: var(--tut-z-bubble);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--tut-dark);
+  color: var(--tut-white);
+  border: none;
+  border-radius: 50px;
+  padding: 11px 18px 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  /* Entrada desde abajo */
+  transform: translateY(80px);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(.34,1.56,.64,1), opacity 0.4s ease, box-shadow 0.2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#tutRepeatBtn.tut-repeat-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: all;
+}
+#tutRepeatBtn:hover {
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  transform: translateY(-3px);
+}
+#tutRepeatBtn:active {
+  transform: translateY(0);
+}
+/* Ícono de la mascota dentro del botón */
+#tutRepeatBtn .tut-repeat-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tut-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* ══ RESPONSIVE ════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  #tutMascot { width: 88px; right: 10px; }
+  #tutMascot.visible { bottom: 14px; }
+
+  #tutBubble {
+    bottom: 115px;
+    right: 0; left: 0;
+    width: calc(100vw - 20px);
+    margin: 0 auto;
+    border-radius: var(--tut-radius);
+  }
+  #tutBubble::after { display: none; }
+
+  #tutArrow { display: none; } /* En móvil el spotlight ya es suficiente */
+
+  #tutRepeatBtn {
+    bottom: 14px;
+    left: 14px;
+    font-size: 0.78rem;
+    padding: 9px 14px 9px 10px;
+  }
+
+  .tut-welcome-card,
+  .tut-finish-card { padding: 26px 18px; }
+  .tut-welcome-title { font-size: 1.3rem; }
+  .tut-welcome-btns { flex-direction: column; }
+}
+
+/* Pantallas bajas (celular en horizontal, o ventanas de poca altura):
+   además del max-height + scroll de arriba, se reduce la mascota y
+   el padding para que en la mayoría de los casos ni haga falta
+   desplazarse dentro de la tarjeta. */
+@media (max-height: 560px) {
+  .tut-welcome-card,
+  .tut-finish-card { padding: 22px 24px; }
+  .tut-welcome-mascot { width: 70px; margin-bottom: 8px; }
+  .tut-finish-emoji { font-size: 2rem; margin-bottom: 4px; }
+  .tut-welcome-title,
+  .tut-finish-title { font-size: 1.15rem; margin-bottom: 6px; }
+  .tut-welcome-text,
+  .tut-finish-text { font-size: 0.85rem; margin-bottom: 14px; }
+}

@@ -1,0 +1,160 @@
+/**
+ * CPC TURISMO — mi-viaje.css
+ * Portal del estudiante (rol "Estudiante"): plan de viaje + boletas.
+ * Reutiliza componentes de css/admin.css (panel-card, badge, stat-card,
+ * data-table) y las variables de marca de css/style.css.
+ */
+
+.mv-body { background: var(--gray-bg); }
+
+/* ── Guardia de acceso ─────────────────────────── */
+.mv-gate {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, var(--blue-dark) 0%, var(--blue) 65%, #0d3a63 100%);
+  z-index: 999;
+}
+.mv-gate-card { text-align: center; color: #fff; }
+.mv-gate-card i { font-size: 2.2rem; color: var(--yellow); }
+.mv-gate-card p { margin-top: .6rem; font-size: .85rem; opacity: .85; }
+.mv-spin { animation: mvSpin 1s linear infinite; display: inline-block; }
+@keyframes mvSpin { to { transform: rotate(360deg); } }
+
+/* ── Topbar ─────────────────────────────────────── */
+/* Antes esta página tenía su propio header (.mv-topbar) distinto al
+   resto del sitio. Ahora usa el mismo <header class="site-header">
+   compartido con index.html/catalogo.html (estilos en css/style.css),
+   así que estas reglas ya no se usan — se deja solo el offset que
+   necesita el <main> por el header fijo. */
+
+/* ── Main / Hero ────────────────────────────────── */
+.mv-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: calc(var(--header-h) + 2rem) 1.5rem 4rem;
+}
+
+.mv-hero {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 2rem;
+  color: #fff;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+.mv-hero-eyebrow {
+  font-size: .7rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--yellow); font-weight: 700; margin-bottom: .3rem;
+}
+.mv-hero h1 { font-family: var(--font-display); font-size: 1.65rem; font-weight: 800; }
+.mv-hero-sub { font-size: .86rem; color: rgba(255,255,255,.82); margin-top: .4rem; max-width: 460px; }
+.mv-hero-badge {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: var(--radius-md);
+  padding: .7rem 1rem;
+  font-size: .78rem;
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+}
+.mv-hero-badge i { color: var(--yellow); }
+
+/* ── Secciones ──────────────────────────────────── */
+.mv-section { margin-bottom: 1.75rem; }
+.mv-section-title {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem; font-weight: 700;
+  color: var(--blue-dark);
+  margin-bottom: .9rem;
+}
+.mv-section-title i { color: var(--blue-mid); }
+
+/* ── Progreso de pago ───────────────────────────── */
+.mv-progress-wrap { margin-top: 1rem; }
+.mv-progress-labels { display: flex; justify-content: space-between; font-size: .76rem; color: var(--gray-mid); margin-bottom: 6px; }
+.mv-progress-bar { height: 10px; background: var(--gray-bg); border-radius: 20px; overflow: hidden; }
+.mv-progress-fill { height: 100%; background: linear-gradient(90deg, var(--green, #2e7d32), #66bb6a); border-radius: 20px; transition: width .5s var(--ease-spring, ease); }
+
+/* ── Cards de servicios ─────────────────────────── */
+.mv-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+.mv-item-card {
+  background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem; box-shadow: var(--shadow-card);
+}
+.mv-item-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .5rem; }
+.mv-item-name { font-weight: 700; color: var(--blue-dark); font-size: .88rem; line-height: 1.3; }
+.mv-item-meta { font-size: .76rem; color: var(--gray-mid); margin-top: 2px; }
+.mv-item-price { font-weight: 700; color: var(--blue); font-size: .92rem; margin-top: .5rem; }
+
+/* ── Boleta (boarding-pass) ─────────────────────── */
+.mv-ticket {
+  display: flex;
+  background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  color: #fff;
+  position: relative;
+}
+.mv-ticket-main { flex: 1; padding: 1.35rem 1.5rem; }
+.mv-ticket-eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--yellow); font-weight: 700; }
+.mv-ticket-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+.mv-ticket-sub { font-size: .8rem; color: rgba(255,255,255,.75); margin-top: 4px; }
+.mv-ticket-stub {
+  width: 130px;
+  border-left: 2px dashed rgba(255,255,255,.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1rem;
+  background: rgba(255,255,255,.06);
+}
+.mv-ticket-stub i { font-size: 1.8rem; color: var(--yellow); }
+.mv-ticket-stub span { font-size: .7rem; color: rgba(255,255,255,.7); margin-top: 6px; text-align: center; }
+.mv-ticket-num { font-family: var(--font-display); font-weight: 800; font-size: .95rem; margin-top: 2px; letter-spacing: .02em; }
+
+/* ── Agregar boleta (formulario del estudiante) ─── */
+.mv-add-boleta {
+  display: flex;
+  gap: .6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.mv-add-boleta input {
+  flex: 1;
+  min-width: 200px;
+  height: 42px;
+  padding: 0 .9rem;
+  border: 1px solid var(--gray-border2);
+  border-radius: var(--radius-md);
+  font-size: .85rem;
+  font-family: inherit;
+}
+.mv-add-boleta input:focus { outline: none; border-color: var(--blue-mid); }
+.mv-add-boleta button {
+  height: 42px;
+  padding: 0 1.1rem;
+  white-space: nowrap;
+}
+.mv-add-boleta-hint {
+  font-size: .74rem;
+  color: var(--gray-mid);
+  margin: -.6rem 0 1rem;
+}
+
+/* ── Estado vacío ───────────────────────────────── */
+.mv-empty {
+  background: #fff; border: 1px dashed var(--gray-border2);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--gray-mid);
+}
+.mv-empty i { font-size: 2rem; color: var(--gray-border2); margin-bottom: .6rem; display: block; }
+.mv-empty p { font-size: .88rem; max-width: 380px; margin: 0 auto; }
+.mv-empty a.btn-primary { margin-top: 1rem; display: inline-flex; }
+
+@media (max-width: 560px) {
+  .mv-ticket { flex-direction: column; }
+  .mv-ticket-stub { width: auto; border-left: none; border-top: 2px dashed rgba(255,255,255,.35); flex-direction: row; gap: .6rem; }
+}

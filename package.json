@@ -1,0 +1,13 @@
+{
+  "name": "cpc-turismo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor local para CPC Turismo: sirve el sitio y persiste los datos en /data/*.json en lugar de localStorage.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

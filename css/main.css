@@ -1,0 +1,163 @@
+/* ══════════════════════════════════════════════════════
+   CPC TURISMO — main.css (estilos globales compartidos)
+   Desarrollado con HTML5, CSS3 y Vanilla JS
+   Tipografías: Syne (display) + DM Sans (body)
+   Paleta: azul #0C3B6E | amarillo #F5A623 | rojo #C62828
+══════════════════════════════════════════════════════ */
+
+/* ── Variables globales ────────────────────────────── */
+:root {
+  /* Colores corporativos */
+  --blue:        #0C3B6E;
+  --blue-mid:    #1565C0;
+  --blue-light:  #E3F0FF;
+  --blue-dark:   #0A1929;
+  --yellow:      #F5A623;
+  --yellow-light:#FFF8E7;
+  --red:         #C62828;
+  --red-light:   #FFEBEE;
+  --green:       #1D9E75;
+  --green-light: #E7F7EC;
+  --black:       #1A1A1A;
+  --white:       #FFFFFF;
+  --gray-bg:     #F4F6F9;
+  --gray-mid:    #6B7280;
+  --gray-border: #E5E7EB;
+  --gray-border2:#D1D5DB;
+  --wa-green:    #25D366;
+
+  /* Tipografías */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* Espaciado */
+  --section-gap: 5rem;
+  --container:   1180px;
+  --header-h:    80px;
+
+  /* Bordes */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+
+  /* Sombras */
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:   0 4px 16px rgba(12,59,110,0.12);
+  --shadow-lg:   0 12px 40px rgba(12,59,110,0.18);
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.06);
+
+  /* Transiciones */
+  --ease:        cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Reset & base ──────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--black);
+  background: var(--white);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+img { max-width: 100%; display: block; }
+a  { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+address { font-style: normal; }
+
+/* Utilidad sr-only */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ── Contenedor ─────────────────────────────────────── */
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ── Secciones generales ────────────────────────────── */
+.section {
+  padding: var(--section-gap) 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue-mid);
+  background: var(--blue-light);
+  border: 1px solid #B5D4F4;
+  border-radius: 20px;
+  padding: 4px 14px;
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: var(--black);
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+
+.section-sub {
+  font-size: 1rem;
+  color: var(--gray-mid);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ── Botones globales ───────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s;
+}
+.btn-primary:hover {
+  background: #a51f1f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(198,40,40,0.3);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.section-cta {
+  text-align: center;
+  margin-top: 2.5rem;
+}
+
+

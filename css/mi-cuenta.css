@@ -1,0 +1,190 @@
+/* ════════════════════════════════════════════════════
+   CPC TURISMO — mi-cuenta.css
+   Estilos propios de la página "Mi cuenta" (rol cliente).
+   Reutiliza las clases .mv-* de mi-viaje.css (hero, section,
+   empty-state) y las .badge* de admin.css (estados).
+════════════════════════════════════════════════════ */
+
+/* ── Tabs: Mi perfil / Historial y reservas ────────── */
+.mc-tabs {
+  display: flex;
+  gap: .4rem;
+  border-bottom: 1px solid var(--gray-border);
+  margin-bottom: 1.6rem;
+}
+.mc-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: .8rem 1.1rem;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--gray-mid);
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+}
+.mc-tab:hover { color: var(--blue-mid); }
+.mc-tab.active { color: var(--blue-mid); border-color: var(--blue-mid); }
+
+/* ── Tarjeta de perfil ──────────────────────────────── */
+.mc-profile-card {
+  background: #fff;
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.mc-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--gray-border);
+}
+.mc-profile-avatar {
+  width: 58px; height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+.mc-profile-head-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.mc-profile-head-since { font-size: .78rem; color: var(--gray-mid); margin-top: 2px; }
+
+.mc-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.2rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.mc-field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--gray-mid);
+  margin-bottom: 5px;
+}
+.mc-field-label i { color: var(--blue-mid); font-size: .85rem; }
+.mc-field-value { font-size: .92rem; font-weight: 600; color: var(--black); }
+
+.mc-profile-edit {
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--gray-border);
+}
+.mc-profile-edit-title { font-weight: 700; font-size: .86rem; margin-bottom: .9rem; }
+.mc-edit-row {
+  display: flex;
+  gap: .7rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.mc-edit-row .form-group { flex: 1; min-width: 200px; margin-bottom: 0; }
+.mc-edit-row label { display: block; font-size: .78rem; font-weight: 600; color: var(--gray-mid); margin-bottom: .35rem; }
+.mc-edit-row input {
+  width: 100%;
+  height: 42px;
+  padding: 0 .9rem;
+  border: 1px solid var(--gray-border2);
+  border-radius: var(--radius-md);
+  font-size: .85rem;
+  font-family: inherit;
+}
+.mc-edit-row input:focus { outline: none; border-color: var(--blue-mid); }
+.mc-edit-row button { height: 42px; padding: 0 1.2rem; white-space: nowrap; }
+
+/* ── Resumen (chip del hero) ────────────────────────── */
+.mc-stats-badge { display: flex; gap: 1.4rem; }
+.mc-stat { text-align: center; }
+.mc-stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: #fff; line-height: 1; }
+.mc-stat-label { font-size: .68rem; color: rgba(255,255,255,.75); margin-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── Historial: tarjeta por cotización ──────────────── */
+.mc-hist-card {
+  background: #fff;
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.1rem;
+}
+.mc-hist-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-bottom: .3rem;
+}
+.mc-hist-dest { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; }
+.mc-hist-meta { font-size: .78rem; color: var(--gray-mid); margin-top: 2px; }
+.mc-hist-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.mc-hist-total { font-weight: 800; font-size: 1.05rem; color: var(--blue); white-space: nowrap; }
+
+.mc-hist-venta {
+  margin-top: .9rem;
+  padding-top: .9rem;
+  border-top: 1px dashed var(--gray-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  font-size: .8rem;
+  color: var(--gray-mid);
+}
+.mc-hist-venta b { color: var(--black); }
+.mc-hist-venta-item { display: flex; align-items: center; gap: 6px; }
+.mc-hist-venta-item i { color: var(--blue-mid); }
+
+.mc-hist-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: .9rem;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--blue-mid);
+  cursor: pointer;
+}
+.mc-hist-more-btn i { font-size: .75rem; transition: transform 0.2s var(--ease); }
+.mc-hist-more-btn.open i { transform: rotate(90deg); }
+
+.mc-hist-detalles {
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px dashed var(--gray-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .7rem;
+}
+.mc-hist-detalles[hidden] { display: none; }
+.mc-hist-detalle-item {
+  background: var(--gray-bg);
+  border-radius: var(--radius-md);
+  padding: .7rem .8rem;
+}
+.mc-hist-detalle-nombre { font-weight: 700; font-size: .82rem; }
+.mc-hist-detalle-meta { font-size: .74rem; color: var(--gray-mid); margin-top: 2px; }
+.mc-hist-detalle-precio { font-size: .78rem; font-weight: 700; color: var(--blue); margin-top: 4px; }
+
+@media (max-width: 600px) {
+  .mc-profile-grid { grid-template-columns: 1fr 1fr; }
+  .mc-stats-badge { gap: .9rem; }
+  .mc-hist-total { font-size: .95rem; }
+}
+@media (max-width: 420px) {
+  .mc-profile-grid { grid-template-columns: 1fr; }
+}

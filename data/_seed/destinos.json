@@ -1,0 +1,16 @@
+[
+  {
+    "id_destino": 1,
+    "nombre_destino": "Cartagena de Indias, Bolívar",
+    "descripcion_destino": "Ciudad amurallada patrimonio de la humanidad.",
+    "imagen_destino": "destinos/cartagena.jpg",
+    "estado_destino": "activo"
+  },
+  {
+    "id_destino": 2,
+    "nombre_destino": "Guatapé, Antioquia",
+    "descripcion_destino": "Pueblo colorido conocido por sus zócalos y su cercanía al embalse.",
+    "imagen_destino": "destinos/guatape.jpg",
+    "estado_destino": "activo"
+  }
+]
