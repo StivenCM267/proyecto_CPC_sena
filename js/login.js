@@ -121,10 +121,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loginErrMsg = document.getElementById('loginAlertMsg');
   const loginOk     = document.getElementById('loginAlertOk');
 
-  // Cuentas demo: click autocompleta el correo
+  // Cuentas demo: click autocompleta el correo.
+  // El correo se busca por id en la "BD" simulada: si el usuario lo cambió desde
+  // "Mi cuenta", el botón sigue entrando con el correo vigente (antes quedaba roto).
+  function correoDemo(chip) {
+    try {
+      const u = CPC.loadDB().usuarios.find(x => String(x.id_usuario) === chip.dataset.demoId);
+      if (u) return u.correo_usuario;
+    } catch (e) { /* sin BD aún: usa el correo original */ }
+    return chip.dataset.demoEmail;
+  }
+  function sincronizarCuentasDemo() {
+    document.querySelectorAll('.demo-role-chip').forEach(chip => {
+      const actual = correoDemo(chip);
+      chip.querySelectorAll('*').forEach(el => {
+        if (el.children.length === 0 && el.textContent.trim() === chip.dataset.demoEmail) el.textContent = actual;
+      });
+    });
+  }
+  if (window.CPC && CPC.ready) CPC.ready.then(sincronizarCuentasDemo).catch(() => {});
+
   document.querySelectorAll('.demo-role-chip').forEach(chip => {
     chip.addEventListener('click', () => {
-      document.getElementById('lg_email').value = chip.dataset.demoEmail;
+      document.getElementById('lg_email').value = correoDemo(chip);
       setFieldError('lg_email', '');
       const passInput = document.getElementById('lg_pass');
       if (!passInput.value) passInput.value = 'demo1234';

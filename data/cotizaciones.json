@@ -10,17 +10,5 @@
     "impuesto_cotizacion": 316350,
     "total_cotizacion": 1981350,
     "fecha_creacion_cotizacion": "2026-08-06 11:24:17"
-  },
-  {
-    "id_cotizacion": 2,
-    "id_usuario_cotizacion": 3,
-    "id_destino_principal_cotizacion": 1,
-    "estado_cotizacion": "abierto",
-    "porcentaje_impuesto_cotizacion": 19,
-    "subtotal_cotizacion": 550000,
-    "descuento_cotizacion": 0,
-    "impuesto_cotizacion": 104500,
-    "total_cotizacion": 654500,
-    "fecha_creacion_cotizacion": "2026-10-31 20:06:28"
   }
 ]

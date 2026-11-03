@@ -20,23 +20,9 @@ body {
 }
 
 /* ── Fondo decorativo ── */
-.bg-pattern { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-.bg-pattern::before {
-  content: '';
-  position: absolute;
-  top: -140px; right: -140px;
-  width: 560px; height: 560px;
-  background: radial-gradient(circle, rgba(21,101,192,0.35) 0%, transparent 70%);
-  border-radius: 50%;
-}
-.bg-pattern::after {
-  content: '';
-  position: absolute;
-  bottom: -120px; left: -100px;
-  width: 460px; height: 460px;
-  background: radial-gradient(circle, rgba(245,166,35,0.16) 0%, transparent 70%);
-  border-radius: 50%;
-}
+
+
+
 
 /* ══════════ SHELL ══════════ */
 .auth-shell {
@@ -91,15 +77,8 @@ body {
 }
 
 .side-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
-.side-brand-icon {
-  width: 40px; height: 40px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 11px;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.side-brand-icon i { color: var(--yellow); font-size: 1.05rem; }
+
+
 .side-brand-text {
   font-family: var(--font-display);
   font-weight: 600;
@@ -107,7 +86,7 @@ body {
   letter-spacing: -0.01em;
   color: var(--white);
 }
-.side-brand-text span { color: var(--yellow); }
+
 
 .side-copy { position: relative; margin-top: 64px; min-height: 148px; }
 .side-copy-block {
@@ -171,8 +150,8 @@ body {
 
 .mobile-brand { display: none; align-items: center; gap: 10px; margin-bottom: 22px; }
 .mobile-brand .side-brand-text { color: var(--blue-dark); }
-.mobile-brand .side-brand-icon { background: var(--blue-light); border-color: transparent; }
-.mobile-brand .side-brand-icon i { color: var(--blue-mid); }
+
+
 
 .form-pane {
   position: absolute;
@@ -445,3 +424,28 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ── Marca con logo ───────────────────────────────── */
+.side-brand-logo { flex: none; width: 56px; height: 56px; padding: 3px; background: var(--white); border-radius: 50%; }
+.side-brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.side-brand-text { line-height: 1.2; color: var(--ivory); }
+.side-brand-text small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: .72rem; font-weight: var(--fw-regular); color: var(--ash); }
+.mobile-brand .side-brand-text { color: var(--black); }
+.mobile-brand .side-brand-text small { color: var(--gray-mid); }
+.mobile-brand .side-brand-logo { width: 48px; height: 48px; padding: 0; background: none; }
+
+/* ── Fondo: foto difuminada con transparencia ─────── */
+/* imagenes/fondo-borroso.webp es San Andrés ya desenfocada (5 KB), así no hace falta
+   un filtro blur en tiempo real. */
+body { background: var(--onyx); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0;
+  background: url('../imagenes/fondo-borroso.webp') center / cover no-repeat;
+  opacity: .9; transform: scale(1.06);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(7,17,31,.05) 0%, rgba(7,17,31,.62) 85%);
+}
+.auth-shell { position: relative; z-index: 1; }
+.check-text { min-width: 0; line-height: 1.45; }

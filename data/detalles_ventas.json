@@ -68,15 +68,5 @@
     "descuento_detalle": 0,
     "observaciones_detalle": "Traslado aeropuerto-hotel",
     "fecha_agregado_detalle": "2026-08-06 11:24:17"
-  },
-  {
-    "id_detalle_venta": 8,
-    "id_cotizacion_detalle": 2,
-    "id_item_detalle": 2,
-    "cantidad_detalle": 1,
-    "precio_unitario_detalle": 550000,
-    "descuento_detalle": 0,
-    "observaciones_detalle": "",
-    "fecha_agregado_detalle": "2026-10-31 20:06:28"
   }
 ]

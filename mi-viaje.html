@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/cpc-account.css">
-  <link rel="stylesheet" href="css/mi-viaje.css">
+  <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/theme.css">
   <meta name="theme-color" content="#07111F">
 </head>
@@ -78,18 +78,55 @@
       </div>
     </header>
 
-    <main class="mv-main">
-      <div class="mv-hero">
-        <div>
-          <p class="mv-hero-eyebrow">Portal del estudiante</p>
-          <h1 id="mvWelcome">Hola 👋</h1>
-          <p class="mv-hero-sub">Aquí puedes ver el estado de tu plan de viaje de grado y tus boletas.</p>
-        </div>
-        <div class="mv-hero-badge" id="mvSchoolBadge"></div>
-      </div>
+    <main class="pt-main">
 
-      <div id="mvContent">
-        <!-- Contenido dinámico (plan, boletas, etc.) inyectado por js/mi-viaje.js -->
+      <!-- ── Portada ── -->
+      <section class="pt-cover" aria-label="Resumen de tu viaje">
+        <div class="pt-cover-inner">
+          <div class="pt-avatar pt-avatar--estudiante" id="mvAvatar" aria-hidden="true">·</div>
+          <div class="pt-id">
+            <span class="pt-role pt-role--estudiante"><i class="ti ti-school" aria-hidden="true"></i> Estudiante</span>
+            <h1 id="mvWelcome">Hola 👋</h1>
+            <p class="pt-sub">Sigue el estado de tu viaje de grado: etapas, pagos, servicios incluidos y tus boletas.</p>
+          </div>
+          <div class="pt-cover-stats" id="mvSchoolBadge"></div>
+        </div>
+      </section>
+
+      <div class="pt-layout">
+
+        <!-- ── Columna lateral ── -->
+        <aside class="pt-rail">
+          <nav class="pt-card pt-nav" role="tablist" aria-label="Secciones del portal del estudiante">
+            <button type="button" class="pt-nav-btn active" id="mvTabResumenBtn" role="tab" aria-selected="true" aria-controls="mvPanelResumen">
+              <i class="ti ti-map-2" aria-hidden="true"></i> Resumen del viaje
+            </button>
+            <button type="button" class="pt-nav-btn" id="mvTabServiciosBtn" role="tab" aria-selected="false" aria-controls="mvPanelServicios">
+              <i class="ti ti-list-details" aria-hidden="true"></i> Servicios incluidos
+              <span class="pt-nav-count" id="mvServiciosCount">0</span>
+            </button>
+            <button type="button" class="pt-nav-btn" id="mvTabBoletasBtn" role="tab" aria-selected="false" aria-controls="mvPanelBoletas">
+              <i class="ti ti-ticket" aria-hidden="true"></i> Mis boletas
+              <span class="pt-nav-count" id="mvBoletasCount">0</span>
+            </button>
+          </nav>
+
+          <div class="pt-card pt-rail-card" id="mvProfileCard">
+            <!-- Mi perfil (solo lectura): inyectado por js/mi-viaje.js -->
+          </div>
+          <div class="pt-card pt-rail-card pt-help">
+          <div class="pt-rail-title">¿Necesitas ayuda?</div>
+          <p>Nuestro equipo responde en menos de 24 horas.</p>
+          <a href="https://w.app/k0myt7" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp</a>
+        </div>
+        </aside>
+
+        <!-- ── Contenido ── -->
+        <div class="pt-content" id="mvContent">
+          <section id="mvPanelResumen" class="pt-panel" role="tabpanel" aria-labelledby="mvTabResumenBtn"></section>
+          <section id="mvPanelServicios" class="pt-panel" role="tabpanel" aria-labelledby="mvTabServiciosBtn" hidden></section>
+          <section id="mvPanelBoletas" class="pt-panel" role="tabpanel" aria-labelledby="mvTabBoletasBtn" hidden></section>
+        </div>
       </div>
     </main>
 

@@ -15,8 +15,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/cpc-account.css">
-  <link rel="stylesheet" href="css/mi-viaje.css">
-  <link rel="stylesheet" href="css/mi-cuenta.css">
+  <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/theme.css">
   <meta name="theme-color" content="#07111F">
 </head>
@@ -79,34 +78,56 @@
       </div>
     </header>
 
-    <main class="mv-main">
-      <div class="mv-hero">
-        <div>
-          <p class="mv-hero-eyebrow">Mi cuenta</p>
-          <h1 id="mcWelcome">Hola 👋</h1>
-          <p class="mv-hero-sub">Aquí puedes ver y actualizar tu perfil, y consultar el historial de tus cotizaciones y reservas.</p>
+    <main class="pt-main">
+
+      <!-- ── Portada ── -->
+      <section class="pt-cover" aria-label="Resumen de tu cuenta">
+        <div class="pt-cover-inner">
+          <div class="pt-avatar pt-avatar--cliente" id="mcAvatar" aria-hidden="true">·</div>
+          <div class="pt-id">
+            <span class="pt-role pt-role--cliente"><i class="ti ti-user-circle" aria-hidden="true"></i> Cliente</span>
+            <h1 id="mcWelcome">Hola 👋</h1>
+            <p class="pt-sub">Administra tus datos de contacto y tu contraseña, y revisa el historial de tus cotizaciones y reservas.</p>
+          </div>
+          <div class="pt-cover-stats" id="mcStatsBadge"></div>
         </div>
-        <div class="mv-hero-badge" id="mcStatsBadge"></div>
-      </div>
+      </section>
 
-      <!-- ══════════════════════════════════════
-           TABS: Perfil / Historial
-      ══════════════════════════════════════ -->
-      <div class="mc-tabs" role="tablist" aria-label="Secciones de mi cuenta">
-        <button type="button" class="mc-tab active" id="mcTabPerfilBtn" role="tab" aria-selected="true" aria-controls="mcPanelPerfil">
-          <i class="ti ti-user" aria-hidden="true"></i> Mi perfil
-        </button>
-        <button type="button" class="mc-tab" id="mcTabHistorialBtn" role="tab" aria-selected="false" aria-controls="mcPanelHistorial">
-          <i class="ti ti-history" aria-hidden="true"></i> Historial y reservas
-        </button>
-      </div>
+      <div class="pt-layout">
 
-      <div id="mcPanelPerfil" role="tabpanel" aria-labelledby="mcTabPerfilBtn">
-        <!-- Contenido dinámico inyectado por js/mi-cuenta.js -->
-      </div>
+        <!-- ── Columna lateral ── -->
+        <aside class="pt-rail">
+          <nav class="pt-card pt-nav" role="tablist" aria-label="Secciones de mi cuenta">
+            <button type="button" class="pt-nav-btn active" id="mcTabPerfilBtn" role="tab" aria-selected="true" aria-controls="mcPanelPerfil">
+              <i class="ti ti-user" aria-hidden="true"></i> Información personal
+            </button>
+            <button type="button" class="pt-nav-btn" id="mcTabSeguridadBtn" role="tab" aria-selected="false" aria-controls="mcPanelSeguridad">
+              <i class="ti ti-shield-lock" aria-hidden="true"></i> Seguridad
+            </button>
+            <button type="button" class="pt-nav-btn" id="mcTabHistorialBtn" role="tab" aria-selected="false" aria-controls="mcPanelHistorial">
+              <i class="ti ti-history" aria-hidden="true"></i> Historial y reservas
+              <span class="pt-nav-count" id="mcHistCount">0</span>
+            </button>
+          </nav>
+          <div class="pt-card pt-rail-card pt-help">
+          <div class="pt-rail-title">¿Necesitas ayuda?</div>
+          <p>Nuestro equipo responde en menos de 24 horas.</p>
+          <a href="https://w.app/k0myt7" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp</a>
+        </div>
+        </aside>
 
-      <div id="mcPanelHistorial" role="tabpanel" aria-labelledby="mcTabHistorialBtn" hidden>
-        <!-- Contenido dinámico inyectado por js/mi-cuenta.js -->
+        <!-- ── Contenido ── -->
+        <div class="pt-content">
+          <section id="mcPanelPerfil" class="pt-panel" role="tabpanel" aria-labelledby="mcTabPerfilBtn">
+            <!-- Inyectado por js/mi-cuenta.js -->
+          </section>
+          <section id="mcPanelSeguridad" class="pt-panel" role="tabpanel" aria-labelledby="mcTabSeguridadBtn" hidden>
+            <!-- Inyectado por js/mi-cuenta.js -->
+          </section>
+          <section id="mcPanelHistorial" class="pt-panel" role="tabpanel" aria-labelledby="mcTabHistorialBtn" hidden>
+            <!-- Inyectado por js/mi-cuenta.js -->
+          </section>
+        </div>
       </div>
     </main>
 

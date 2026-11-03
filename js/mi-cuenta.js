@@ -36,32 +36,39 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#mcShell').classList.remove('admin-hidden');
 
   $('#mcWelcome').textContent = `Hola, ${user.nombres_usuario.split(' ')[0]} 👋`;
+  $('#mcAvatar').textContent = iniciales(user.nombres_usuario);
 
   initTabs();
   renderTodo(db, user);
 });
 
+const iniciales = (nombre) => nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+
 /* ════════════════════════════════════════════════════
-   TABS
+   NAVEGACIÓN LATERAL (Información / Seguridad / Historial)
 ════════════════════════════════════════════════════ */
 function initTabs() {
-  const tabPerfil = $('#mcTabPerfilBtn');
-  const tabHist   = $('#mcTabHistorialBtn');
-  const panelPerfil = $('#mcPanelPerfil');
-  const panelHist   = $('#mcPanelHistorial');
+  const tabs = {
+    perfil:    { btn: $('#mcTabPerfilBtn'),    panel: $('#mcPanelPerfil') },
+    seguridad: { btn: $('#mcTabSeguridadBtn'), panel: $('#mcPanelSeguridad') },
+    historial: { btn: $('#mcTabHistorialBtn'), panel: $('#mcPanelHistorial') }
+  };
 
-  function activar(tab) {
-    const esPerfil = tab === 'perfil';
-    tabPerfil.classList.toggle('active', esPerfil);
-    tabHist.classList.toggle('active', !esPerfil);
-    tabPerfil.setAttribute('aria-selected', String(esPerfil));
-    tabHist.setAttribute('aria-selected', String(!esPerfil));
-    panelPerfil.hidden = !esPerfil;
-    panelHist.hidden = esPerfil;
+  function activar(nombre) {
+    Object.entries(tabs).forEach(([k, t]) => {
+      const on = k === nombre;
+      t.btn.classList.toggle('active', on);
+      t.btn.setAttribute('aria-selected', String(on));
+      t.panel.hidden = !on;
+    });
+    if (history.replaceState) history.replaceState(null, '', '#' + nombre);
   }
 
-  tabPerfil.addEventListener('click', () => activar('perfil'));
-  tabHist.addEventListener('click', () => activar('historial'));
+  Object.entries(tabs).forEach(([k, t]) => t.btn.addEventListener('click', () => activar(k)));
+
+  // Permite abrir directamente una sección: mi-cuenta.html#seguridad
+  const inicial = location.hash.replace('#', '');
+  if (tabs[inicial]) activar(inicial);
 }
 
 /* ════════════════════════════════════════════════════
@@ -70,6 +77,7 @@ function initTabs() {
 function renderTodo(db, user) {
   renderStats(db, user);
   renderPerfil(db, user);
+  renderSeguridad(db, user);
   renderHistorial(db, user);
 }
 
@@ -77,83 +85,247 @@ function renderStats(db, user) {
   const cotizaciones = db.cotizaciones.filter(c => c.id_usuario_cotizacion === user.id_usuario);
   const ventas = db.ventas.filter(v => v.id_usuario_venta === user.id_usuario);
   $('#mcStatsBadge').innerHTML = `
-    <div class="mc-stat"><div class="mc-stat-num">${cotizaciones.length}</div><div class="mc-stat-label">Cotizaciones</div></div>
-    <div class="mc-stat"><div class="mc-stat-num">${ventas.length}</div><div class="mc-stat-label">Reservas</div></div>
+    <div class="pt-stat"><div class="pt-stat-num">${cotizaciones.length}</div><div class="pt-stat-label">Cotizaciones</div></div>
+    <div class="pt-stat"><div class="pt-stat-num">${ventas.length}</div><div class="pt-stat-label">Reservas</div></div>
   `;
+  $('#mcHistCount').textContent = cotizaciones.length;
 }
 
 /* ════════════════════════════════════════════════════
-   PERFIL
+   INFORMACIÓN PERSONAL (correo y teléfono editables)
 ════════════════════════════════════════════════════ */
 const TIPO_DOC_LABEL = { CC: 'Cédula de ciudadanía', TI: 'Tarjeta de identidad', CE: 'Cédula de extranjería' };
 
 function renderPerfil(db, user) {
-  const iniciales = user.nombres_usuario.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
   const desde = user.fecha_registro_usuario ? formatDate(user.fecha_registro_usuario) : '—';
   const estado = db.estados_usuario.find(e => e.id_estado_usuario === user.id_estado_usuario);
+  const doc = `${TIPO_DOC_LABEL[user.tipo_documento_usuario] || user.tipo_documento_usuario || ''} ${user.numero_documento_usuario || ''}`.trim() || '—';
+
+  const filaEditable = (campo, icono, etiqueta, valor, tipoInput, placeholder, ayuda) => `
+    <div class="pt-row" data-campo="${campo}">
+      <div class="pt-row-icon"><i class="ti ${icono}" aria-hidden="true"></i></div>
+      <div>
+        <div class="pt-row-label">${etiqueta}</div>
+        <div class="pt-row-value" data-valor>${escapeHTML(valor || '—')}</div>
+      </div>
+      <button type="button" class="pt-btn pt-btn--ghost" data-editar aria-expanded="false">
+        <i class="ti ti-pencil" aria-hidden="true"></i> Editar
+      </button>
+      <form class="pt-edit" data-form hidden novalidate>
+        <div class="pt-edit-row">
+          <input class="pt-input" type="${tipoInput}" name="${campo}" value="${escapeHTML(valor || '')}"
+                 placeholder="${placeholder}" aria-label="${etiqueta}" autocomplete="${campo === 'correo' ? 'email' : 'tel'}">
+          <button type="submit" class="pt-btn pt-btn--primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>
+          <button type="button" class="pt-btn pt-btn--text" data-cancelar>Cancelar</button>
+        </div>
+        <p class="pt-error" data-error hidden></p>
+        <p class="pt-hint">${ayuda}</p>
+      </form>
+    </div>`;
+
+  const filaBloqueada = (icono, etiqueta, valor) => `
+    <div class="pt-row">
+      <div class="pt-row-icon pt-row-icon--lock"><i class="ti ${icono}" aria-hidden="true"></i></div>
+      <div>
+        <div class="pt-row-label">${etiqueta}</div>
+        <div class="pt-row-value">${escapeHTML(valor)}</div>
+      </div>
+      <span class="pt-lock"><i class="ti ti-lock" aria-hidden="true"></i> No editable</span>
+    </div>`;
 
   $('#mcPanelPerfil').innerHTML = `
-    <div class="mc-profile-card">
-      <div class="mc-profile-head">
-        <div class="mc-profile-avatar">${iniciales}</div>
-        <div>
-          <div class="mc-profile-head-name">${escapeHTML(user.nombres_usuario)}</div>
-          <div class="mc-profile-head-since">Cliente desde ${desde}</div>
-        </div>
+    <div class="pt-card">
+      <div class="pt-panel-head">
+        <h2>Información personal</h2>
+        <p>Cliente desde ${desde}. Mantén tus datos de contacto al día para recibir tus cotizaciones y confirmaciones.</p>
       </div>
+      ${filaBloqueada('ti-user', 'Nombre completo', user.nombres_usuario)}
+      ${filaEditable('correo', 'ti-mail', 'Correo electrónico', user.correo_usuario, 'email', 'tucorreo@ejemplo.com',
+        'Es el correo con el que inicias sesión. En producción enviaríamos un enlace para confirmar el cambio.')}
+      ${filaEditable('telefono', 'ti-phone', 'Teléfono de contacto', user.telefono_usuario, 'tel', 'Ej: 3011234567',
+        'Solo números, entre 7 y 15 dígitos. Puedes incluir el indicativo (+57).')}
+      ${filaBloqueada('ti-id', 'Documento de identidad', doc)}
+      ${filaBloqueada('ti-shield-check', 'Estado de la cuenta', estado ? estado.descripcion_estado : '—')}
+    </div>`;
 
-      <div class="mc-profile-grid">
-        <div>
-          <div class="mc-field-label"><i class="ti ti-mail"></i> Correo</div>
-          <div class="mc-field-value">${escapeHTML(user.correo_usuario)}</div>
-        </div>
-        <div>
-          <div class="mc-field-label"><i class="ti ti-phone"></i> Teléfono</div>
-          <div class="mc-field-value" id="mcTelefonoActual">${escapeHTML(user.telefono_usuario || '—')}</div>
-        </div>
-        <div>
-          <div class="mc-field-label"><i class="ti ti-id"></i> Documento</div>
-          <div class="mc-field-value">${TIPO_DOC_LABEL[user.tipo_documento_usuario] || user.tipo_documento_usuario} ${escapeHTML(user.numero_documento_usuario || '')}</div>
-        </div>
-        <div>
-          <div class="mc-field-label"><i class="ti ti-shield-check"></i> Estado de la cuenta</div>
-          <div class="mc-field-value">${estado ? escapeHTML(estado.descripcion_estado) : '—'}</div>
-        </div>
-      </div>
-
-      <div class="mc-profile-edit">
-        <div class="mc-profile-edit-title">Actualizar teléfono de contacto</div>
-        <form id="mcTelefonoForm" class="mc-edit-row">
-          <div class="form-group">
-            <label for="mcTelefonoInput">Nuevo número</label>
-            <input type="tel" id="mcTelefonoInput" placeholder="Ej: 3011234567" maxlength="15" value="${escapeHTML(user.telefono_usuario || '')}">
-          </div>
-          <button type="submit" class="btn-primary"><i class="ti ti-device-floppy"></i> Guardar</button>
-        </form>
-      </div>
-    </div>
-  `;
-
-  wireTelefonoForm(db, user);
+  wireEdicion(db, user);
 }
 
-function wireTelefonoForm(db, user) {
-  const form = $('#mcTelefonoForm');
-  if (!form) return;
+/** Validadores de los campos editables. Devuelven un mensaje de error o '' si es válido. */
+const VALIDADORES = {
+  correo(valor, db, user) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor)) return 'Ingresa un correo válido, por ejemplo nombre@dominio.com.';
+    if (valor.toLowerCase() === user.correo_usuario.toLowerCase()) return 'Ese ya es tu correo actual.';
+    const enUso = db.usuarios.some(u => u.id_usuario !== user.id_usuario && u.correo_usuario.toLowerCase() === valor.toLowerCase());
+    return enUso ? 'Ese correo ya está registrado en otra cuenta.' : '';
+  },
+  telefono(valor) {
+    return /^[0-9+()\s-]{7,15}$/.test(valor) ? '' : 'Ingresa un teléfono válido (solo números, 7 a 15 dígitos).';
+  }
+};
+const CAMPO_BD = { correo: 'correo_usuario', telefono: 'telefono_usuario' };
+const MENSAJE_OK = { correo: 'Correo actualizado correctamente.', telefono: 'Teléfono actualizado correctamente.' };
+
+function wireEdicion(db, user) {
+  $$('#mcPanelPerfil .pt-row[data-campo]').forEach(fila => {
+    const campo   = fila.dataset.campo;
+    const btn     = $('[data-editar]', fila);
+    const form    = $('[data-form]', fila);
+    const input   = $('input', form);
+    const errorEl = $('[data-error]', form);
+    const valorEl = $('[data-valor]', fila);
+
+    const abrir = (abrir) => {
+      form.hidden = !abrir;
+      btn.hidden = abrir;
+      btn.setAttribute('aria-expanded', String(abrir));
+      errorEl.hidden = true;
+      input.classList.remove('is-invalid');
+      if (abrir) { input.value = user[CAMPO_BD[campo]] || ''; input.focus(); input.select(); }
+    };
+
+    btn.addEventListener('click', () => abrir(true));
+    $('[data-cancelar]', form).addEventListener('click', () => abrir(false));
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const valor = input.value.trim();
+      const error = VALIDADORES[campo](valor, db, user);
+      if (error) {
+        errorEl.textContent = error; errorEl.hidden = false;
+        input.classList.add('is-invalid'); input.focus();
+        return;
+      }
+      user[CAMPO_BD[campo]] = valor;
+      CPC.saveDB(db);
+      valorEl.textContent = valor;
+      abrir(false);
+      mcShowToast(MENSAJE_OK[campo], 'success');
+    });
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   SEGURIDAD (cambio de contraseña)
+════════════════════════════════════════════════════ */
+const REQUISITOS_CLAVE = [
+  { id: 'len',   texto: 'Mínimo 8 caracteres', ok: v => v.length >= 8 },
+  { id: 'upper', texto: 'Una mayúscula',       ok: v => /[A-ZÁÉÍÓÚÑ]/.test(v) },
+  { id: 'lower', texto: 'Una minúscula',       ok: v => /[a-záéíóúñ]/.test(v) },
+  { id: 'num',   texto: 'Un número',           ok: v => /\d/.test(v) }
+];
+const NIVELES_CLAVE = ['Escribe una contraseña nueva', 'Débil', 'Regular', 'Buena', 'Segura'];
+
+function campoClave(id, etiqueta, auto) {
+  return `
+    <div class="pt-field">
+      <label for="${id}">${etiqueta}</label>
+      <div class="pt-pass">
+        <input class="pt-input" type="password" id="${id}" autocomplete="${auto}" maxlength="64">
+        <button type="button" class="pt-pass-toggle" data-ver="${id}" aria-label="Mostrar u ocultar contraseña">
+          <i class="ti ti-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="pt-error" id="${id}Err" hidden></p>
+    </div>`;
+}
+
+function renderSeguridad(db, user) {
+  $('#mcPanelSeguridad').innerHTML = `
+    <div class="pt-card">
+      <div class="pt-panel-head">
+        <h2>Contraseña</h2>
+        <p>Usa una contraseña única que no uses en otros sitios.</p>
+      </div>
+      <form class="pt-form" id="mcClaveForm" novalidate>
+        ${campoClave('mcClaveActual', 'Contraseña actual', 'current-password')}
+        ${campoClave('mcClaveNueva', 'Contraseña nueva', 'new-password')}
+        <div>
+          <div class="pt-meter" id="mcMeter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="pt-meter-label" id="mcMeterLabel" aria-live="polite">${NIVELES_CLAVE[0]}</p>
+        </div>
+        <ul class="pt-reqs" id="mcReqs">
+          ${REQUISITOS_CLAVE.map(r => `<li data-req="${r.id}"><i class="ti ti-circle-check" aria-hidden="true"></i> ${r.texto}</li>`).join('')}
+        </ul>
+        ${campoClave('mcClaveConf', 'Confirmar contraseña nueva', 'new-password')}
+        <p class="pt-hint">Simulación: la contraseña actual no se contrasta con un servidor; en producción se verificaría antes de aplicar el cambio.</p>
+        <div class="pt-form-actions">
+          <button type="submit" class="pt-btn pt-btn--primary"><i class="ti ti-lock-check" aria-hidden="true"></i> Actualizar contraseña</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="pt-card">
+      <div class="pt-panel-head">
+        <h2>Protección adicional</h2>
+        <p>Herramientas para mantener tu cuenta más segura.</p>
+      </div>
+      <div class="pt-row">
+        <div class="pt-row-icon pt-row-icon--lock"><i class="ti ti-device-mobile-check" aria-hidden="true"></i></div>
+        <div>
+          <div class="pt-row-label">Verificación en dos pasos</div>
+          <div class="pt-row-value">Pide un código extra al iniciar sesión</div>
+        </div>
+        <span class="pt-lock pt-lock--soon"><i class="ti ti-clock" aria-hidden="true"></i> Próximamente</span>
+      </div>
+    </div>`;
+
+  wireClave(db, user);
+}
+
+function wireClave(db, user) {
+  const form = $('#mcClaveForm');
+  const actual = $('#mcClaveActual'), nueva = $('#mcClaveNueva'), conf = $('#mcClaveConf');
+  const meter = $('#mcMeter'), meterLabel = $('#mcMeterLabel');
+
+  const setError = (input, msg) => {
+    const el = $('#' + input.id + 'Err');
+    el.textContent = msg; el.hidden = !msg;
+    input.classList.toggle('is-invalid', !!msg);
+  };
+
+  // Mostrar / ocultar
+  $$('[data-ver]', form).forEach(b => b.addEventListener('click', () => {
+    const inp = $('#' + b.dataset.ver);
+    const ver = inp.type === 'password';
+    inp.type = ver ? 'text' : 'password';
+    b.innerHTML = `<i class="ti ${ver ? 'ti-eye-off' : 'ti-eye'}" aria-hidden="true"></i>`;
+  }));
+
+  // Medidor y checklist en vivo
+  function evaluar() {
+    const v = nueva.value;
+    let cumplidos = 0;
+    REQUISITOS_CLAVE.forEach(r => {
+      const ok = r.ok(v);
+      if (ok) cumplidos++;
+      $(`[data-req="${r.id}"]`, form).classList.toggle('ok', ok);
+    });
+    const nivel = v ? Math.max(cumplidos, 1) : 0;
+    meter.dataset.level = nivel;
+    meterLabel.textContent = NIVELES_CLAVE[nivel];
+    return cumplidos === REQUISITOS_CLAVE.length;
+  }
+  nueva.addEventListener('input', evaluar);
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const input = $('#mcTelefonoInput');
-    const valor = input.value.trim();
+    [actual, nueva, conf].forEach(i => setError(i, ''));
+    let ok = true;
 
-    if (!/^[0-9+()\s-]{7,15}$/.test(valor)) {
-      mcShowToast('Ingresa un teléfono válido (solo números, 7 a 15 dígitos).', 'error');
-      return;
-    }
+    // Misma regla mínima que el login de la simulación (cpc-seed.js: ≥ 4 caracteres)
+    if (!actual.value || actual.value.length < 4) { setError(actual, 'Ingresa tu contraseña actual.'); ok = false; }
+    if (!evaluar()) { setError(nueva, 'La contraseña nueva no cumple todos los requisitos.'); ok = false; }
+    else if (nueva.value === actual.value) { setError(nueva, 'La nueva contraseña debe ser distinta a la actual.'); ok = false; }
+    if (conf.value !== nueva.value) { setError(conf, 'Las contraseñas no coinciden.'); ok = false; }
+    if (!ok) { (form.querySelector('.is-invalid') || actual).focus(); return; }
 
-    user.telefono_usuario = valor;
+    user.contrasena_usuario = nueva.value;   // TODO backend: hashear (bcrypt) en el servidor
     CPC.saveDB(db);
-    $('#mcTelefonoActual').textContent = valor;
-    mcShowToast('Teléfono actualizado correctamente.', 'success');
+    form.reset();
+    evaluar();
+    mcShowToast('Contraseña actualizada correctamente.', 'success');
   });
 }
 
@@ -176,7 +348,14 @@ function renderHistorial(db, user) {
     return;
   }
 
-  panel.innerHTML = cotizaciones.map(cot => tarjetaCotizacion(db, cot)).join('');
+  panel.innerHTML = `
+    <div class="pt-card">
+      <div class="pt-panel-head">
+        <h2>Historial y reservas</h2>
+        <p>${cotizaciones.length} ${cotizaciones.length === 1 ? 'cotización registrada' : 'cotizaciones registradas'} en tu cuenta.</p>
+      </div>
+    </div>
+    ${cotizaciones.map(cot => tarjetaCotizacion(db, cot)).join('')}`;
   wireTarjetasHistorial(db, cotizaciones);
 }
 
