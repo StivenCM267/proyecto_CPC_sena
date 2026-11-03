@@ -536,44 +536,50 @@ function crearCard(item) {
   article.innerHTML = `
     ${cardImagenHTML(item)}
 
-    <div class="cat-card-top">
-      <span class="cat-badge cat-badge--${item.tipo_item.toLowerCase()}">
-        <i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i> ${TIPO_LABEL[item.tipo_item]}
-      </span>
-      <span class="cat-destino"><i class="ti ti-map-pin" aria-hidden="true"></i> ${getDestinoNombre(item.id_destino_item)}</span>
-    </div>
-
-    <h3 class="cat-card-title">${item.nombre_item}</h3>
-    <p class="cat-card-desc">${item.descripcion_item}</p>
-
-    <div class="cat-card-meta">${metaPorTipo(item)}</div>
-    ${amenidadesHotel(item)}
-    ${badgeDisponibilidad(item)}
-
-    <button type="button" class="cat-more-btn" data-action="detalles">
-      Ver más detalles <i class="ti ti-arrow-right" aria-hidden="true"></i>
-    </button>
-
-    <div class="cat-card-footer">
-      <div class="cat-price-block">
-        <span class="cat-price">${formatCOP(item.precio_base_item)}</span>
-        <span class="cat-price-unit">${UNIDAD_SUFIJO[unidad] || ''}</span>
+    <div class="cat-card-body">
+      <div class="cat-card-top">
+        <span class="cat-badge cat-badge--${item.tipo_item.toLowerCase()}">
+          <i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i> ${TIPO_LABEL[item.tipo_item]}
+        </span>
+        <span class="cat-destino"><i class="ti ti-map-pin" aria-hidden="true"></i> ${getDestinoNombre(item.id_destino_item)}</span>
       </div>
 
-      <div class="cat-add-row">
-        <div class="cat-stepper" role="group" aria-label="Cantidad">
-          <button type="button" class="cat-step-btn" data-action="menos" aria-label="Disminuir">−</button>
-          <input type="number" class="cat-step-input" value="1" min="1" max="99" aria-label="${UNIDAD_LABEL[unidad]}">
-          <button type="button" class="cat-step-btn" data-action="mas" aria-label="Aumentar">+</button>
+      <h3 class="cat-card-title">${item.nombre_item}</h3>
+      <p class="cat-card-desc">${item.descripcion_item}</p>
+
+      <div class="cat-card-meta">${metaPorTipo(item)}</div>
+      ${amenidadesHotel(item)}
+      ${badgeDisponibilidad(item)}
+
+      <button type="button" class="cat-more-btn" data-action="detalles">
+        Ver más detalles <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+
+      <div class="cat-card-footer">
+        <div class="cat-price-block">
+          <span class="cat-price">${formatCOP(item.precio_base_item)}</span>
+          <span class="cat-price-unit">${UNIDAD_SUFIJO[unidad] || ''}</span>
         </div>
-        <button type="button" class="cat-add-btn" ${agotado ? 'disabled' : ''}>
-          <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> ${agotado ? 'Agotado' : 'Agregar'}
-        </button>
+
+        <div class="cat-add-row">
+          <div class="cat-stepper" role="group" aria-label="Cantidad">
+            <button type="button" class="cat-step-btn" data-action="menos" aria-label="Disminuir">−</button>
+            <input type="number" class="cat-step-input" value="1" min="1" max="99" aria-label="${UNIDAD_LABEL[unidad]}">
+            <button type="button" class="cat-step-btn" data-action="mas" aria-label="Aumentar">+</button>
+          </div>
+          <button type="button" class="cat-add-btn" ${agotado ? 'disabled' : ''}>
+            <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> ${agotado ? 'Agotado' : 'Agregar'}
+          </button>
+        </div>
+
+        <details class="cat-obs">
+          <summary>Añadir una nota</summary>
+          <label class="cat-obs-label">
+            Observación (opcional)
+            <input type="text" class="cat-obs-input" maxlength="255" placeholder="Ej: 2 noches, alergias, hora de llegada...">
+          </label>
+        </details>
       </div>
-      <label class="cat-obs-label">
-        Observación (opcional)
-        <input type="text" class="cat-obs-input" maxlength="255" placeholder="Ej: 2 noches, alergias, hora de llegada...">
-      </label>
     </div>
   `;
 
@@ -638,10 +644,12 @@ function itemPasaFiltro(item) {
   const pasaDestino = state.destino === 'todos'
     || item.id_destino_item == null // los extras sin destino siempre se muestran
     || String(item.id_destino_item) === state.destino;
-  const q = state.q.trim().toLowerCase();
+  // Búsqueda sin distinguir tildes ni mayúsculas ("baru" encuentra "Barú")
+  const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = sinTildes(state.q.trim());
   const pasaBusqueda = !q
-    || item.nombre_item.toLowerCase().includes(q)
-    || item.descripcion_item.toLowerCase().includes(q);
+    || sinTildes(item.nombre_item).includes(q)
+    || sinTildes(item.descripcion_item).includes(q);
   return pasaTipo && pasaDestino && pasaBusqueda;
 }
 

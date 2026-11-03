@@ -155,48 +155,25 @@ body.page-home .site-header:not(.scrolled)::after { opacity: 0; }
 }
 .ipc-btn:hover { background: var(--blue-hover); }
 
-/* ── 4. PLANES (superficie clara) ─────────────────── */
+/* ── 4. PLANES: ahora definidos en style.css (vitrina) ── */
 .planes-dest-section { background: var(--white); }
-.spotlight-item {
-  border: 1px solid var(--gray-border);
-  border-radius: var(--radius-md);
-  box-shadow: none;
-}
-.spotlight-item:hover { border-color: var(--gray-border2); background: var(--gray-bg); }
-.spotlight-item.active { border-color: var(--action); background: var(--blue-light); }
-.spotlight-item-icon { border-radius: var(--radius-sm); }
-.spotlight-stage {
-  border: 1px solid var(--gray-border);
-  border-radius: var(--radius-xl);
-  box-shadow: none;
-  overflow: hidden;
-}
-.spotlight-stage-price-tag { border-radius: var(--radius-sm); box-shadow: none; }
-.spotlight-stage-precio { color: var(--blue); }
-.spotlight-stage-cta {
-  background: var(--action);
-  border-radius: var(--radius-pill);
-  box-shadow: none;
-  font-weight: var(--fw-medium);
-}
-.spotlight-stage-cta:hover { background: var(--blue-hover); }
 
 /* ── 5. CONTACTO Y FORMULARIOS ────────────────────── */
 .contact-section { background: var(--gray-bg); }
-.contact-bg-deco, .contact-wave-top, .contact-bg-blob,
-.newsletter-deco, .nl-deco-svg, .nl-deco-icon,
-.nl-btn-shine, .btn-send-shimmer { display: none !important; }
+.newsletter-deco,
+.nl-deco-svg,
+.nl-deco-icon,
+.nl-btn-shine,
+.btn-send-shimmer { display: none !important; }
 
-.cinfo-card, .contact-form-card, .faq-card, .nl-form-card {
+.contact-form-card,
+.nl-form-card {
   background: var(--white);
   border: 1px solid var(--gray-border);
   border-radius: var(--radius-lg);
   box-shadow: none;
 }
-.contact-form-card, .faq-card { border-radius: var(--radius-xl); }
-.cinfo-icon { border-radius: var(--radius-sm); }
-.cinfo-card:hover { border-color: var(--gray-border2); background: var(--white); }
-.whatsapp-card { border-radius: var(--radius-xl); box-shadow: none; }
+.contact-form-card { border-radius: var(--radius-xl); }
 
 .contact-form-card .form-label, .nl-field-label {
   font-weight: var(--fw-strong);
@@ -230,9 +207,6 @@ body.page-home .site-header:not(.scrolled)::after { opacity: 0; }
   font-weight: var(--fw-medium);
 }
 .btn-send:hover, .nl-btn:hover { background: var(--blue-hover); }
-
-.faq-item { border-color: var(--gray-border); }
-.faq-q { font-weight: var(--fw-medium); }
 
 /* ── 6. NEWSLETTER (superficie oscura) ────────────── */
 .newsletter-section {
@@ -284,7 +258,6 @@ body.page-home .site-header:not(.scrolled)::after { opacity: 0; }
 
 /* ── Contraste del pie ─────────────────────────────── */
 .footer-copy, .footer-made { color: var(--ash); }
-
 
 /* ══════════════════════════════════════════════════════
    9. PÁGINAS INTERNAS
@@ -382,18 +355,7 @@ body .bg-pattern { display: none; }
 }
 
 /* ── 9.4 Catálogo ──────────────────────────────────── */
-.cat-banner { background: var(--onyx); border-bottom: 1px solid var(--line-dark); }
-.cat-banner-tag { border-radius: var(--radius-pill); background: rgba(255,255,255,.06); border: 1px solid var(--line-dark); }
-.cat-card { border-radius: var(--radius-lg); }
-.cat-card:hover { border-color: var(--gray-border2); }
-.cat-card-img { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-.cat-card-img--plan, .cat-card-img--hotel, .cat-card-img--actividad,
-.cat-card-img--transporte, .cat-card-img--extra { background: var(--graphite); }
-.cat-badge { border-radius: var(--radius-pill); letter-spacing: .05em; }
-.cat-add-btn { background: var(--action); border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
-.cat-add-btn:hover:not(:disabled) { background: var(--blue-hover); }
-.cat-obs-input { border-radius: var(--radius-sm); }
-.cat-price { color: var(--black); }
+
 .planes-filtro { border-radius: var(--radius-pill); border: 1px solid var(--gray-border2); font-weight: var(--fw-medium); }
 .planes-filtro.active { background: var(--action); border-color: var(--action); color: #fff; }
 
@@ -424,3 +386,47 @@ body .bg-pattern { display: none; }
 /* El hover del botón de las tarjetas ganaba por especificidad (se veía amarillo pálido) */
 .info-photo-card .ipc-btn:hover,
 .info-photo-card:hover .ipc-btn { background: var(--blue-hover); color: #fff; }
+
+
+/* ── Catálogo: banner compacto y barra de filtros fija ── */
+.cat-banner { padding: 2.25rem 0 2rem; background: var(--onyx); border-bottom: 1px solid var(--line-dark); }
+.cat-banner::after { display: none; }
+.cat-banner-title { font-size: clamp(1.6rem, 3.4vw, 2.4rem); max-width: 720px; }
+.cat-banner-sub { color: var(--ash); max-width: 620px; }
+.cat-toolbar {
+  position: sticky; top: var(--header-h); z-index: 20;
+  margin: 0 -1.5rem 1.75rem; padding: 1rem 1.5rem;
+  background: rgba(255,255,255,.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray-border);
+}
+.cat-toolbar-row { gap: .75rem; }
+.cat-search-wrap { flex: 1 1 320px; }
+.cat-toolbar-row .form-group { flex: 0 1 260px; min-width: 180px; }
+.cat-counter { margin-left: auto; white-space: nowrap; }
+@media (max-width: 720px) {
+  .cat-toolbar { position: static; margin: 0 0 1.25rem; padding: 0; background: none; border: 0; backdrop-filter: none; }
+  .cat-counter { margin-left: 0; }
+}
+
+/* ── Logo: sello circular (antes se deformaba en un óvalo de 70×60) ── */
+.logo-mark {
+  flex: none;
+  width: 52px; height: 52px;
+  padding: 3px;
+  background: var(--white);      /* disco blanco: el aro negro del sello se funde con el fondo oscuro */
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  overflow: hidden;
+}
+.logo-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.footer-logo { gap: 12px; }
+.footer-logo .logo-mark { width: 60px; height: 60px; }
+.logo-text { font-weight: var(--fw-strong); letter-spacing: .01em; }
+.logo-tagline { color: var(--ash); }
+@media (max-width: 768px) { .logo-mark { width: 42px; height: 42px; } }
+
+.cat-section { padding-top: 1.5rem; }
+.admin-sidebar-brand img { padding: 2px; background: var(--white); border-radius: 50%; }

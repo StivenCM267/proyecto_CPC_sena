@@ -96,7 +96,7 @@ if (navOverlay) {
 
   // Resaltar nav link activo según sección visible
   function updateActiveNavLink() {
-    const sections = ['inicio', 'informacion', 'bicilogistica', 'planes', 'contacto'];
+    const sections = ['inicio', 'informacion', 'planes', 'contacto'];
     const navLinks = document.querySelectorAll('.nav-link');
     const scrollY = window.scrollY + window.innerHeight * 0.35;
 
@@ -1268,311 +1268,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   };
 
-/* ══════════════════════════════════════════════════
-   BICILOGÍSTICA — LÓGICA COMPLETA
-══════════════════════════════════════════════════ */
-
-(function () {
-
-  /* ── COORDENADAS SVG MINI MAPA ── */
-  const CITY_COORDS = {
-    bogota:        { cx: 108, cy: 148 },
-    medellin:      { cx: 90,  cy: 120 },
-    cali:          { cx: 78,  cy: 170 },
-    cartagena:     { cx: 85,  cy: 55  },
-    barranquilla:  { cx: 95,  cy: 45  },
-    bucaramanga:   { cx: 142, cy: 108 },
-    pereira:       { cx: 82,  cy: 135 },
-    manizales:     { cx: 86,  cy: 130 },
-    cucuta:        { cx: 155, cy: 98  },
-    ibague:        { cx: 100, cy: 152 },
-    villavicencio: { cx: 135, cy: 148 },
-    pasto:         { cx: 72,  cy: 208 },
-    santamarta:    { cx: 108, cy: 40  },
-    monteria:      { cx: 80,  cy: 80  },
-  };
-
-  /* ── DATOS DEMO SEGUIMIENTO ── */
-  const TRACK_DATA = {
-    'BCI-2025-4892': {
-      status: 'transit',
-      statusLabel: 'En tránsito',
-      origen: 'Bogotá', destino: 'Medellín',
-      driver: 'Carlos Mendoza', vehicle: 'Camión GPS-447',
-      eta: 'Hoy 18:30', bikes: '2 bicicletas',
-      timeline: [
-        { label: 'Solicitud recibida',  time: 'Jun 3 · 08:00', state: 'done' },
-        { label: 'Embalaje completado', time: 'Jun 3 · 10:15', state: 'done' },
-        { label: 'En camino',           time: 'Jun 3 · 11:40', state: 'current' },
-        { label: 'Entrega estimada',    time: 'Jun 3 · 18:30', state: 'pending' },
-      ]
-    },
-    'BCI-2025-3710': {
-      status: 'delivered',
-      statusLabel: 'Entregado',
-      origen: 'Cali', destino: 'Bogotá',
-      driver: 'Luis Pedraza', vehicle: 'Camión GPS-221',
-      eta: 'Entregado Jun 2 · 14:20', bikes: '1 bicicleta',
-      timeline: [
-        { label: 'Solicitud recibida',  time: 'Jun 1 · 09:00', state: 'done' },
-        { label: 'Embalaje completado', time: 'Jun 1 · 11:30', state: 'done' },
-        { label: 'En camino',           time: 'Jun 1 · 13:00', state: 'done' },
-        { label: 'Entregado',           time: 'Jun 2 · 14:20', state: 'done' },
-      ]
-    },
-    'BCI-2025-5531': {
-      status: 'pickup',
-      statusLabel: 'Recogida programada',
-      origen: 'Barranquilla', destino: 'Cartagena',
-      driver: 'Andrés Torres', vehicle: 'Camión GPS-389',
-      eta: 'Mañana 09:00 – 11:00', bikes: '3 bicicletas',
-      timeline: [
-        { label: 'Solicitud recibida',  time: 'Jun 3 · 16:00', state: 'done' },
-        { label: 'Recogida programada', time: 'Jun 4 · 09:00', state: 'current' },
-        { label: 'En camino',           time: 'Pendiente', state: 'pending' },
-        { label: 'Entrega estimada',    time: 'Jun 4 · 15:00', state: 'pending' },
-      ]
-    }
-  };
-
-  /* ════════════════
-     TABS BICILOGÍSTICA
-  ════════════════ */
-  const biciTabBtns  = document.querySelectorAll('.bici-tab-btn');
-  const biciTabPanels = document.querySelectorAll('.bici-tab-panel');
-
-  biciTabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.btab;
-      biciTabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-      biciTabPanels.forEach(p => { p.classList.remove('active'); p.hidden = true; });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      const panel = document.getElementById('btab-' + target);
-      if (panel) { panel.classList.add('active'); panel.hidden = false; }
-    });
-  });
-
-  /* ════════════════
-     COTIZACIÓN — CALCULAR
-  ════════════════ */
-  const btnCalc = document.getElementById('btnBiciCalc');
-  if (btnCalc) {
-    btnCalc.addEventListener('click', calcularBici);
-  }
-
-  function parseCity(val) {
-    if (!val) return null;
-    const parts = val.split('|');
-    return { name: parts[0], dist: parseInt(parts[1]) || 0, lat: parseFloat(parts[2]), lng: parseFloat(parts[3]) };
-  }
-
-  function calcularBici() {
-    const origenVal  = document.getElementById('biciOrigen')?.value;
-    const destinoVal = document.getElementById('biciDestino')?.value;
-    const cantidad   = parseInt(document.getElementById('biciCantidad')?.value) || 1;
-    const tipo       = document.getElementById('biciTipo')?.value || 'estandar';
-
-    if (!origenVal || !destinoVal) {
-      alert('Por favor selecciona ciudad de origen y destino.'); return;
-    }
-    if (origenVal === destinoVal) {
-      alert('El origen y el destino deben ser ciudades diferentes.'); return;
-    }
-
-    const origen  = parseCity(origenVal);
-    const destino = parseCity(destinoVal);
-
-    // Calcular distancia aproximada usando diferencia de coordenadas (simplificado)
-    const latDiff = Math.abs(origen.lat - destino.lat);
-    const lngDiff = Math.abs(origen.lng - destino.lng);
-    const distKm  = Math.round(Math.sqrt(latDiff * latDiff + lngDiff * lngDiff) * 111);
-
-    const tiempo = Math.round(distKm / 60 * 10) / 10;
-
-    // Tarifa base
-    const BASE_KM   = 195;  // COP por km
-    const EMB       = 25000; // embalaje por bici
-    const SEG_RATE  = 0.008; // seguro sobre valor estimado
-    const BICI_VAL  = 800000;
-
-    let multiplicador = 1;
-    if (tipo === 'expreso') multiplicador = 1.3;
-    if (tipo === 'premium') multiplicador = 1.6;
-
-    const costoKm  = Math.round(distKm * BASE_KM * multiplicador);
-    const costoEmb = EMB * cantidad;
-    const costoSeg = Math.round(BICI_VAL * SEG_RATE * cantidad);
-    const total    = (costoKm + costoEmb + costoSeg) * cantidad;
-
-    const fmt = n => '$' + n.toLocaleString('es-CO');
-    const mods = { estandar: 'Estándar', expreso: 'Expreso', premium: 'Premium' };
-
-    document.getElementById('biciResultRuta').textContent  = origen.name + ' → ' + destino.name;
-    document.getElementById('biciResultDist').textContent  = distKm + ' km';
-    document.getElementById('biciResultTime').textContent  = tiempo + ' horas';
-    document.getElementById('biciResultQty').textContent   = cantidad + (cantidad === 1 ? ' unidad' : ' unidades');
-    document.getElementById('biciResultMod').textContent   = mods[tipo];
-    document.getElementById('biciResultPrice').textContent = fmt(total);
-    document.getElementById('brKm').textContent  = fmt(costoKm);
-    document.getElementById('brEmb').textContent = fmt(costoEmb);
-    document.getElementById('brSeg').textContent = fmt(costoSeg);
-
-    const breakdown = document.getElementById('biciResultBreakdown');
-    if (breakdown) breakdown.hidden = false;
-
-    // Actualizar mini mapa
-    actualizarMiniMapa(origen.name.toLowerCase().replace(/\s/g,'').replace('é','e').replace('ú','u').replace('á','a').replace('ó','o'),
-                       destino.name.toLowerCase().replace(/\s/g,'').replace('é','e').replace('ú','u').replace('á','a').replace('ó','o'));
-  }
-
-  function actualizarMiniMapa(origenKey, destinoKey) {
-    const origCoords = CITY_COORDS[origenKey];
-    const destCoords = CITY_COORDS[destinoKey];
-    const routeLine  = document.getElementById('biciRouteLine');
-    const origMarker = document.getElementById('biciOriginMarker');
-    const destMarker = document.getElementById('biciDestMarker');
-
-    // Limpiar clases
-    document.querySelectorAll('.bici-city-dot').forEach(d => {
-      d.classList.remove('active-origin', 'active-dest');
-      d.setAttribute('r', d.dataset.city === 'bogota' ? '4' : '3');
-    });
-
-    if (origCoords && destCoords && routeLine) {
-      routeLine.setAttribute('x1', origCoords.cx);
-      routeLine.setAttribute('y1', origCoords.cy);
-      routeLine.setAttribute('x2', destCoords.cx);
-      routeLine.setAttribute('y2', destCoords.cy);
-      routeLine.setAttribute('stroke', 'rgba(56,178,172,0.7)');
-
-      origMarker.setAttribute('cx', origCoords.cx);
-      origMarker.setAttribute('cy', origCoords.cy);
-      origMarker.setAttribute('r',  '6');
-
-      destMarker.setAttribute('cx', destCoords.cx);
-      destMarker.setAttribute('cy', destCoords.cy);
-      destMarker.setAttribute('r',  '6');
-    }
-
-    // Activar puntos
-    document.querySelectorAll('.bici-city-dot').forEach(d => {
-      if (d.dataset.city === origenKey) { d.classList.add('active-origin'); d.setAttribute('r','5'); }
-      if (d.dataset.city === destinoKey){ d.classList.add('active-dest');   d.setAttribute('r','5'); }
-    });
-  }
-
-  /* Botón solicitar desde cotización → cambiar a tab solicitar */
-  const btnSolicitar = document.getElementById('btnBiciSolicitar');
-  if (btnSolicitar) {
-    btnSolicitar.addEventListener('click', () => {
-      const tabBtn = document.querySelector('[data-btab="solicitar"]');
-      if (tabBtn) tabBtn.click();
-    });
-  }
-
-  /* ════════════════
-     FORMULARIO SOLICITUD
-  ════════════════ */
-  const biciForm = document.getElementById('biciSolicitudForm');
-  if (biciForm) {
-    biciForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const code = 'BCI-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('biciTrackCode').textContent = code;
-      const successEl = document.getElementById('biciFormSuccess');
-      if (successEl) { successEl.hidden = false; }
-      biciForm.reset();
-    });
-  }
-
-  /* ════════════════
-     SEGUIMIENTO
-  ════════════════ */
-  const btnTrack = document.getElementById('btnBiciTrack');
-  if (btnTrack) {
-    btnTrack.addEventListener('click', consultarSeguimiento);
-  }
-  const trackInput = document.getElementById('biciTrackInput');
-  if (trackInput) {
-    trackInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') consultarSeguimiento(); });
-  }
-
-  // Botones demo
-  document.querySelectorAll('.bici-demo-code').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const code = btn.dataset.code;
-      if (trackInput) trackInput.value = code;
-      consultarSeguimiento();
-    });
-  });
-
-  function consultarSeguimiento() {
-    const code = (document.getElementById('biciTrackInput')?.value || '').trim().toUpperCase();
-    const result = document.getElementById('biciTrackResult');
-    if (!result) return;
-
-    const data = TRACK_DATA[code];
-    if (!data) {
-      result.hidden = true;
-      alert('Código no encontrado. Prueba con los códigos de demostración.');
-      return;
-    }
-
-    document.getElementById('biciTrackCodeDisplay').textContent = code;
-
-    const badge = document.getElementById('biciTrackBadge');
-    badge.textContent = data.statusLabel;
-    badge.className = 'bici-track-status-badge status--' + data.status;
-
-    document.getElementById('biciTrackOrigen').textContent  = data.origen;
-    document.getElementById('biciTrackDestino').textContent = data.destino;
-    document.getElementById('biciTrackDriver').textContent  = data.driver;
-    document.getElementById('biciTrackVehicle').textContent = data.vehicle;
-    document.getElementById('biciTrackETA').textContent     = data.eta;
-    document.getElementById('biciTrackBikes').textContent   = data.bikes;
-
-    // Timeline
-    const tl = document.getElementById('biciTimeline');
-    if (tl) {
-      tl.innerHTML = data.timeline.map(item => `
-        <div class="bici-tl-item ${item.state}">
-          <div class="bici-tl-dot ${item.state}">
-            ${item.state === 'done' ? '<i class="ti ti-check"></i>' :
-              item.state === 'current' ? '<i class="ti ti-loader"></i>' :
-              '<i class="ti ti-clock"></i>'}
-          </div>
-          <div class="bici-tl-content">
-            <div class="bici-tl-title">${item.label}</div>
-            <div class="bici-tl-time">${item.time}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    result.hidden = false;
-  }
-
-  /* ════════════════
-     FILTROS MAPA RUTAS
-  ════════════════ */
-  document.querySelectorAll('.bici-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.bici-filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const filter = btn.dataset.routeFilter;
-      document.querySelectorAll('.bici-route-svg').forEach(line => {
-        if (filter === 'all') {
-          line.classList.add('active-route');
-        } else {
-          if (line.dataset.region === filter) line.classList.add('active-route');
-          else line.classList.remove('active-route');
-        }
-      });
-    });
-  });
-
-})();
 /* ════════════════════════════════════════════════════
    LEO — Mascota Asistente Virtual CPC Turismo
    Pegar al FINAL de script.js
@@ -1940,6 +1635,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return match ? match[1] : 'imagenes/cartagena.jfif';
   }
 
+  // Foto del propio ítem (cargada desde el admin) o, si no tiene, la del destino
+  function imagenItem(item, destinosPorId) {
+    const propia = (item.imagen_item || '').trim();
+    if (propia) return propia;
+    const d = destinosPorId[item.id_destino_item];
+    return imagenPara(d && d.nombre_destino);
+  }
+  // Encuadres distintos para que las miniaturas de un mismo destino no se vean idénticas
+  const ENCUADRES = ['50% 50%', '20% 40%', '80% 60%', '35% 75%', '65% 25%'];
+
   function formatCOP(valor) {
     return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(valor);
   }
@@ -2000,13 +1705,16 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="spotlight-list" role="tablist" aria-label="Planes y servicios destacados">
             ${destacados.map((item, i) => `
               <button type="button" class="spotlight-item${i === 0 ? ' active' : ''}" role="tab"
-                      aria-selected="${i === 0 ? 'true' : 'false'}" data-idx="${i}">
-                <span class="spotlight-item-icon"><i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i></span>
+                      aria-selected="${i === 0 ? 'true' : 'false'}" tabindex="${i === 0 ? '0' : '-1'}" data-idx="${i}">
+                <span class="spotlight-item-thumb">
+                  <img src="${imagenItem(item, destinosPorId)}" alt="" loading="lazy" width="320" height="200" style="object-position:${ENCUADRES[i % ENCUADRES.length]}">
+                  <span class="spotlight-item-type"><i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i></span>
+                </span>
                 <span class="spotlight-item-info">
+                  <span class="spotlight-item-kind">${TIPO_LABEL[item.tipo_item]}</span>
                   <span class="spotlight-item-name">${item.nombre_item}</span>
                   <span class="spotlight-item-price">${formatCOP(item.precio_base_item)}${UNIDAD_SUFIJO[item.unidad_venta_item] || ''}</span>
                 </span>
-                <i class="ti ti-chevron-right spotlight-item-arrow" aria-hidden="true"></i>
               </button>
             `).join('')}
           </div>
@@ -2019,7 +1727,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function stageHTML(item) {
       const destino = destinosPorId[item.id_destino_item];
-      const img = imagenPara(destino && destino.nombre_destino);
+      const img = imagenItem(item, destinosPorId);
       return `
         <div class="spotlight-stage-media">
           <img src="${img}" alt="${item.nombre_item}" loading="lazy">
@@ -2047,6 +1755,7 @@ document.addEventListener('DOMContentLoaded', () => {
       items.forEach((el, i) => {
         el.classList.toggle('active', i === idx);
         el.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        el.tabIndex = i === idx ? 0 : -1;
       });
       const item = destacados[idx];
       if (!animar) { stage.innerHTML = stageHTML(item); return; }
@@ -2063,6 +1772,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     items.forEach(btn => {
       btn.addEventListener('click', () => selecciona(Number(btn.dataset.idx)));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = (Number(btn.dataset.idx) + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+        selecciona(next);
+        items[next].focus();
+      });
     });
 
     selecciona(0, { animar: false });
