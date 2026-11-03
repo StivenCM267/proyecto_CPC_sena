@@ -114,7 +114,7 @@ const TIPO_LABEL = {
   TRANSPORTE: 'Transporte', EXTRA: 'Extra'
 };
 const TIPO_ICON = {
-  PLAN: 'ti-map-2', HOTEL: 'ti-building', ACTIVIDAD: 'ti-hiking',
+  PLAN: 'ti-map-2', HOTEL: 'ti-building', ACTIVIDAD: 'ti-trekking',
   TRANSPORTE: 'ti-car', EXTRA: 'ti-shield-check'
 };
 const UNIDAD_LABEL = {

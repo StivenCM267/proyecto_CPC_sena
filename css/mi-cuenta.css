@@ -20,7 +20,7 @@
   border: none;
   padding: .8rem 1.1rem;
   font-size: .86rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--gray-mid);
   border-bottom: 2.5px solid transparent;
   margin-bottom: -1px;
@@ -54,10 +54,10 @@
   color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1.3rem;
 }
-.mc-profile-head-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.mc-profile-head-name { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; }
 .mc-profile-head-since { font-size: .78rem; color: var(--gray-mid); margin-top: 2px; }
 
 .mc-profile-grid {
@@ -71,7 +71,7 @@
   align-items: center;
   gap: 6px;
   font-size: .72rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .04em;
   color: var(--gray-mid);
@@ -84,7 +84,7 @@
   padding-top: 1.3rem;
   border-top: 1px solid var(--gray-border);
 }
-.mc-profile-edit-title { font-weight: 700; font-size: .86rem; margin-bottom: .9rem; }
+.mc-profile-edit-title { font-weight: 600; font-size: .86rem; margin-bottom: .9rem; }
 .mc-edit-row {
   display: flex;
   gap: .7rem;
@@ -108,7 +108,7 @@
 /* ── Resumen (chip del hero) ────────────────────────── */
 .mc-stats-badge { display: flex; gap: 1.4rem; }
 .mc-stat { text-align: center; }
-.mc-stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: #fff; line-height: 1; }
+.mc-stat-num { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; color: #fff; line-height: 1; }
 .mc-stat-label { font-size: .68rem; color: rgba(255,255,255,.75); margin-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
 
 /* ── Historial: tarjeta por cotización ──────────────── */
@@ -127,10 +127,10 @@
   flex-wrap: wrap;
   margin-bottom: .3rem;
 }
-.mc-hist-dest { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; }
+.mc-hist-dest { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
 .mc-hist-meta { font-size: .78rem; color: var(--gray-mid); margin-top: 2px; }
 .mc-hist-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-.mc-hist-total { font-weight: 800; font-size: 1.05rem; color: var(--blue); white-space: nowrap; }
+.mc-hist-total { font-weight: 600; font-size: 1.05rem; color: var(--blue); white-space: nowrap; }
 
 .mc-hist-venta {
   margin-top: .9rem;
@@ -176,9 +176,9 @@
   border-radius: var(--radius-md);
   padding: .7rem .8rem;
 }
-.mc-hist-detalle-nombre { font-weight: 700; font-size: .82rem; }
+.mc-hist-detalle-nombre { font-weight: 600; font-size: .82rem; }
 .mc-hist-detalle-meta { font-size: .74rem; color: var(--gray-mid); margin-top: 2px; }
-.mc-hist-detalle-precio { font-size: .78rem; font-weight: 700; color: var(--blue); margin-top: 4px; }
+.mc-hist-detalle-precio { font-size: .78rem; font-weight: 600; color: var(--blue); margin-top: 4px; }
 
 @media (max-width: 600px) {
   .mc-profile-grid { grid-template-columns: 1fr 1fr; }

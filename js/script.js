@@ -165,6 +165,19 @@ if (navOverlay) {
 
   if (!slides.length) return;
 
+  /** Ahorro de datos o movimiento reducido → no se cargan videos */
+  const REDUCE_MEDIA =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    !!(navigator.connection && navigator.connection.saveData);
+
+  /** Asigna el src real del video la primera vez que se necesita */
+  function loadVideo(vid) {
+    if (vid && !vid.getAttribute('src') && vid.dataset.src) {
+      vid.preload = 'auto';
+      vid.src = vid.dataset.src;
+    }
+  }
+
   /**
    * Inicializa el medio (video o imagen) de un slide.
    * Prioridad: video > imagen propia > fallback
@@ -179,15 +192,18 @@ if (navOverlay) {
     if (existingVideo) existingVideo.remove();
 
     if (videoSrc) {
-      // ── VIDEO ─────────────────────────────────────────
-      slide.style.backgroundImage = '';
+      // ── VIDEO (carga diferida: solo el slide activo y el siguiente) ──
+      // El poster queda de fondo: se ve al instante y sirve de respaldo.
+      slide.style.backgroundImage = imgSrc ? `url('${imgSrc}')` : '';
+      const isActive = slide.classList.contains('active');
       const vid = document.createElement('video');
       vid.className      = 'slide-video';
-      vid.src            = videoSrc;
-      vid.autoplay       = true;
+      vid.dataset.src    = videoSrc;
+      vid.preload        = isActive ? 'auto' : 'none';
       vid.muted          = true;
       vid.loop           = true;
       vid.playsInline    = true;
+      if (imgSrc) vid.poster = imgSrc;
       vid.setAttribute('aria-hidden', 'true');
       // Si el video falla cargar, usa imagen/fallback
       vid.addEventListener('error', () => {
@@ -196,7 +212,9 @@ if (navOverlay) {
         if (backup) slide.style.backgroundImage = `url('${backup}')`;
       });
       slide.prepend(vid);
-      vid.play().catch(() => {});
+      // Ahorro de datos / movimiento reducido: solo imagen
+      if (REDUCE_MEDIA) { vid.removeAttribute('src'); vid.remove(); }
+      else if (isActive) { loadVideo(vid); vid.play().catch(() => {}); }
 
     } else if (imgSrc) {
       // ── IMAGEN PROPIA ─────────────────────────────────
@@ -210,6 +228,11 @@ if (navOverlay) {
 
   // Inicializar todos los slides al cargar
   slides.forEach(slide => initSlideMedia(slide));
+
+  // Pasados unos segundos, precarga el video del slide siguiente
+  if (!REDUCE_MEDIA && slides.length > 1) {
+    setTimeout(() => loadVideo(slides[(current + 1) % slides.length].querySelector('video.slide-video')), 2500);
+  }
 
   function goTo(index) {
     // Pausar video del slide actual
@@ -230,9 +253,13 @@ if (navOverlay) {
     // Reanudar/reiniciar video del slide nuevo
     const nextVid = slides[current].querySelector('video.slide-video');
     if (nextVid) {
+      loadVideo(nextVid);
       nextVid.currentTime = 0;
       nextVid.play().catch(() => {});
     }
+    // Precarga el siguiente para que el cambio no se vea cortado
+    const upcoming = slides[(current + 1) % slides.length].querySelector('video.slide-video');
+    loadVideo(upcoming);
 
     if (badgeText) badgeText.textContent = destinations[current];
   }
@@ -794,7 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Historia',
       title: 'Nuestra Historia',
       imgClass: 'img--blue',
-      img: 'imagenes/historia.png',
+      img: 'imagenes/historia.webp',
       desc: 'CPC Turismo nació en 2005 con la misión de acercar a las personas a la riqueza natural, cultural y turística de Colombia. Lo que comenzó con pequeñas excursiones por los paisajes andinos se ha transformado, a lo largo de los años, en una agencia reconocida por brindar experiencias seguras, educativas y memorables para estudiantes, familias y grupos de viajeros. Durante estos 20 años de trayectoria, hemos acompañado a miles de personas en el descubrimiento de los destinos más emblemáticos del país, promoviendo el turismo responsable y fortaleciendo el amor por nuestra cultura. Cada viaje realizado ha contribuido a construir la historia de CPC Turismo, una historia basada en la confianza, la calidad y el compromiso de crear experiencias inolvidables.',
       facts: [
         { icon: 'ti-calendar', label: '20 años', sub: 'De experiencia' },
@@ -807,7 +834,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Misión',
       title: 'Nuestra Misión',
       imgClass: 'img--yellow',
-      img: 'imagenes/mision.png',
+      img: 'imagenes/mision.webp',
       desc: 'Nuestra misión es convertir cada viaje en una experiencia única e inolvidable que inspire, eduque y conecte a las personas con la riqueza natural y cultural de Colombia. Creemos en el turismo responsable como una herramienta de desarrollo social, capaz de fortalecer comunidades, promover la conservación de los ecosistemas y generar experiencias significativas que perduren en el tiempo. Por ello, trabajamos con compromiso y pasión para diseñar planes turísticos seguros, innovadores y de alta calidad, superando las expectativas de nuestros viajeros y contribuyendo al crecimiento sostenible de cada destino que visitamos.',
       facts: [
         { icon: 'ti-leaf', label: 'Turismo sostenible', sub: 'Compromisos verdes' },
@@ -820,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Equipo',
       title: 'Nuestro Equipo',
       imgClass: 'img--red',
-      img: 'imagenes/equipo.png',
+      img: 'imagenes/equipo.webp',
       desc: 'Nuestro equipo está conformado por profesionales apasionados por el turismo y comprometidos con brindar experiencias de viaje excepcionales. Contamos con guías certificados, expertos en logística turística y especialistas en la planificación de recorridos, quienes trabajan de manera coordinada para garantizar la seguridad, comodidad y satisfacción de cada viajero. La experiencia de nuestro equipo va más allá de la organización de viajes: cada uno de nuestros colaboradores ha explorado personalmente los destinos que ofrecemos, permitiéndonos recomendar con confianza los mejores atractivos, rutas y experiencias que Colombia tiene para ofrecer.',
       facts: [
         { icon: 'ti-certificate', label: 'Guías certificados', sub: 'SENA y universidades' },
@@ -833,7 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Valores',
       title: 'Nuestros Valores',
       imgClass: 'img--blue',
-      img: 'imagenes/valores.png',
+      img: 'imagenes/valores.webp',
       desc: 'Nuestros valores son la base de cada experiencia que ofrecemos y la guía de todas nuestras decisiones. Nos caracterizamos por actuar con responsabilidad hacia nuestros viajeros, garantizando seguridad, confianza y acompañamiento en cada etapa del recorrido. Promovemos un profundo respeto por la naturaleza y las comunidades locales, fomentando un turismo sostenible que contribuya al bienestar de los destinos que visitamos. Creemos en la autenticidad, creando experiencias genuinas que permitan a cada viajero conectar con la cultura, las tradiciones y la esencia de cada lugar.',
       facts: [
         { icon: 'ti-heart', label: 'Responsabilidad', sub: 'Con el viajero' },
@@ -846,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Alianzas',
       title: 'Nuestras Alianzas',
       imgClass: 'img--yellow',
-      img: 'imagenes/alianza.png',
+      img: 'imagenes/alianza.webp',
       desc: 'A lo largo de nuestra trayectoria, hemos consolidado una amplia red de colaboración integrada por más de 280 instituciones educativas, hoteles certificados, operadores turísticos y comunidades locales en diferentes regiones del país. Gracias a estas alianzas, podemos ofrecer experiencias seguras, auténticas y de alta calidad, garantizando a nuestros viajeros acceso a los mejores destinos, servicios confiables y tarifas competitivas. Además, este trabajo conjunto contribuye al desarrollo de las comunidades locales y promueve un turismo sostenible que beneficia tanto a los visitantes como a los territorios que nos reciben.',
       facts: [
         { icon: 'ti-building', label: '280+ colegios', sub: 'Aliados educativos' },
@@ -859,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Sostenibilidad',
       title: 'Turismo Sostenible',
       imgClass: 'img--red',
-      img: 'imagenes/sostenible.png',
+      img: 'imagenes/sostenible.webp',
       desc: 'Cada excursión que organizamos incluye prácticas de turismo responsable: reducción de huella de carbono, apoyo a economías locales, cero residuos en parques naturales y educación ambiental para los viajeros. Creemos que el turismo puede ser una fuerza positiva para los ecosistemas colombianos.',
       facts: [
         { icon: 'ti-leaf', label: 'Cero residuos', sub: 'En parques naturales' },
@@ -1095,6 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isDragging) return;
     isDragging = false;
     viewport.classList.remove('dragging');
+    track.style.transition = '';   // antes quedaba en "none" y los botones dejaban de animar
 
     const diff = (e.type.includes('touch') ? e.changedTouches[0].clientX : e.clientX) - startX;
     const threshold = 50;
@@ -1144,6 +1172,18 @@ document.addEventListener('DOMContentLoaded', () => {
   viewport.addEventListener('touchstart', handleDragStart, { passive: true });
   viewport.addEventListener('touchmove', handleDragMove, { passive: true });
   viewport.addEventListener('touchend', handleDragEnd, { passive: true });
+
+  // Evita el arrastre nativo de imágenes (dejaba el carrusel "pegado")
+  viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // Teclado: flechas izquierda/derecha cuando el carrusel tiene foco
+  viewport.setAttribute('tabindex', '0');
+  viewport.setAttribute('role', 'region');
+  viewport.setAttribute('aria-roledescription', 'carrusel');
+  viewport.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + visibleCount); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - visibleCount); }
+  });
 
   // Prevent text selection while dragging
   viewport.addEventListener('selectstart', (e) => {
@@ -1643,7 +1683,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const av = document.createElement('div');
       av.className = 'leo-msg-avatar';
       const img = document.createElement('img');
-      img.src = 'imagenes/Mascota_CPC.png';
+      img.src = 'imagenes/Mascota_CPC.webp';
       img.alt = '';
       av.appendChild(img);
       wrap.appendChild(av);
@@ -1695,7 +1735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const av = document.createElement('div');
     av.className = 'leo-msg-avatar';
     const img = document.createElement('img');
-    img.src = 'imagenes/Mascota_CPC.png';
+    img.src = 'imagenes/Mascota_CPC.webp';
     img.alt = '';
     av.appendChild(img);
     wrap.appendChild(av);
@@ -1879,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const TIPO_LABEL = { PLAN: 'Plan', HOTEL: 'Hotel', ACTIVIDAD: 'Actividad', TRANSPORTE: 'Transporte', EXTRA: 'Extra' };
   const TIPO_ARTICULO = { PLAN: 'este', HOTEL: 'este', ACTIVIDAD: 'esta', TRANSPORTE: 'este', EXTRA: 'este' };
-  const TIPO_ICON  = { PLAN: 'ti-map-2', HOTEL: 'ti-building', ACTIVIDAD: 'ti-hiking', TRANSPORTE: 'ti-car', EXTRA: 'ti-shield-check' };
+  const TIPO_ICON  = { PLAN: 'ti-map-2', HOTEL: 'ti-building', ACTIVIDAD: 'ti-trekking', TRANSPORTE: 'ti-car', EXTRA: 'ti-shield-check' };
   const UNIDAD_SUFIJO = { unico: '', por_persona: '/persona', por_noche: '/noche', por_dia: '/día' };
 
   // Imágenes de referencia ya disponibles en /imagenes, elegidas por
@@ -1888,11 +1928,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const IMG_POR_DESTINO = [
     [/cartagena/i, 'imagenes/cartagena.jfif'],
     [/guajira/i, 'imagenes/guajira.jpg'],
-    [/amazonas/i, 'imagenes/amazonas.png'],
-    [/eje cafetero|cafeter/i, 'imagenes/cafetero.png'],
+    [/amazonas/i, 'imagenes/amazonas.webp'],
+    [/eje cafetero|cafeter/i, 'imagenes/cafetero.webp'],
     [/pac[ií]fico/i, 'imagenes/pacifico.jfif'],
-    [/sierra nevada|nevada/i, 'imagenes/nevada.png'],
-    [/san andr[eé]s/i, 'imagenes/sandres.png']
+    [/sierra nevada|nevada/i, 'imagenes/nevada.webp'],
+    [/san andr[eé]s/i, 'imagenes/sandres.webp']
   ];
   function imagenPara(nombreDestino) {
     if (!nombreDestino) return 'imagenes/cartagena.jfif';

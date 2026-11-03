@@ -5,14 +5,6 @@
 /* Variables base (colores, fuentes, reset) y .container/.btn-primary
    ahora viven en css/main.css (cargar ANTES que este archivo).
    Aqui solo se sobreescriben los valores que el login necesita distintos: */
-:root {
-  --radius-sm:   8px;
-  --radius-md:   12px;
-  --radius-lg:   22px;
-  --shadow-lg:   0 24px 60px rgba(10,25,41,0.35);
-}
-
-
 html, body { height: 100%; }
 
 body {
@@ -110,7 +102,7 @@ body {
 .side-brand-icon i { color: var(--yellow); font-size: 1.05rem; }
 .side-brand-text {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: -0.01em;
   color: var(--white);
@@ -130,7 +122,7 @@ body {
 .side-copy-block h2 {
   font-family: var(--font-display);
   font-size: 1.7rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   margin-bottom: 14px;
 }
@@ -201,7 +193,7 @@ body {
 .pane-head h1 {
   font-family: var(--font-display);
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--blue-dark);
   letter-spacing: -0.01em;
 }
@@ -222,7 +214,7 @@ body {
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
 }
-.btn-google:hover { border-color: var(--blue-mid); box-shadow: 0 4px 14px rgba(21,101,192,0.12); }
+.btn-google:hover { border-color: var(--blue-mid); box-shadow: none; }
 .btn-google:active { transform: scale(0.99); }
 
 .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
@@ -341,7 +333,7 @@ body {
   color: var(--white);
   font-family: var(--font-display);
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -349,9 +341,9 @@ body {
   gap: 8px;
   position: relative;
   transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-  box-shadow: 0 8px 22px rgba(21,101,192,0.28);
+  box-shadow: none;
 }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(21,101,192,0.38); }
+.btn-primary:hover { box-shadow: none; }
 .btn-primary:active { transform: translateY(0); }
 .btn-primary .spinner {
   display: none;
@@ -392,7 +384,7 @@ body {
 
 /* ── Switch de texto (mobile) ── */
 .switch-text { text-align: center; font-size: 0.8rem; color: var(--gray-mid); margin-top: 18px; }
-.switch-text a { color: var(--blue-mid); font-weight: 700; text-decoration: none; }
+.switch-text a { color: var(--blue-mid); font-weight: 600; text-decoration: none; }
 .switch-text a:hover { text-decoration: underline; }
 .mobile-only { display: none; }
 

@@ -81,7 +81,7 @@
   background: var(--tut-primary);
   color: var(--tut-dark);
   font-family: 'Syne', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.72rem;
   padding: 5px 13px;
   border-radius: 20px;
@@ -216,7 +216,7 @@
   background: var(--tut-white);
   border-radius: var(--tut-radius) var(--tut-radius) 4px var(--tut-radius);
   padding: 20px 22px;
-  box-shadow: var(--tut-shadow);
+  box-shadow: none;
   z-index: var(--tut-z-bubble);
   opacity: 0;
   transform: scale(0.85) translateY(12px);
@@ -255,7 +255,7 @@
 }
 .tut-bubble-name {
   font-family: 'Syne', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   color: var(--tut-dark);
 }
@@ -304,7 +304,7 @@
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
-.tut-btn:hover  { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.tut-btn:hover  { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
 .tut-btn:active { transform: translateY(0); }
 .tut-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 .tut-btn-prev   { background: #f0f0f0; color: #555; }
@@ -362,7 +362,7 @@
 .tut-welcome-title {
   font-family: 'Syne', sans-serif;
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--tut-dark);
   margin-bottom: 10px;
 }
@@ -387,13 +387,12 @@
   padding: 13px 30px;
   font-family: 'Syne', sans-serif;
   font-size: 0.97rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   letter-spacing: 0.01em;
 }
 .tut-welcome-start:hover {
-  transform: translateY(-3px);
   box-shadow: 0 6px 20px rgba(245,168,0,0.45);
 }
 .tut-welcome-skip {
@@ -442,7 +441,7 @@
 .tut-finish-title {
   font-family: 'Syne', sans-serif;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--tut-dark);
   margin-bottom: 8px;
 }
@@ -461,12 +460,11 @@
   padding: 13px 32px;
   font-family: 'Syne', sans-serif;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .tut-finish-btn:hover {
-  transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(245,168,0,0.45);
 }
 
@@ -490,7 +488,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  box-shadow: none;
   /* Entrada desde abajo */
   transform: translateY(80px);
   opacity: 0;
@@ -504,8 +502,7 @@
   pointer-events: all;
 }
 #tutRepeatBtn:hover {
-  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
-  transform: translateY(-3px);
+  box-shadow: none;
 }
 #tutRepeatBtn:active {
   transform: translateY(0);

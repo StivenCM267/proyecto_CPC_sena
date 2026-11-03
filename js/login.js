@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const icon  = btn.querySelector('i');
       const isPass = input.type === 'password';
       input.type = isPass ? 'text' : 'password';
-      icon.className = isPass ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+      icon.className = isPass ? 'ti ti-eye-off' : 'ti ti-eye';
     });
   });
 
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pane.classList.add('shake');
   }
 
-  function showToast(msg, icon = 'fa-solid fa-circle-info') {
+  function showToast(msg, icon = 'ti ti-info-circle') {
     const toast = document.getElementById('toast');
     toast.innerHTML = `<i class="${icon}"></i><span>${msg}</span>`;
     toast.classList.add('visible');
@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     setTimeout(() => {
       btnRegister.classList.remove('loading');
-      showToast(esColegio ? 'Cuenta de estudiante creada. Ahora inicia sesión.' : 'Cuenta creada. Ahora inicia sesión.', 'fa-solid fa-circle-check');
+      showToast(esColegio ? 'Cuenta de estudiante creada. Ahora inicia sesión.' : 'Cuenta creada. Ahora inicia sesión.', 'ti ti-circle-check');
       formRegister.reset();
       segs.forEach(s => s.className = 'strength-seg');
       strengthLabel.textContent = 'Ingresa una contraseña';
@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', async () => {
      usuario en la tabla `usuarios`.
   ──────────────────────────────────────── */
   function handleGoogleClick() {
-    showToast('Inicio con Google próximamente disponible.', 'fa-brands fa-google');
+    showToast('Inicio con Google próximamente disponible.', 'ti ti-brand-google');
     // TODO backend:
     // 1. Cargar el script de Google Identity Services
     // 2. google.accounts.id.initialize({ client_id: 'TU_CLIENT_ID', callback: onGoogleResponse })

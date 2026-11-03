@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acceso · Caminantes por Colombia</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=DM+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/login.css">
   <link rel="stylesheet" href="css/cpc-account.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <meta name="theme-color" content="#07111F">
 </head>
 <body>
 
@@ -22,7 +24,7 @@
     <div class="auth-side">
       <div class="auth-side-inner">
         <a href="index.html" class="side-brand">
-          <div class="side-brand-icon"><i class="fa-solid fa-map"></i></div>
+          <div class="side-brand-icon"><i class="ti ti-map"></i></div>
           <div class="side-brand-text">CAMINANTES<span>·</span>CO</div>
         </a>
 
@@ -38,9 +40,9 @@
         </div>
 
         <ul class="side-points">
-          <li><i class="fa-solid fa-circle-check"></i> Cotiza planes a tu medida</li>
-          <li><i class="fa-solid fa-circle-check"></i> Guarda tus destinos favoritos</li>
-          <li><i class="fa-solid fa-circle-check"></i> Gestiona pagos y abonos</li>
+          <li><i class="ti ti-circle-check"></i> Cotiza planes a tu medida</li>
+          <li><i class="ti ti-circle-check"></i> Guarda tus destinos favoritos</li>
+          <li><i class="ti ti-circle-check"></i> Gestiona pagos y abonos</li>
         </ul>
 
         <div class="side-switch">
@@ -58,7 +60,7 @@
         <div class="form-pane-scroll">
 
           <div class="mobile-brand">
-            <div class="side-brand-icon"><i class="fa-solid fa-map"></i></div>
+            <div class="side-brand-icon"><i class="ti ti-map"></i></div>
             <div class="side-brand-text">CAMINANTES<span>·</span>CO</div>
           </div>
 
@@ -68,26 +70,26 @@
           </div>
 
           <div class="alert-box err hidden" id="loginAlertErr">
-            <i class="fa-solid fa-circle-exclamation"></i>
+            <i class="ti ti-alert-circle"></i>
             <span id="loginAlertMsg">Verifica tus datos e inténtalo de nuevo.</span>
           </div>
           <div class="alert-box ok hidden" id="loginAlertOk">
-            <i class="fa-solid fa-circle-check"></i>
+            <i class="ti ti-circle-check"></i>
             <span>Acceso concedido. Redirigiendo…</span>
           </div>
 
           <div class="demo-roles-box" id="demoRolesBox">
-            <div class="demo-roles-title"><i class="fa-solid fa-flask"></i> Cuentas de prueba (simulación)</div>
+            <div class="demo-roles-title"><i class="ti ti-flask"></i> Cuentas de prueba (simulación)</div>
             <button type="button" class="demo-role-chip" data-demo-email="diego.pena@example.com">
-              <i class="fa-solid fa-user-shield"></i>
+              <i class="ti ti-shield-check"></i>
               <span>Administrador<small>diego.pena@example.com</small></span>
             </button>
             <button type="button" class="demo-role-chip" data-demo-email="camila.restrepo@example.com">
-              <i class="fa-solid fa-graduation-cap"></i>
+              <i class="ti ti-certificate"></i>
               <span>Estudiante (plan de grado)<small>camila.restrepo@example.com</small></span>
             </button>
             <button type="button" class="demo-role-chip" data-demo-email="mariana.cardenas@example.com">
-              <i class="fa-solid fa-user"></i>
+              <i class="ti ti-user"></i>
               <span>Cliente<small>mariana.cardenas@example.com</small></span>
             </button>
             <p class="demo-roles-hint">Toca una cuenta para autocompletar el correo y escribe cualquier contraseña de 4+ caracteres.</p>
@@ -107,21 +109,21 @@
 
           <form id="formLogin" novalidate>
             <div class="form-group">
-              <label class="form-label" for="lg_email"><i class="fa-solid fa-envelope"></i> Correo electrónico</label>
+              <label class="form-label" for="lg_email"><i class="ti ti-mail"></i> Correo electrónico</label>
               <div class="input-wrap">
                 <input class="form-input" type="email" id="lg_email" placeholder="correo@ejemplo.com" autocomplete="email">
-                <i class="fa-solid fa-envelope input-icon"></i>
+                <i class="ti ti-mail input-icon"></i>
               </div>
               <span class="field-error" id="err_lg_email"></span>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="lg_pass"><i class="fa-solid fa-lock"></i> Contraseña</label>
+              <label class="form-label" for="lg_pass"><i class="ti ti-lock"></i> Contraseña</label>
               <div class="input-wrap">
                 <input class="form-input pass-input" type="password" id="lg_pass" placeholder="••••••••" autocomplete="current-password">
-                <i class="fa-solid fa-lock input-icon"></i>
+                <i class="ti ti-lock input-icon"></i>
                 <button class="toggle-pass" type="button" data-target="lg_pass" aria-label="Mostrar contraseña">
-                  <i class="fa-solid fa-eye"></i>
+                  <i class="ti ti-eye"></i>
                 </button>
               </div>
               <span class="field-error" id="err_lg_pass"></span>
@@ -130,14 +132,14 @@
             <div class="form-extras">
               <label class="check-wrap sm">
                 <input type="checkbox" id="lg_remember">
-                <span class="check-box"><i class="fa-solid fa-check"></i></span>
+                <span class="check-box"><i class="ti ti-check"></i></span>
                 Recordarme
               </label>
               <a href="#" class="link-sm">¿Olvidaste tu contraseña?</a>
             </div>
 
             <button type="submit" class="btn-primary" id="btnLogin">
-              <span class="btn-text"><i class="fa-solid fa-right-to-bracket"></i> Ingresar</span>
+              <span class="btn-text"><i class="ti ti-login"></i> Ingresar</span>
               <span class="spinner"></span>
             </button>
           </form>
@@ -154,7 +156,7 @@
         <div class="form-pane-scroll">
 
           <div class="mobile-brand">
-            <div class="side-brand-icon"><i class="fa-solid fa-map"></i></div>
+            <div class="side-brand-icon"><i class="ti ti-map"></i></div>
             <div class="side-brand-text">CAMINANTES<span>·</span>CO</div>
           </div>
 
@@ -164,7 +166,7 @@
           </div>
 
           <div class="alert-box err hidden" id="regAlertErr">
-            <i class="fa-solid fa-circle-exclamation"></i>
+            <i class="ti ti-alert-circle"></i>
             <span id="regAlertMsg">Revisa los campos marcados en rojo.</span>
           </div>
 
@@ -183,26 +185,26 @@
           <form id="formRegister" novalidate>
 
             <div class="form-group">
-              <label class="form-label" for="rg_nombre"><i class="fa-solid fa-user"></i> Nombre completo</label>
+              <label class="form-label" for="rg_nombre"><i class="ti ti-user"></i> Nombre completo</label>
               <div class="input-wrap">
                 <input class="form-input" type="text" id="rg_nombre" placeholder="Camila Andrea Restrepo" autocomplete="name">
-                <i class="fa-solid fa-user input-icon"></i>
+                <i class="ti ti-user input-icon"></i>
               </div>
               <span class="field-error" id="err_rg_nombre"></span>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="rg_email"><i class="fa-solid fa-envelope"></i> Correo electrónico</label>
+              <label class="form-label" for="rg_email"><i class="ti ti-mail"></i> Correo electrónico</label>
               <div class="input-wrap">
                 <input class="form-input" type="email" id="rg_email" placeholder="correo@ejemplo.com" autocomplete="email">
-                <i class="fa-solid fa-envelope input-icon"></i>
+                <i class="ti ti-mail input-icon"></i>
               </div>
               <span class="field-error" id="err_rg_email"></span>
             </div>
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label" for="rg_tipo_doc"><i class="fa-solid fa-id-card"></i> Tipo de documento</label>
+                <label class="form-label" for="rg_tipo_doc"><i class="ti ti-id"></i> Tipo de documento</label>
                 <div class="input-wrap">
                   <select class="form-input select-input" id="rg_tipo_doc">
                     <option value="">Selecciona</option>
@@ -211,48 +213,48 @@
                     <option value="CE">Cédula de extranjería</option>
                     <option value="PA">Pasaporte</option>
                   </select>
-                  <i class="fa-solid fa-chevron-down input-icon select-arrow"></i>
+                  <i class="ti ti-chevron-down input-icon select-arrow"></i>
                 </div>
                 <span class="field-error" id="err_rg_tipo_doc"></span>
               </div>
               <div class="form-group">
-                <label class="form-label" for="rg_num_doc"><i class="fa-solid fa-hashtag"></i> Número de documento</label>
+                <label class="form-label" for="rg_num_doc"><i class="ti ti-hash"></i> Número de documento</label>
                 <div class="input-wrap">
                   <input class="form-input" type="text" inputmode="numeric" id="rg_num_doc" placeholder="1020456783" autocomplete="off">
-                  <i class="fa-solid fa-hashtag input-icon"></i>
+                  <i class="ti ti-hash input-icon"></i>
                 </div>
                 <span class="field-error" id="err_rg_num_doc"></span>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="rg_tel"><i class="fa-solid fa-phone"></i> Teléfono <span class="optional-tag">opcional</span></label>
+              <label class="form-label" for="rg_tel"><i class="ti ti-phone"></i> Teléfono <span class="optional-tag">opcional</span></label>
               <div class="input-wrap">
                 <input class="form-input" type="tel" id="rg_tel" placeholder="300 123 4567" autocomplete="tel">
-                <i class="fa-solid fa-phone input-icon"></i>
+                <i class="ti ti-phone input-icon"></i>
               </div>
               <span class="field-error" id="err_rg_tel"></span>
             </div>
 
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label" for="rg_pass"><i class="fa-solid fa-lock"></i> Contraseña</label>
+                <label class="form-label" for="rg_pass"><i class="ti ti-lock"></i> Contraseña</label>
                 <div class="input-wrap">
                   <input class="form-input pass-input" type="password" id="rg_pass" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
-                  <i class="fa-solid fa-lock input-icon"></i>
+                  <i class="ti ti-lock input-icon"></i>
                   <button class="toggle-pass" type="button" data-target="rg_pass" aria-label="Mostrar contraseña">
-                    <i class="fa-solid fa-eye"></i>
+                    <i class="ti ti-eye"></i>
                   </button>
                 </div>
                 <span class="field-error" id="err_rg_pass"></span>
               </div>
               <div class="form-group">
-                <label class="form-label" for="rg_pass2"><i class="fa-solid fa-lock"></i> Confirmar contraseña</label>
+                <label class="form-label" for="rg_pass2"><i class="ti ti-lock"></i> Confirmar contraseña</label>
                 <div class="input-wrap">
                   <input class="form-input pass-input" type="password" id="rg_pass2" placeholder="Repite tu contraseña" autocomplete="new-password">
-                  <i class="fa-solid fa-lock input-icon"></i>
+                  <i class="ti ti-lock input-icon"></i>
                   <button class="toggle-pass" type="button" data-target="rg_pass2" aria-label="Mostrar contraseña">
-                    <i class="fa-solid fa-eye"></i>
+                    <i class="ti ti-eye"></i>
                   </button>
                 </div>
                 <span class="field-error" id="err_rg_pass2"></span>
@@ -272,7 +274,7 @@
             <div class="school-toggle">
               <label class="check-wrap sm">
                 <input type="checkbox" id="rg_es_colegio">
-                <span class="check-box"><i class="fa-solid fa-check"></i></span>
+                <span class="check-box"><i class="ti ti-check"></i></span>
                 Mi viaje es un plan de grado / represento un colegio
               </label>
             </div>
@@ -280,23 +282,23 @@
             <div class="school-fields hidden" id="schoolFields">
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label" for="rg_colegio"><i class="fa-solid fa-school"></i> Colegio</label>
+                  <label class="form-label" for="rg_colegio"><i class="ti ti-school"></i> Colegio</label>
                   <div class="input-wrap">
                     <!-- Las opciones se generan en js/login.js a partir de data/colegios.json
                          (misma tabla "colegios" que gestiona el panel de administración). -->
                     <select class="form-input select-input" id="rg_colegio">
                       <option value="">Selecciona tu colegio</option>
                     </select>
-                    <i class="fa-solid fa-chevron-down input-icon select-arrow"></i>
+                    <i class="ti ti-chevron-down input-icon select-arrow"></i>
                   </div>
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="rg_curso"><i class="fa-solid fa-users"></i> Curso</label>
+                  <label class="form-label" for="rg_curso"><i class="ti ti-users"></i> Curso</label>
                   <div class="input-wrap">
                     <select class="form-input select-input" id="rg_curso" disabled>
                       <option value="">Selecciona el colegio primero</option>
                     </select>
-                    <i class="fa-solid fa-chevron-down input-icon select-arrow"></i>
+                    <i class="ti ti-chevron-down input-icon select-arrow"></i>
                   </div>
                 </div>
               </div>
@@ -304,13 +306,13 @@
 
             <label class="check-wrap sm terms-check">
               <input type="checkbox" id="rg_terms">
-              <span class="check-box"><i class="fa-solid fa-check"></i></span>
+              <span class="check-box"><i class="ti ti-check"></i></span>
               Acepto los <a href="#" class="link-sm">Términos y condiciones</a> y la <a href="#" class="link-sm">Política de tratamiento de datos</a>
             </label>
             <span class="field-error" id="err_rg_terms"></span>
 
             <button type="submit" class="btn-primary" id="btnRegister">
-              <span class="btn-text"><i class="fa-solid fa-user-plus"></i> Crear mi cuenta</span>
+              <span class="btn-text"><i class="ti ti-user-plus"></i> Crear mi cuenta</span>
               <span class="spinner"></span>
             </button>
           </form>

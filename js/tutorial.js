@@ -30,7 +30,7 @@ const MASCOT_STATES = {
   celebrate: 'mascota/mascota_celebrando.png',
   surprise:  'mascota/mascota_sorprendido.png',
   bye:       'mascota/mascota_despedida.png',
-  idle:      'imagenes/Mascota_CPC.png',
+  idle:      'imagenes/Mascota_CPC.webp',
 };
 
   /**

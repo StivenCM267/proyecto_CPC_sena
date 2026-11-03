@@ -1,0 +1,426 @@
+/* ══════════════════════════════════════════════════════
+   CPC TURISMO — theme.css · Capa de diseño (se carga al final)
+   Aplica el sistema de main.css sobre los componentes existentes
+   sin tocar HTML ni JS: superficies planas, controles tipo píldora,
+   un solo color de acción (azul), amarillo como resaltado y rojo
+   solo para alertas.
+   Secciones:  0 Firma · 1 Marco (header/footer) · 2 Hero
+               3 Información · 4 Planes · 5 Contacto/Formularios
+               6 Newsletter · 7 Carruseles · 8 Modales
+               9 Páginas internas
+══════════════════════════════════════════════════════ */
+
+/* ── 0. Firma de marca: franja amarillo · azul · rojo ── */
+.site-header::after,
+.site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    var(--yellow) 0 50%, var(--blue-mid) 50% 75%, var(--red) 75% 100%);
+  opacity: .9;
+}
+.site-header::after { bottom: 0; top: auto; }
+.site-footer { position: relative; }
+.site-footer::before { top: 0; }
+
+/* ── 1. MARCO ─────────────────────────────────────── */
+.site-header,
+.site-header.scrolled {
+  background: var(--onyx);
+  border-bottom: 1px solid var(--line-dark);
+}
+/* Solo en el home (sobre el video) el header es translúcido al hacer scroll */
+body.page-home .site-header.scrolled {
+  background: rgba(7,17,31,.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+/* En el home el header nace transparente sobre el video */
+body.page-home .site-header:not(.scrolled) {
+  background: linear-gradient(180deg, rgba(7,17,31,.72), rgba(7,17,31,0));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+body.page-home .site-header:not(.scrolled)::after { opacity: 0; }
+
+.nav-link {
+  font-weight: var(--fw-medium);
+  color: var(--ash);
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.nav-link::before, .nav-link::after { display: none; }
+.nav-link:hover { color: var(--ivory); background: rgba(255,255,255,.08); }
+.nav-link.active { color: var(--yellow); background: rgba(245,166,35,.12); }
+
+.btn-ghost {
+  font-weight: var(--fw-medium);
+  border: 1px solid rgba(255,255,255,.28);
+  color: var(--ivory);
+  border-radius: var(--radius-pill);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); }
+
+.btn-cta, .btn-cta-lg {
+  background: var(--action);
+  border-radius: var(--radius-pill);
+  font-weight: var(--fw-medium);
+}
+.btn-cta:hover, .btn-cta-lg:hover { background: var(--blue-hover); }
+.btn-ghost-lg { border-radius: var(--radius-pill); }
+
+.site-footer {
+  background: var(--onyx);
+  border-top: 1px solid var(--line-dark);
+}
+.footer-col-title { color: var(--ivory); font-weight: var(--fw-strong); letter-spacing: .02em; }
+.footer-link, .footer-about, .footer-contact-item { color: var(--ash); }
+.footer-link:hover { color: var(--yellow); }
+.footer-bottom { border-top: 1px solid var(--line-dark); }
+.social-btn {
+  background: var(--graphite);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-pill);
+}
+.social-btn:hover { background: var(--obsidian); }
+
+/* ── 2. HERO ──────────────────────────────────────── */
+.hero-overlay {
+  background:
+    linear-gradient(180deg, rgba(7,17,31,0) 62%, var(--onyx) 100%),
+    linear-gradient(90deg, rgba(7,17,31,.84) 0%, rgba(7,17,31,.58) 52%, rgba(7,17,31,.30) 100%);
+}
+.hero-title {
+  font-size: var(--text-display);
+  line-height: 1.08;
+  letter-spacing: .005em;
+  color: #fff;
+}
+.hero-accent { color: var(--yellow); }
+.hero-sub { color: rgba(238,242,248,.82); }
+.hero-badge {
+  background: rgba(7,17,31,.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(245,166,35,.38);
+  color: var(--yellow);
+  border-radius: var(--radius-pill);
+}
+.counter-num { color: var(--yellow); font-weight: var(--fw-strong); }
+.counter-label { color: var(--ash); letter-spacing: .08em; }
+.hero-thumbs {
+  background: rgba(7,17,31,.58);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.slide-thumb span { color: var(--ash); }
+.slide-thumb.active span { color: var(--ivory); }
+
+/* ── 3. INFORMACIÓN (superficie oscura) ───────────── */
+.info-section { background: var(--onyx); }
+.info-section .section-eyebrow {
+  color: var(--yellow);
+  background: rgba(245,166,35,.10);
+  border-color: rgba(245,166,35,.30);
+}
+.info-section .section-title { color: var(--ivory); }
+.info-section .section-sub  { color: var(--ash); }
+
+.info-photo-card {
+  background: var(--graphite);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  overflow: hidden;
+}
+.ipc-tear { display: none; }
+.ipc-body { background: var(--graphite); }
+.ipc-tag  { color: var(--yellow); letter-spacing: .08em; font-weight: var(--fw-strong); }
+.ipc-title { color: var(--ivory); font-weight: var(--fw-strong); }
+.ipc-desc  { color: var(--ash); }
+.ipc-btn {
+  background: var(--action);
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: var(--fw-medium);
+}
+.ipc-btn:hover { background: var(--blue-hover); }
+
+/* ── 4. PLANES (superficie clara) ─────────────────── */
+.planes-dest-section { background: var(--white); }
+.spotlight-item {
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.spotlight-item:hover { border-color: var(--gray-border2); background: var(--gray-bg); }
+.spotlight-item.active { border-color: var(--action); background: var(--blue-light); }
+.spotlight-item-icon { border-radius: var(--radius-sm); }
+.spotlight-stage {
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+  overflow: hidden;
+}
+.spotlight-stage-price-tag { border-radius: var(--radius-sm); box-shadow: none; }
+.spotlight-stage-precio { color: var(--blue); }
+.spotlight-stage-cta {
+  background: var(--action);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  font-weight: var(--fw-medium);
+}
+.spotlight-stage-cta:hover { background: var(--blue-hover); }
+
+/* ── 5. CONTACTO Y FORMULARIOS ────────────────────── */
+.contact-section { background: var(--gray-bg); }
+.contact-bg-deco, .contact-wave-top, .contact-bg-blob,
+.newsletter-deco, .nl-deco-svg, .nl-deco-icon,
+.nl-btn-shine, .btn-send-shimmer { display: none !important; }
+
+.cinfo-card, .contact-form-card, .faq-card, .nl-form-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.contact-form-card, .faq-card { border-radius: var(--radius-xl); }
+.cinfo-icon { border-radius: var(--radius-sm); }
+.cinfo-card:hover { border-color: var(--gray-border2); background: var(--white); }
+.whatsapp-card { border-radius: var(--radius-xl); box-shadow: none; }
+
+.contact-form-card .form-label, .nl-field-label {
+  font-weight: var(--fw-strong);
+  letter-spacing: .06em;
+  color: var(--gray-mid);
+}
+.form-input, .form-select, .nl-input {
+  background: var(--white);
+  border: 1px solid var(--gray-border2);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.form-textarea { border-radius: var(--radius-md); border: 1px solid var(--gray-border2); background: var(--white); }
+.form-input:focus, .form-select:focus, .form-textarea:focus, .nl-input:focus {
+  outline: none;
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px rgba(21,101,192,.18);
+  background: var(--white);
+}
+.form-input.error, .nl-input-error, .form-input[aria-invalid="true"] { border-color: var(--red); }
+.form-error { color: var(--red); }
+.form-social-btn { border-radius: var(--radius-pill); }
+
+.btn-send, .nl-btn {
+  background: var(--action);
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  font-weight: var(--fw-medium);
+}
+.btn-send:hover, .nl-btn:hover { background: var(--blue-hover); }
+
+.faq-item { border-color: var(--gray-border); }
+.faq-q { font-weight: var(--fw-medium); }
+
+/* ── 6. NEWSLETTER (superficie oscura) ────────────── */
+.newsletter-section {
+  background: var(--graphite);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+.newsletter-inner { background: none; border: 0; box-shadow: none; }
+.nl-eyebrow { color: var(--yellow); }
+.nl-title { color: var(--ivory); }
+.nl-title-accent { color: var(--yellow); }
+.nl-desc, .nl-privacy, .nl-benefit { color: var(--ash); }
+.nl-benefit-icon {
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  color: var(--ivory);
+}
+
+/* ── 7. CARRUSELES ────────────────────────────────── */
+.info-carousel-viewport { cursor: grab; }
+.info-carousel-viewport.dragging { cursor: grabbing; }
+.info-carousel-viewport img { -webkit-user-drag: none; user-select: none; }
+.info-carousel-btn {
+  background: var(--graphite);
+  border: 1px solid var(--line-dark);
+  color: var(--ivory);
+  box-shadow: none;
+  border-radius: var(--radius-pill);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur);
+}
+.info-carousel-btn:hover:not(:disabled) { background: var(--obsidian); border-color: rgba(255,255,255,.28); }
+.info-carousel-btn:disabled { opacity: .35; cursor: default; }
+.info-carousel-dot {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.22);
+  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.info-carousel-dot.active { background: var(--yellow); }
+
+/* ── 8. MODALES ───────────────────────────────────── */
+.info-modal-overlay { background: rgba(7,17,31,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.info-modal-box { border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-lg); }
+.info-modal-cta { background: var(--action); border-radius: var(--radius-pill); box-shadow: none; }
+.info-modal-cta:hover { background: var(--blue-hover); }
+.info-fact-icon { border-radius: var(--radius-sm); }
+
+/* ── Contraste del pie ─────────────────────────────── */
+.footer-copy, .footer-made { color: var(--ash); }
+
+
+/* ══════════════════════════════════════════════════════
+   9. PÁGINAS INTERNAS
+══════════════════════════════════════════════════════ */
+
+/* ── 9.1 Identidad de rol (sistema de simulación) ───
+   Cada rol simulado usa uno de los tres colores de marca:
+   Administrador → rojo · Estudiante → azul · Cliente → amarillo */
+.account-btn { border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
+.account-chip { border: 1px solid rgba(255,255,255,.22); border-radius: var(--radius-pill); }
+.account-chip-avatar { background: var(--yellow); }
+.account-menu { border: 1px solid var(--gray-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+.account-menu-item { border-radius: var(--radius-sm); }
+.account-menu-avatar { background: var(--blue-mid); }
+.account-role-badge { border-radius: var(--radius-pill); letter-spacing: .06em; }
+
+/* ── 9.2 Login ─────────────────────────────────────── */
+body .bg-pattern { display: none; }
+.auth-shell {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-dark);
+  box-shadow: var(--shadow-lg);
+}
+.auth-side { background: var(--graphite); }
+.auth-side::before { display: none; }   /* brillo decorativo */
+.auth-side::after {           /* franja de marca vertical (reemplaza el círculo decorativo) */
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: auto;
+  width: 2px; height: auto; border: 0; border-radius: 0; transform: none; opacity: 1;
+  background: linear-gradient(180deg, var(--yellow) 0 50%, var(--blue-mid) 50% 75%, var(--red) 75% 100%);
+}
+.auth-shell { min-height: min(820px, calc(100vh - 56px)); }
+.side-brand-icon { border-radius: var(--radius-sm); }
+.side-points i { color: var(--yellow); }
+.auth-side .btn-ghost { border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,.28); }
+.pane-head h1 { color: var(--black); }
+.form-pane .form-input { border: 1px solid var(--gray-border2); background: var(--white); }
+.form-pane .form-input:focus { border-color: var(--action); }
+.form-pane .form-input.field-invalid { border-color: var(--red); background: var(--red-light); }
+.form-pane .form-label { letter-spacing: 0; text-transform: none; color: var(--black); font-weight: var(--fw-medium); }
+.btn-google { border-radius: var(--radius-pill); border: 1px solid var(--gray-border2); font-weight: var(--fw-medium); }
+.btn-google:hover { border-color: var(--action); background: var(--gray-bg); }
+.auth-shell .btn-primary { background: var(--action); border-radius: var(--radius-pill); font-family: var(--font-body); font-weight: var(--fw-medium); font-size: .92rem; }
+.auth-shell .btn-primary:hover { background: var(--blue-hover); }
+.check-box { border-radius: 6px; }
+.school-fields { border-radius: var(--radius-md); border: 1px solid rgba(21,101,192,.18); }
+
+/* Panel "Cuentas de prueba (simulación)": se distingue como zona de pruebas */
+.demo-roles-box {
+  background: var(--yellow-light);
+  border: 1px dashed rgba(245,166,35,.65);
+  border-radius: var(--radius-md);
+}
+.demo-roles-title { color: #8A5A00; font-weight: var(--fw-strong); letter-spacing: .06em; }
+.demo-role-chip {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.demo-role-chip:hover { border-color: var(--action); background: var(--blue-light); }
+.demo-roles-hint { color: var(--gray-mid); }
+
+/* ── 9.3 Admin ─────────────────────────────────────── */
+.admin-sidebar { background: var(--onyx); border-right: 1px solid var(--line-dark); }
+.admin-sidebar-brand, .admin-sidebar-foot { border-color: var(--line-dark); }
+.nav-item { border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
+.nav-item:hover { background: rgba(255,255,255,.07); color: var(--ivory); }
+.nav-item.active { background: var(--obsidian); color: var(--ivory); box-shadow: none; }
+.nav-item.active i { color: var(--yellow); }
+.nav-item .nav-badge { border-radius: var(--radius-pill); }
+.admin-user-chip { background: var(--graphite); border: 1px solid var(--line-dark); }
+.btn-logout { border-radius: var(--radius-pill); }
+.admin-topbar { border-bottom: 1px solid var(--gray-border); }
+.admin-search input { border-radius: var(--radius-pill); }
+.btn-new { background: var(--action); border-radius: var(--radius-pill); }
+.btn-new:hover { background: var(--blue-hover); }
+.stat-card, .panel-card { border-radius: var(--radius-lg); }
+.stat-icon { border-radius: var(--radius-md); }
+@media (min-width: 1100px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+.data-table thead th { letter-spacing: .06em; }
+.data-table tbody tr:hover td { background: var(--gray-bg); }
+
+/* Marca de simulación en el panel: recuerda que los datos son de prueba */
+.admin-sidebar-brand-text span::after {
+  content: "SIMULACIÓN";
+  display: block;
+  width: max-content;
+  margin-top: 5px;
+  padding: 1px 7px;
+  border: 1px solid rgba(245,166,35,.45);
+  border-radius: var(--radius-pill);
+  font-size: .56rem;
+  letter-spacing: .1em;
+  color: var(--yellow);
+}
+
+/* ── 9.4 Catálogo ──────────────────────────────────── */
+.cat-banner { background: var(--onyx); border-bottom: 1px solid var(--line-dark); }
+.cat-banner-tag { border-radius: var(--radius-pill); background: rgba(255,255,255,.06); border: 1px solid var(--line-dark); }
+.cat-card { border-radius: var(--radius-lg); }
+.cat-card:hover { border-color: var(--gray-border2); }
+.cat-card-img { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.cat-card-img--plan, .cat-card-img--hotel, .cat-card-img--actividad,
+.cat-card-img--transporte, .cat-card-img--extra { background: var(--graphite); }
+.cat-badge { border-radius: var(--radius-pill); letter-spacing: .05em; }
+.cat-add-btn { background: var(--action); border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
+.cat-add-btn:hover:not(:disabled) { background: var(--blue-hover); }
+.cat-obs-input { border-radius: var(--radius-sm); }
+.cat-price { color: var(--black); }
+.planes-filtro { border-radius: var(--radius-pill); border: 1px solid var(--gray-border2); font-weight: var(--fw-medium); }
+.planes-filtro.active { background: var(--action); border-color: var(--action); color: #fff; }
+
+/* ── 9.5 Portales Estudiante y Cliente ─────────────── */
+.mv-hero { background: var(--onyx); border: 1px solid var(--line-dark); border-radius: var(--radius-xl); }
+.mv-hero-badge { border-radius: var(--radius-pill); background: rgba(255,255,255,.06); border: 1px solid var(--line-dark); }
+.mv-item-card { border-radius: var(--radius-lg); }
+.mv-progress-fill { background: var(--green); }
+.mv-ticket { background: var(--onyx); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); box-shadow: none; }
+.mv-gate { background: var(--onyx); }
+
+/* ── Hero en móvil: selector de destinos como barra inferior ── */
+@media (max-width: 768px) {
+  .hero-container { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.5rem; }
+  .hero-content { max-width: 100%; }
+  .hero-thumbs { flex-direction: row; width: 100%; }
+  .slide-thumb {
+    padding: 10px 4px;
+    border-bottom: 0;
+    border-left: 0;
+    border-right: 1px solid var(--line-dark);
+    border-top: 2px solid transparent;
+  }
+  .slide-thumb:last-child { border-right: 0; }
+  .slide-thumb.active { border-left-color: transparent; border-top-color: var(--yellow); }
+}
+
+/* El hover del botón de las tarjetas ganaba por especificidad (se veía amarillo pálido) */
+.info-photo-card .ipc-btn:hover,
+.info-photo-card:hover .ipc-btn { background: var(--blue-hover); color: #fff; }

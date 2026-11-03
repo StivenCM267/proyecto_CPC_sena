@@ -45,9 +45,9 @@
 }
 .mv-hero-eyebrow {
   font-size: .7rem; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--yellow); font-weight: 700; margin-bottom: .3rem;
+  color: var(--yellow); font-weight: 600; margin-bottom: .3rem;
 }
-.mv-hero h1 { font-family: var(--font-display); font-size: 1.65rem; font-weight: 800; }
+.mv-hero h1 { font-family: var(--font-display); font-size: 1.65rem; font-weight: 600; }
 .mv-hero-sub { font-size: .86rem; color: rgba(255,255,255,.82); margin-top: .4rem; max-width: 460px; }
 .mv-hero-badge {
   background: rgba(255,255,255,.12);
@@ -65,7 +65,7 @@
 .mv-section-title {
   display: flex; align-items: center; gap: 8px;
   font-family: var(--font-display);
-  font-size: 1.05rem; font-weight: 700;
+  font-size: 1.05rem; font-weight: 600;
   color: var(--blue-dark);
   margin-bottom: .9rem;
 }
@@ -81,12 +81,12 @@
 .mv-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
 .mv-item-card {
   background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius-lg);
-  padding: 1rem 1.1rem; box-shadow: var(--shadow-card);
+  padding: 1rem 1.1rem; box-shadow: none;
 }
 .mv-item-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .5rem; }
-.mv-item-name { font-weight: 700; color: var(--blue-dark); font-size: .88rem; line-height: 1.3; }
+.mv-item-name { font-weight: 600; color: var(--blue-dark); font-size: .88rem; line-height: 1.3; }
 .mv-item-meta { font-size: .76rem; color: var(--gray-mid); margin-top: 2px; }
-.mv-item-price { font-weight: 700; color: var(--blue); font-size: .92rem; margin-top: .5rem; }
+.mv-item-price { font-weight: 600; color: var(--blue); font-size: .92rem; margin-top: .5rem; }
 
 /* ── Boleta (boarding-pass) ─────────────────────── */
 .mv-ticket {
@@ -99,8 +99,8 @@
   position: relative;
 }
 .mv-ticket-main { flex: 1; padding: 1.35rem 1.5rem; }
-.mv-ticket-eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--yellow); font-weight: 700; }
-.mv-ticket-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+.mv-ticket-eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--yellow); font-weight: 600; }
+.mv-ticket-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin-top: 4px; }
 .mv-ticket-sub { font-size: .8rem; color: rgba(255,255,255,.75); margin-top: 4px; }
 .mv-ticket-stub {
   width: 130px;
@@ -111,7 +111,7 @@
 }
 .mv-ticket-stub i { font-size: 1.8rem; color: var(--yellow); }
 .mv-ticket-stub span { font-size: .7rem; color: rgba(255,255,255,.7); margin-top: 6px; text-align: center; }
-.mv-ticket-num { font-family: var(--font-display); font-weight: 800; font-size: .95rem; margin-top: 2px; letter-spacing: .02em; }
+.mv-ticket-num { font-family: var(--font-display); font-weight: 600; font-size: .95rem; margin-top: 2px; letter-spacing: .02em; }
 
 /* ── Agregar boleta (formulario del estudiante) ─── */
 .mv-add-boleta {

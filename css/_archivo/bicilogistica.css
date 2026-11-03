@@ -1,0 +1,860 @@
+/* ══════════════════════════════════════════════════════
+   ARCHIVO — NO SE CARGA EN NINGUNA PÁGINA
+   Estilos de la sección BiciLogística, extraídos de style.css.
+   El markup de esta sección ya no existe en index.html, así que
+   estas ~1.000 líneas pesaban sin pintar nada.
+   Para reactivarla: restaura el HTML de la sección y enlaza este
+   archivo (o pégalo de nuevo en style.css). Usa los tokens de
+   main.css, por lo que seguirá viéndose coherente.
+══════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════
+   BICILOGÍSTICA — ESTILOS COMPLETOS
+══════════════════════════════════════════════════ */
+
+/* ─── SECCIÓN CONTENEDOR ─── */
+.bici-section {
+  background: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 0 4rem;
+  border-top: 1px solid var(--gray-border);
+  border-bottom: 1px solid var(--gray-border);
+}
+.bici-section::before {
+  content: '';
+  position: absolute;
+  top: -120px; left: -120px;
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(12,59,110,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.bici-section::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: -80px;
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(245,166,35,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ─── HERO INTRO ─── */
+.bici-hero-intro {
+  text-align: center;
+  margin-bottom: 2.8rem;
+}
+.bici-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(12,59,110,0.08);
+  border: 1px solid rgba(12,59,110,0.18);
+  color: var(--blue);
+  padding: .4rem 1rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.bici-hero-title {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  color: var(--black);
+  line-height: 1.15;
+  margin-bottom: .8rem;
+}
+.bici-accent {
+  background: linear-gradient(90deg, var(--blue), var(--blue-mid));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.bici-hero-sub {
+  color: var(--gray-mid);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto 1.6rem;
+}
+.bici-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .7rem;
+}
+.bici-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: var(--blue-light);
+  border: 1px solid #B5D4F4;
+  color: var(--blue);
+  padding: .38rem .9rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 500;
+}
+.bici-stat-pill i { font-size: .95rem; color: var(--blue-mid); }
+
+/* ─── TABS ─── */
+.bici-tabs-wrapper {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.bici-main-tabs {
+  display: flex;
+  gap: 0;
+  background: var(--gray-bg);
+  border-bottom: 1px solid var(--gray-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bici-main-tabs::-webkit-scrollbar { display: none; }
+.bici-tab-btn {
+  flex: 1;
+  min-width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: 1rem 1.2rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--gray-mid);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .22s, border-color .22s, background .22s;
+  white-space: nowrap;
+}
+.bici-tab-btn:hover { color: var(--blue); background: var(--blue-light); }
+.bici-tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  background: var(--white);
+}
+.bici-tab-btn i { font-size: 1.05rem; }
+
+/* ─── PANELS ─── */
+.bici-tab-panel { padding: 2rem; }
+.bici-tab-panel[hidden] { display: none; }
+.bici-tab-panel.active { display: block; }
+
+.bici-panel-grid { display: grid; gap: 2rem; }
+.bici-panel-grid--2 { grid-template-columns: 1fr 1fr; }
+.bici-panel-grid--map { grid-template-columns: 1fr 340px; }
+
+/* ─── CARD TITLE & DESC ─── */
+.bici-card-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: .5rem;
+}
+.bici-card-title i { color: var(--blue-mid); font-size: 1.2rem; }
+.bici-card-desc {
+  color: var(--gray-mid);
+  font-size: .88rem;
+  line-height: 1.6;
+  margin-bottom: 1.4rem;
+}
+
+/* ─── FORM ELEMENTS ─── */
+.bici-form-group { margin-bottom: 1rem; }
+.bici-label {
+  display: block;
+  color: var(--gray-mid);
+  font-size: .82rem;
+  font-weight: 600;
+  margin-bottom: .38rem;
+  letter-spacing: .03em;
+}
+.bici-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.bici-input-wrap > i {
+  position: absolute;
+  left: .85rem;
+  color: var(--gray-mid);
+  font-size: 1rem;
+  pointer-events: none;
+}
+.bici-input,
+.bici-select {
+  width: 100%;
+  padding: .7rem .9rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border2);
+  border-radius: 10px;
+  color: var(--black);
+  font-size: .88rem;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bici-input:focus, .bici-select:focus {
+  outline: none;
+  border-color: var(--blue-mid);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+}
+.bici-input-wrap .bici-select,
+.bici-input-wrap .bici-input { padding-left: 2.4rem; }
+.bici-input:focus,
+.bici-select:focus {
+  outline: none;
+  border-color: var(--blue-mid);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+}
+.bici-select option { background: var(--white); color: var(--black); }
+.bici-input::placeholder { color: var(--gray-mid); }
+
+.bici-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.bici-textarea {
+  width: 100%;
+  padding: .7rem .9rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border2);
+  border-radius: 10px;
+  color: var(--black);
+  font-size: .88rem;
+  resize: vertical;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+}
+.bici-textarea:focus { outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.1); }
+.bici-textarea::placeholder { color: var(--gray-mid); }
+
+/* ─── BOTÓN CALCULAR / CTA ─── */
+.bici-calc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .85rem 1.5rem;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s;
+  margin-top: .4rem;
+}
+.bici-calc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(12,59,110,0.3);
+}
+
+/* ─── RESULTADO COTIZACIÓN ─── */
+.bici-result-card {
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 16px;
+  padding: 1.4rem;
+  margin-bottom: 1.2rem;
+}
+.bici-result-header {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid var(--gray-border);
+}
+.bici-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--gray-border);
+}
+.bici-result-label {
+  color: var(--gray-mid);
+  font-size: .84rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.bici-result-val {
+  color: var(--black);
+  font-size: .88rem;
+  font-weight: 600;
+}
+.bici-result-total {
+  text-align: center;
+  padding: 1.2rem 0 .8rem;
+  color: var(--gray-mid);
+  font-size: .82rem;
+}
+.bici-result-price {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--blue);
+  margin: .3rem 0 .25rem;
+}
+.bici-result-breakdown { margin-top: .6rem; }
+.bici-breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  padding: .3rem 0;
+  font-size: .8rem;
+  color: var(--gray-mid);
+  border-top: 1px solid var(--gray-border);
+}
+.bici-solicitar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .75rem;
+  background: var(--blue-light);
+  border: 1px solid #B5D4F4;
+  border-radius: 10px;
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s;
+  margin-top: .6rem;
+}
+.bici-solicitar-btn:hover { background: #C8E0F6; }
+
+/* ─── MINI MAPA ─── */
+.bici-mini-map {
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+}
+.bici-colombia-svg {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+}
+.bici-col-shape {
+  fill: rgba(12,59,110,0.08);
+  stroke: rgba(12,59,110,0.3);
+  stroke-width: 1.5;
+}
+.bici-city-dot {
+  fill: rgba(12,59,110,0.25);
+  transition: fill .2s, r .2s;
+}
+.bici-city-dot.active-origin { fill: var(--blue); }
+.bici-city-dot.active-dest   { fill: var(--yellow); }
+.bici-route-line  { stroke: rgba(12,59,110,0.5); stroke-width: 2; stroke-dasharray: 5 3; }
+.bici-origin-marker { fill: var(--blue); }
+.bici-dest-marker   { fill: var(--yellow); }
+.bici-map-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: .6rem;
+  font-size: .76rem;
+  color: var(--gray-mid);
+  align-items: center;
+}
+.bici-legend-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.bici-legend-origin { background: var(--blue); }
+.bici-legend-dest   { background: var(--yellow); }
+
+/* ─── MAPA GRANDE RUTAS (TAB 2) ─── */
+.bici-map-full-wrap { display: flex; flex-direction: column; gap: 1rem; }
+.bici-map-toolbar {
+  background: var(--gray-bg);
+  border-radius: 10px;
+  padding: .6rem;
+  border: 1px solid var(--gray-border);
+}
+.bici-map-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.bici-filter-btn {
+  padding: .4rem .9rem;
+  background: var(--white);
+  border: 1px solid var(--gray-border2);
+  border-radius: 999px;
+  color: var(--gray-mid);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.bici-filter-btn.active,
+.bici-filter-btn:hover {
+  background: var(--blue-light);
+  border-color: var(--blue-mid);
+  color: var(--blue);
+}
+.bici-map-large {
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 14px;
+  padding: 1rem;
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bici-large-svg { width: 100%; max-width: 400px; height: auto; }
+.bici-col-shape-lg {
+  fill: rgba(12,59,110,0.07);
+  stroke: rgba(12,59,110,0.25);
+  stroke-width: 2;
+}
+.bici-route-svg {
+  stroke: rgba(12,59,110,0.2);
+  fill: none;
+  transition: stroke .25s, stroke-width .25s;
+}
+.bici-route-svg.active-route { stroke: rgba(12,59,110,0.5); }
+.bici-route-svg.caribe  { stroke: rgba(245,166,35,0.6); }
+.bici-route-svg.pacifico{ stroke: rgba(21,101,192,0.5); }
+.bici-route-svg.orinoquia { stroke: rgba(29,158,117,0.5); }
+.bici-route-svg[data-region]:not(.active-route) { stroke-opacity: .2; }
+.bici-node-circle {
+  stroke: rgba(255,255,255,0.8);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: r .2s;
+}
+.bici-node--hub     { fill: var(--blue); }
+.bici-node--major   { fill: var(--blue-mid); }
+.bici-node--secondary { fill: #285e8e; }
+.bici-node--tertiary  { fill: #3a6ea8; }
+.bici-node-label { fill: #fff; font-size: 6px; font-weight: 700; pointer-events: none; }
+.bici-node-label--hub { font-size: 7px; }
+.bici-node-label--sm  { font-size: 5px; }
+.bici-node-city { fill: rgba(30,50,100,0.75); font-size: 8px; pointer-events: none; }
+.bici-city-node:hover .bici-node-circle { filter: brightness(1.2); }
+
+/* Panel rutas */
+.bici-route-panel {
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.bici-route-panel-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: .92rem;
+}
+.bici-route-placeholder {
+  text-align: center;
+  color: var(--gray-mid);
+  padding: 1rem 0;
+}
+.bici-route-placeholder i { font-size: 2rem; display: block; margin-bottom: .5rem; }
+.bici-route-placeholder p { font-size: .82rem; line-height: 1.5; }
+
+.bici-featured-routes { display: flex; flex-direction: column; gap: .5rem; }
+.bici-feat-title {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--gray-mid);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .2rem;
+}
+.bici-feat-route {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 10px;
+  padding: .7rem .9rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.bici-feat-route:hover { border-color: var(--blue-mid); background: var(--blue-light); box-shadow: var(--shadow-sm); }
+.bici-feat-cities { font-weight: 700; color: var(--black); font-size: .88rem; }
+.bici-feat-meta { display: flex; gap: .4rem; color: var(--gray-mid); font-size: .78rem; margin: .2rem 0; }
+.bici-feat-price { color: var(--blue); font-size: .82rem; font-weight: 700; }
+
+/* ─── PASOS / CÓMO FUNCIONA ─── */
+.bici-steps { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.4rem; }
+.bici-step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.bici-step-num {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.bici-step-title { font-weight: 700; color: var(--black); font-size: .9rem; margin-bottom: .2rem; }
+.bici-step-desc  { color: var(--gray-mid); font-size: .82rem; line-height: 1.5; }
+
+.bici-guarantees { display: flex; flex-direction: column; gap: .6rem; }
+.bici-guarantee {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--black);
+  font-size: .83rem;
+  background: var(--blue-light);
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  border: 1px solid #B5D4F4;
+}
+.bici-guarantee i { color: var(--blue-mid); font-size: 1.05rem; flex-shrink: 0; }
+
+/* ─── RADIO GROUP ─── */
+.bici-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.bici-radio-label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .75rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border2);
+  border-radius: 8px;
+  color: var(--gray-mid);
+  font-size: .83rem;
+  cursor: pointer;
+  transition: all .2s;
+}
+.bici-radio-label:has(input:checked) {
+  background: var(--blue-light);
+  border-color: var(--blue-mid);
+  color: var(--blue);
+}
+.bici-radio-label input { display: none; }
+
+/* Éxito solicitud */
+.bici-form-success {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  background: var(--green-light);
+  border: 1px solid #A8D8B3;
+  border-radius: 10px;
+  padding: .8rem 1rem;
+  color: #1B5E20;
+  font-size: .88rem;
+  font-weight: 600;
+  margin-top: .8rem;
+}
+
+/* ─── SEGUIMIENTO ─── */
+.bici-tracking-wrap { max-width: 720px; margin: 0 auto; }
+.bici-track-search {
+  display: flex;
+  gap: .8rem;
+  margin-bottom: 1.6rem;
+}
+.bici-track-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.bici-track-input-wrap > i {
+  position: absolute;
+  left: .9rem;
+  color: var(--gray-mid);
+  pointer-events: none;
+}
+.bici-track-input { padding-left: 2.4rem !important; }
+.bici-track-btn { width: auto; padding: .7rem 1.5rem; white-space: nowrap; }
+
+.bici-tracking-result {
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 16px;
+  padding: 1.4rem;
+  margin-bottom: 1.5rem;
+}
+.bici-track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.bici-track-code-display {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--black);
+  letter-spacing: .05em;
+}
+.bici-track-status-badge {
+  padding: .3rem .9rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.bici-track-status-badge.status--transit   { background: var(--yellow-light); color: #b45309; border: 1px solid #fcd34d; }
+.bici-track-status-badge.status--delivered { background: var(--green-light); color: #1B5E20; border: 1px solid #A8D8B3; }
+.bici-track-status-badge.status--pickup    { background: var(--blue-light); color: var(--blue); border: 1px solid #B5D4F4; }
+
+.bici-track-route-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 10px;
+  padding: .8rem 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.bici-track-city {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--black);
+  font-weight: 700;
+  font-size: .92rem;
+  flex: 1;
+}
+.bici-track-city i { color: var(--blue-mid); }
+.bici-track-line-anim {
+  flex: 2;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--yellow));
+  border-radius: 999px;
+  position: relative;
+}
+.bici-track-truck {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  animation: truckMove 3s ease-in-out infinite;
+}
+@keyframes truckMove {
+  0%   { left: 0%; }
+  50%  { left: 80%; }
+  100% { left: 0%; }
+}
+
+/* Timeline */
+.bici-timeline { display: flex; flex-direction: column; gap: 0; margin-bottom: 1.2rem; }
+.bici-tl-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 1rem;
+}
+.bici-tl-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-border);
+}
+.bici-tl-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.bici-tl-dot.done { background: var(--green-light); border: 2px solid var(--green); color: var(--green); }
+.bici-tl-dot.current { background: var(--yellow-light); border: 2px solid var(--yellow); color: #b45309; animation: pulse 1.5s ease-in-out infinite; }
+.bici-tl-dot.pending { background: var(--gray-bg); border: 2px solid var(--gray-border2); color: var(--gray-mid); }
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(245,166,35,0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(245,166,35,0); }
+}
+.bici-tl-content { flex: 1; }
+.bici-tl-title  { color: var(--black); font-size: .85rem; font-weight: 700; }
+.bici-tl-time   { color: var(--gray-mid); font-size: .76rem; }
+.bici-tl-item.current .bici-tl-title { color: #b45309; }
+
+.bici-track-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+}
+.bici-track-detail {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 8px;
+  padding: .6rem .8rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+.bici-td-label { color: var(--gray-mid); font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.bici-td-val   { color: var(--black); font-size: .87rem; font-weight: 600; }
+
+/* Demo codes */
+.bici-demo-codes { margin-top: 1.2rem; }
+.bici-demo-title {
+  color: var(--gray-mid);
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .6rem;
+}
+.bici-demo-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bici-demo-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem 1rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border2);
+  border-radius: 8px;
+  color: var(--black);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.bici-demo-code:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+.bici-demo-status {
+  padding: .18rem .6rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.bici-ds--transit   { background: var(--yellow-light); color: #b45309; }
+.bici-ds--delivered { background: var(--green-light); color: #1B5E20; }
+.bici-ds--pickup    { background: var(--blue-light); color: var(--blue); }
+
+/* ─── COBERTURA ─── */
+.bici-cobertura-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.bici-region-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.bici-region-card:hover { border-color: var(--blue-mid); background: var(--blue-light); box-shadow: var(--shadow-sm); }
+.bici-region-header {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: .9rem;
+}
+.bici-region-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.bici-ri--andina   { background: var(--blue-light); color: var(--blue); }
+.bici-ri--caribe   { background: var(--yellow-light); color: #b45309; }
+.bici-ri--pacifico { background: #E3F2FD; color: #1565C0; }
+.bici-ri--orinoquia{ background: var(--green-light); color: var(--green); }
+.bici-ri--cafetero { background: #F1F8E9; color: #558B2F; }
+.bici-ri--norte    { background: #F3E5F5; color: #7B1FA2; }
+
+.bici-region-name  { color: var(--black); font-weight: 700; font-size: .92rem; }
+.bici-region-count { color: var(--gray-mid); font-size: .76rem; }
+.bici-region-badge { margin-left: auto; padding: .25rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.bici-rb--active    { background: var(--green-light); color: #1B5E20; border: 1px solid #A8D8B3; }
+.bici-rb--partial   { background: var(--yellow-light); color: #b45309; border: 1px solid #fcd34d; }
+.bici-rb--expansion { background: var(--blue-light); color: var(--blue); border: 1px solid #B5D4F4; }
+
+.bici-region-cities { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bici-city-tag {
+  padding: .22rem .65rem;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border2);
+  border-radius: 6px;
+  color: var(--gray-mid);
+  font-size: .76rem;
+}
+
+/* Estadísticas cobertura */
+.bici-cob-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.bici-cob-stat {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.bici-cob-num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--blue);
+  line-height: 1;
+  margin-bottom: .4rem;
+}
+.bici-cob-label {
+  color: var(--gray-mid);
+  font-size: .78rem;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .bici-panel-grid--2,
+  .bici-panel-grid--map { grid-template-columns: 1fr; }
+  .bici-cob-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .bici-tab-panel { padding: 1.2rem 1rem; }
+  .bici-form-row  { grid-template-columns: 1fr; }
+  .bici-track-search { flex-direction: column; }
+  .bici-track-btn { width: 100%; }
+  .bici-track-details-grid { grid-template-columns: 1fr 1fr; }
+  .bici-cob-stats { grid-template-columns: repeat(2, 1fr); }
+  .bici-main-tabs { overflow-x: auto; }
+}

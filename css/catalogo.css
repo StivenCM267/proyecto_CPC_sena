@@ -37,7 +37,7 @@
 .cat-banner-title {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--white);
   line-height: 1.15;
   max-width: 640px;
@@ -136,12 +136,11 @@
   border: 1px solid var(--gray-border);
   border-radius: var(--radius-lg);
   padding: 1.35rem;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 .cat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
   border-color: #B5D4F4;
 }
 
@@ -200,7 +199,7 @@
 }
 .cat-more-btn i { font-size: 0.78rem; transition: transform 0.2s var(--ease); }
 .cat-more-btn:hover { text-decoration: underline; }
-.cat-more-btn:hover i { transform: translateX(3px); }
+.cat-more-btn:hover i { }
 
 .cat-card-top {
   display: flex;
@@ -216,7 +215,7 @@
   align-items: center;
   gap: 5px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   padding: 4px 10px;
   border-radius: 20px;
@@ -242,7 +241,7 @@
 .cat-card-title {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   margin-bottom: 0.4rem;
   line-height: 1.25;
@@ -340,7 +339,7 @@
 .cat-price {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--blue);
 }
 .cat-price-unit {
@@ -368,7 +367,7 @@
   border: none;
   color: var(--blue);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   display: flex; align-items: center; justify-content: center;
   transition: background 0.2s;
 }
@@ -401,7 +400,7 @@
   font-weight: 600;
   transition: background 0.2s, transform 0.2s;
 }
-.cat-add-btn:hover:not(:disabled) { background: #a51f1f; transform: translateY(-1px); }
+.cat-add-btn:hover:not(:disabled) { background: #a51f1f; }
 .cat-add-btn:disabled { background: var(--gray-border2); color: #8A93A3; cursor: not-allowed; }
 
 .cat-obs-label {
@@ -457,17 +456,17 @@
   border-radius: 50px;
   padding: 14px 22px;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--shadow-lg);
   transition: transform 0.25s var(--ease-spring), background 0.2s;
 }
-.quote-fab:hover { transform: translateY(-3px); background: #0A2E56; }
+.quote-fab:hover { background: #0A2E56; }
 .quote-fab i { font-size: 1.1rem; }
 .quote-fab-badge {
   background: var(--red);
   color: var(--white);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
@@ -499,7 +498,7 @@
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 0.35s var(--ease-spring);
-  box-shadow: -8px 0 40px rgba(0,0,0,0.2);
+  box-shadow: none;
 }
 .quote-panel.is-open { transform: translateX(0); }
 
@@ -516,7 +515,7 @@
 .quote-panel-title {
   font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .quote-panel-destino {
   font-size: 0.8rem;
@@ -581,7 +580,7 @@
 }
 .quote-item-subtotal {
   margin-left: auto;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
   color: var(--blue);
 }
@@ -636,7 +635,7 @@
 .quote-totales-row.is-total {
   font-family: var(--font-display);
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--black);
   padding-top: 0.5rem;
   border-top: 1px dashed var(--gray-border2);
@@ -658,11 +657,11 @@
   border-radius: var(--radius-md);
   padding: 13px;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   transition: background 0.2s, transform 0.2s;
 }
-.quote-btn-confirm:hover:not(:disabled) { background: #a51f1f; transform: translateY(-1px); }
+.quote-btn-confirm:hover:not(:disabled) { background: #a51f1f; }
 .quote-btn-confirm:disabled { background: var(--gray-border2); color: #8A93A3; }
 /* .quote-btn-confirm fija display:flex, que pesa más que el
    [hidden] nativo del navegador (una regla de autor siempre gana
@@ -688,7 +687,7 @@
   padding: 1.1rem 1.35rem;
   border-top: 1px solid var(--gray-border);
 }
-.quote-pago-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.7rem; }
+.quote-pago-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.7rem; }
 .quote-pago .form-group { margin-bottom: 0.85rem; }
 .quote-pago label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gray-mid); margin-bottom: 0.35rem; }
 
@@ -714,7 +713,7 @@
   border-top: 1px solid var(--gray-border);
 }
 .quote-tipo-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.92rem;
   margin-bottom: 0.9rem;
 }
@@ -737,7 +736,6 @@
 .quote-tipo-card:hover {
   border-color: var(--blue-mid);
   background: #fff;
-  transform: translateY(-1px);
 }
 .quote-tipo-card-icon {
   flex-shrink: 0;
@@ -749,7 +747,7 @@
 .quote-tipo-card-icon--blue { background: var(--blue-light); color: var(--blue); }
 .quote-tipo-card-icon--red  { background: var(--red-light);  color: var(--red);  }
 .quote-tipo-card-copy { flex: 1; min-width: 0; }
-.quote-tipo-card-title { font-weight: 700; font-size: 0.87rem; margin-bottom: 0.15rem; }
+.quote-tipo-card-title { font-weight: 600; font-size: 0.87rem; margin-bottom: 0.15rem; }
 .quote-tipo-card-desc { font-size: 0.76rem; color: var(--gray-mid); line-height: 1.4; }
 .quote-tipo-card-arrow { color: var(--gray-border2); font-size: 1.1rem; flex-shrink: 0; }
 
@@ -794,7 +792,7 @@
 .quote-confirm-title {
   font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.4rem;
 }
 .quote-confirm-sub { font-size: 0.85rem; color: var(--gray-mid); margin-bottom: 1.3rem; }
@@ -819,7 +817,7 @@
   border: none;
   border-radius: var(--radius-md);
   padding: 12px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
 }
 .quote-btn-wa:hover { filter: brightness(1.05); }

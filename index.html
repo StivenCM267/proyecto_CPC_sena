@@ -11,14 +11,16 @@
   <!-- Google Fonts: Syne (display) + DM Sans (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=DM+Sans:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main.css">
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/tutorial.css">
   <link rel="stylesheet" href="css/cpc-account.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <meta name="theme-color" content="#07111F">
 </head>
-<body>
+<body class="page-home">
 
   <!-- ══════════════════════════════════════
        1. HEADER STICKY
@@ -85,21 +87,25 @@
     <div class="hero-slides" id="heroSlides" aria-live="polite">
       <div class="hero-slide active" data-slide="0"
            data-video="./imagenes/video2.mp4"
+           data-img="./imagenes/poster-video2.jpg"
            data-img=""
            data-fallback=""
            aria-hidden="false"></div>
       <div class="hero-slide" data-slide="1"
            data-video="./imagenes/video3.mp4"
+           data-img="./imagenes/poster-video3.jpg"
            data-img=""
            data-fallback=""
            aria-hidden="true"></div>
       <div class="hero-slide" data-slide="2"
            data-video="./imagenes/video4.mp4"
+           data-img="./imagenes/poster-video4.jpg"
            data-img=""
            data-fallback=""
            aria-hidden="true"></div>
       <div class="hero-slide" data-slide="3"
            data-video="./imagenes/video1.mp4"
+           data-img="./imagenes/poster-video1.jpg"
            data-img=""
            data-fallback=""
            aria-hidden="true"></div>
@@ -152,7 +158,7 @@
           <span>Cartagena</span>
         </button>
         <button class="slide-thumb" data-slide="2" role="tab" aria-selected="false" aria-controls="heroSlides">
-          <i class="ti ti-waves" aria-hidden="true"></i>
+          <i class="ti ti-wave-sine" aria-hidden="true"></i>
           <span>Barranquilla</span>
         </button>
         <button class="slide-thumb" data-slide="3" role="tab" aria-selected="false" aria-controls="heroSlides">
@@ -196,7 +202,7 @@
             <!-- Tarjeta 1: Historia -->
             <div class="info-photo-card" data-info="historia" role="button" tabindex="0" aria-label="Ver información sobre nuestra historia">
               <div class="ipc-photo">
-                <img src="imagenes/historia.png" alt="Foto Historia CPC Turismo" class="ipc-img">
+                <img src="imagenes/historia.webp" alt="Foto Historia CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -214,7 +220,7 @@
             <!-- Tarjeta 2: Misión -->
             <div class="info-photo-card" data-info="mision" role="button" tabindex="0" aria-label="Ver información sobre nuestra misión">
               <div class="ipc-photo">
-                <img src="imagenes/mision.png" alt="Foto Misión CPC Turismo" class="ipc-img">
+                <img src="imagenes/mision.webp" alt="Foto Misión CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -232,7 +238,7 @@
             <!-- Tarjeta 3: Equipo -->
             <div class="info-photo-card" data-info="equipo" role="button" tabindex="0" aria-label="Ver información sobre nuestro equipo">
               <div class="ipc-photo">
-                <img src="imagenes/equipo.png" alt="Foto Equipo CPC Turismo" class="ipc-img">
+                <img src="imagenes/equipo.webp" alt="Foto Equipo CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -250,7 +256,7 @@
             <!-- Tarjeta 4: Valores -->
             <div class="info-photo-card" data-info="valores" role="button" tabindex="0" aria-label="Ver información sobre nuestros valores">
               <div class="ipc-photo">
-                <img src="imagenes/valores.png" alt="Foto Valores CPC Turismo" class="ipc-img">
+                <img src="imagenes/valores.webp" alt="Foto Valores CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -268,7 +274,7 @@
             <!-- Tarjeta 5: Alianzas -->
             <div class="info-photo-card" data-info="alianzas" role="button" tabindex="0" aria-label="Ver información sobre nuestras alianzas">
               <div class="ipc-photo">
-                <img src="imagenes/alianza.png" alt="Foto Alianzas CPC Turismo" class="ipc-img">
+                <img src="imagenes/alianza.webp" alt="Foto Alianzas CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -286,7 +292,7 @@
             <!-- Tarjeta 6: Sostenibilidad -->
             <div class="info-photo-card" data-info="sostenibilidad" role="button" tabindex="0" aria-label="Ver información sobre sostenibilidad">
               <div class="ipc-photo">
-                <img src="imagenes/sostenible.png" alt="Foto Sostenibilidad CPC Turismo" class="ipc-img">
+                <img src="imagenes/sostenible.webp" alt="Foto Sostenibilidad CPC Turismo" class="ipc-img">
               </div>
               <div class="ipc-tear" aria-hidden="true">
                 <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -334,7 +340,7 @@
         </button>
       </div>
     </div>
-  </div>s
+  </div>
 
   <!-- ══════════════════════════════════════
        6. PLANES DESTACADOS
@@ -868,14 +874,14 @@
        aria-expanded="false" aria-controls="leoPanel">
     <div class="leo-pulse" id="leoPulse" aria-hidden="true"></div>
     <div class="leo-badge" id="leoBadge" aria-label="1 mensaje nuevo">1</div>
-    <img src="imagenes/Mascota_CPC.png" alt="Leo, mascota de CPC Turismo" draggable="false">
+    <img src="imagenes/Mascota_CPC.webp" alt="Leo, mascota de CPC Turismo" draggable="false">
   </div>
 </div>
 
 <div class="leo-panel" id="leoPanel" role="dialog" aria-modal="true" aria-label="Chat con Leo">
   <div class="leo-panel-header">
     <div class="leo-avatar-mini" id="leoAvatarMini" aria-hidden="true">
-      <img src="imagenes/Mascota_CPC.png" alt="">
+      <img src="imagenes/Mascota_CPC.webp" alt="">
     </div>
     <div class="leo-panel-info">
       <div class="leo-panel-nombre">Leo — Asistente CPC 🦁</div>
