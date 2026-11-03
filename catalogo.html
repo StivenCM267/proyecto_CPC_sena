@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CPC Turismo - Catálogo completo de planes, hoteles, actividades, transporte y extras. Arma tu cotización en línea.">
-  <title>Catálogo y Cotizador — CPC Turismo</title>
+  <meta name="description" content="CPC Turismo — Planes de viaje listos para reservar con hotel, transporte y actividades. También puedes armar tu propio plan.">
+  <title>Planes de viaje — CPC Turismo</title>
 
   <!-- Tabler Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
@@ -16,11 +16,12 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/catalogo.css">
+  <link rel="stylesheet" href="css/viajes.css">
   <link rel="stylesheet" href="css/cpc-account.css">
   <link rel="stylesheet" href="css/theme.css">
   <meta name="theme-color" content="#07111F">
 </head>
-<body>
+<body data-nav="catalogo">
 
   <!-- ══════════════════════════════════════
        HEADER STICKY (idéntico a index.html)
@@ -68,26 +69,29 @@
     </div>
   </header>
 
-  <!-- ══════════════════════════════════════
-       BANNER DE PÁGINA
-  ══════════════════════════════════════ -->
   <section class="cat-banner">
     <div class="container">
       <div class="cat-breadcrumb">
         <a href="index.html#inicio">Inicio</a>
         <i class="ti ti-chevron-right" aria-hidden="true"></i>
-        <span>Catálogo</span>
+        <span>Planes</span>
       </div>
-      <h1 class="cat-banner-title">Arma tu viaje: planes, hoteles, actividades, transporte y extras</h1>
-      <p class="cat-banner-sub">Explora todo nuestro catálogo, agrega lo que quieras a tu cotización y mira el total en tiempo real, con impuestos calculados automáticamente.</p>
+      <h1 class="cat-banner-title">Encuentra tu próximo viaje</h1>
+      <p class="cat-banner-sub">Planes completos con hotel, transporte y actividades, listos para reservar. Reserva con o sin cuenta.</p>
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════
-       CATÁLOGO
-  ══════════════════════════════════════ -->
   <section class="section cat-section" id="catalogo">
     <div class="container">
+
+      <a class="vj-builder-cta" href="armar-plan.html">
+        <span class="vj-builder-icon"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></span>
+        <span class="vj-builder-text">
+          <strong>¿Quieres armar tu propio plan?</strong>
+          <span>Elige destino, días, hotel, transporte y actividades, y mira el total al instante.</span>
+        </span>
+        <span class="vj-builder-btn">Armar mi plan <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+      </a>
 
       <div class="cat-toolbar">
         <div class="cat-focus-banner" id="catFocusBanner" hidden>
@@ -99,19 +103,15 @@
             <i class="ti ti-search" aria-hidden="true"></i>
             <input type="text" id="catSearch" class="form-input" placeholder="Buscar por nombre o descripción...">
           </div>
-
           <div class="form-group">
             <select id="catDestinoSelect" class="form-input form-select" aria-label="Filtrar por destino">
               <option value="todos">Todos los destinos</option>
             </select>
           </div>
-
           <span class="cat-counter" id="catCounter" aria-live="polite"></span>
         </div>
-
-        <div class="planes-filtros cat-toolbar-row" role="group" aria-label="Filtrar por tipo de servicio">
-          <button class="planes-filtro active" data-filtro="todos" type="button">Todos</button>
-          <button class="planes-filtro" data-filtro="PLAN" type="button"><i class="ti ti-map-2"></i> Planes</button>
+        <div class="planes-filtros cat-toolbar-row" role="group" aria-label="Filtrar por tipo">
+          <button class="planes-filtro active" data-filtro="PLAN" type="button"><i class="ti ti-map-2"></i> Planes armados</button>
           <button class="planes-filtro" data-filtro="HOTEL" type="button"><i class="ti ti-building"></i> Hoteles</button>
           <button class="planes-filtro" data-filtro="ACTIVIDAD" type="button"><i class="ti ti-trekking"></i> Actividades</button>
           <button class="planes-filtro" data-filtro="TRANSPORTE" type="button"><i class="ti ti-car"></i> Transporte</button>
@@ -123,145 +123,19 @@
 
       <div class="cat-empty" id="catEmpty" hidden>
         <i class="ti ti-map-off" aria-hidden="true"></i>
-        <div class="cat-empty-title">No hay servicios disponibles con esos filtros</div>
+        <div class="cat-empty-title">No hay resultados con esos filtros</div>
         <p>Prueba con otro destino, otra categoría o borra tu búsqueda.</p>
       </div>
 
     </div>
   </section>
 
-  <!-- ══════════════════════════════════════
-       BOTÓN FLOTANTE + PANEL DE COTIZACIÓN
-  ══════════════════════════════════════ -->
-  <button class="quote-fab" id="quoteFab" type="button" aria-haspopup="dialog" aria-controls="quotePanel">
-    <i class="ti ti-shopping-cart" aria-hidden="true"></i>
-    <span class="quote-fab-label">Mi cotización</span>
+  <!-- Acceso rápido a la reserva: aparece cuando hay algo seleccionado -->
+  <a class="quote-fab" id="quoteFab" href="reservar.html" aria-label="Ir a mi reserva">
+    <i class="ti ti-shopping-bag" aria-hidden="true"></i>
+    <span class="quote-fab-label">Ir a reservar</span>
     <span class="quote-fab-badge" id="quoteBadge" hidden>0</span>
-  </button>
-
-  <div class="quote-overlay" id="quoteOverlay" hidden></div>
-
-  <aside class="quote-panel" id="quotePanel" role="dialog" aria-modal="true" aria-label="Tu cotización">
-    <div class="quote-panel-header">
-      <div>
-        <div class="quote-panel-title">Tu cotización</div>
-        <div class="quote-panel-destino"><i class="ti ti-map-pin" aria-hidden="true"></i> <span id="quoteDestino">Todos los destinos</span></div>
-      </div>
-      <button class="quote-close" id="quoteClose" type="button" aria-label="Cerrar cotización">
-        <i class="ti ti-x" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <!-- Pantalla: formulario de cotización -->
-    <div id="quoteFormScreen">
-      <div class="quote-body">
-        <p class="quote-empty" id="quoteEmpty">
-          <i class="ti ti-shopping-cart-off" aria-hidden="true"></i>
-          Todavía no has agregado servicios. Explora el catálogo y da clic en "Agregar".
-        </p>
-
-        <ul class="quote-list" id="quoteList"></ul>
-
-        <form class="quote-codigo-form" id="quoteCodigoForm">
-          <input type="text" id="quoteCodigoInput" placeholder="Código de descuento" aria-label="Código de descuento">
-          <button type="submit">Aplicar</button>
-        </form>
-
-        <div class="quote-totales">
-          <div class="quote-totales-row"><span>Subtotal</span><span id="quoteSubtotal">$0</span></div>
-          <div class="quote-totales-row"><span>Descuento</span><span id="quoteDescuento">$0</span></div>
-          <div class="quote-totales-row"><span>IVA (19%)</span><span id="quoteImpuesto">$0</span></div>
-          <div class="quote-totales-row is-total"><span>Total</span><span id="quoteTotal">$0</span></div>
-        </div>
-      </div>
-
-      <!-- Pantalla intermedia: elegir qué hacer con la cotización -->
-      <div class="quote-tipo" id="quoteTipoScreen" hidden>
-        <button type="button" class="quote-tipo-back" id="quoteTipoBack" aria-label="Volver">
-          <i class="ti ti-arrow-left" aria-hidden="true"></i> Volver
-        </button>
-
-        <!-- Si no hay sesión iniciada -->
-        <div class="quote-login-prompt" id="quoteLoginPrompt" hidden>
-          <i class="ti ti-lock" aria-hidden="true"></i>
-          <p><strong>Inicia sesión</strong> para guardar tu cotización o reservar tu cupo. Tu selección no se pierde.</p>
-          <a href="login.html" class="quote-btn-confirm"><i class="ti ti-login" aria-hidden="true"></i> Iniciar sesión</a>
-        </div>
-
-        <!-- Si hay sesión: elegir cotizar o reservar -->
-        <div class="quote-tipo-opciones" id="quoteTipoOpciones" hidden>
-          <div class="quote-tipo-title">¿Qué quieres hacer con tu selección?</div>
-
-          <button type="button" class="quote-tipo-card" id="quoteTipoCotizarBtn">
-            <div class="quote-tipo-card-icon quote-tipo-card-icon--blue"><i class="ti ti-file-text" aria-hidden="true"></i></div>
-            <div class="quote-tipo-card-copy">
-              <div class="quote-tipo-card-title">Guardar cotización</div>
-              <div class="quote-tipo-card-desc">Sin pago ni compromiso. La guardamos en tu perfil y un asesor te contacta con el precio final.</div>
-            </div>
-            <i class="ti ti-chevron-right quote-tipo-card-arrow" aria-hidden="true"></i>
-          </button>
-
-          <button type="button" class="quote-tipo-card" id="quoteTipoReservarBtn">
-            <div class="quote-tipo-card-icon quote-tipo-card-icon--red"><i class="ti ti-calendar-check" aria-hidden="true"></i></div>
-            <div class="quote-tipo-card-copy">
-              <div class="quote-tipo-card-title">Reservar mi cupo</div>
-              <div class="quote-tipo-card-desc">Elige tu fecha y método de pago para asegurar tu reserva ahora mismo.</div>
-            </div>
-            <i class="ti ti-chevron-right quote-tipo-card-arrow" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Pantalla intermedia: método de pago (solo para "Reservar mi cupo") -->
-      <div class="quote-pago" id="quotePagoScreen" hidden>
-        <button type="button" class="quote-tipo-back" id="quotePagoBack" aria-label="Volver">
-          <i class="ti ti-arrow-left" aria-hidden="true"></i> Volver
-        </button>
-        <div class="quote-pago-title">Reserva tu cupo</div>
-        <form id="quotePagoForm">
-          <div class="form-group">
-            <label for="quoteFechaViaje">Fecha de inicio del viaje</label>
-            <input type="date" id="quoteFechaViaje" class="form-input" required>
-          </div>
-          <div class="form-group">
-            <label for="quoteMetodoPago">Método de pago</label>
-            <!-- Las opciones se generan en js/catalogo.js a partir de data/metodos_pagos.json
-                 (misma tabla "metodos_pagos" que gestiona el panel de administración). -->
-            <select id="quoteMetodoPago" class="form-input form-select" required></select>
-          </div>
-          <button type="submit" class="quote-btn-confirm"><i class="ti ti-check" aria-hidden="true"></i> Confirmar reserva</button>
-        </form>
-      </div>
-
-      <div class="quote-panel-footer">
-        <button class="quote-btn-confirm" id="quoteConfirmBtn" type="button" disabled>
-          <i class="ti ti-file-check" aria-hidden="true"></i> Finalizar
-        </button>
-        <button class="quote-btn-clear" id="quoteClearBtn" type="button">Vaciar cotización</button>
-      </div>
-    </div>
-
-    <!-- Pantalla: confirmación -->
-    <div class="quote-confirm-screen" id="quoteConfirmScreen" hidden>
-      <div class="quote-confirm-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
-      <div class="quote-confirm-title" id="quoteConfirmTitle">¡Cotización confirmada!</div>
-      <p class="quote-confirm-sub" id="quoteConfirmSub">Un asesor de CPC Turismo te contactará para completar el pago y coordinar los detalles de tu viaje.</p>
-      <div class="quote-confirm-summary">
-        <div><strong id="quoteVentaIdLabel">Cotización #</strong> <span id="quoteVentaId"></span></div>
-        <div id="quoteVentaMetodoRow" hidden><strong>Método de pago:</strong> <span id="quoteVentaMetodo"></span></div>
-        <div><strong>Total:</strong> <span id="quoteVentaTotal"></span></div>
-      </div>
-      <div class="quote-confirm-actions">
-        <a href="https://w.app/k0myt7" target="_blank" rel="noopener" class="quote-btn-wa">
-          <i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Continuar por WhatsApp
-        </a>
-        <a href="mi-viaje.html" class="quote-btn-clear" id="quoteVerViajeBtn" style="text-align:center; text-decoration:none;" hidden>
-          <i class="ti ti-map-pin" aria-hidden="true"></i> Ver mi viaje
-        </a>
-        <button class="quote-btn-nueva" id="quoteNuevaBtn" type="button">Iniciar una nueva cotización</button>
-      </div>
-    </div>
-  </aside>
+  </a>
 
   <!-- ══════════════════════════════════════
        MODAL: VER MÁS DETALLES DE UN SERVICIO
@@ -309,6 +183,7 @@
       </div>
     </div>
   </div>
+
 
   <!-- ══════════════════════════════════════
        FOOTER (idéntico a index.html)
@@ -408,10 +283,12 @@
   <!-- Overlay del menú móvil -->
   <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
 
+
   <script src="js/script.js"></script>
   <script src="js/main.js"></script>
   <script src="js/cpc-seed.js"></script>
   <script src="js/cpc-afk.js"></script>
+  <script src="js/cpc-shop.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/cpc-account.js"></script>
 </body>

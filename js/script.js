@@ -1745,7 +1745,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h3 class="spotlight-stage-title">${item.nombre_item}</h3>
           <p class="spotlight-stage-desc">${item.descripcion_item}</p>
           <div class="spotlight-stage-meta">${metaHTML(item)}</div>
-          <button class="spotlight-stage-cta" type="button" onclick="location.href='catalogo.html?item=${item.id_item}'">
+          <button class="spotlight-stage-cta" type="button" onclick="location.href='${item.tipo_item === 'PLAN' ? 'plan.html?id=' + item.id_item : 'catalogo.html?item=' + item.id_item}'">
             Ver ${TIPO_ARTICULO[item.tipo_item]} ${TIPO_LABEL[item.tipo_item].toLowerCase()} <i class="ti ti-arrow-right" aria-hidden="true"></i>
           </button>
         </div>`;

@@ -198,7 +198,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       CPC.setSession(result.user.id_usuario);
 
       setTimeout(() => {
-        window.location.href = CPC.redirectForRole(result.role);
+        // ?next=reservar.html devuelve al viajero a lo que estaba haciendo (solo páginas propias)
+        const next = new URLSearchParams(location.search).get('next');
+        const permitidas = ['reservar.html', 'plan.html', 'armar-plan.html', 'catalogo.html'];
+        window.location.href = (next && permitidas.includes(next.split('?')[0]) && result.role !== 'admin')
+          ? next : CPC.redirectForRole(result.role);
       }, 1100);
     }, 900);
   });
@@ -353,6 +357,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnRegister.classList.add('loading');
 
     const db = CPC.loadDB();
+
+    // Quien reservó como invitado puede "reclamar" su cuenta registrándose con el mismo correo
+    const invitado = db.usuarios.find(u => u.es_invitado && u.correo_usuario.toLowerCase() === email.toLowerCase());
+    if (invitado) {
+      Object.assign(invitado, { nombres_usuario: nombre, contrasena_usuario: pass, telefono_usuario: tel || invitado.telefono_usuario,
+        tipo_documento_usuario: tipoDoc, numero_documento_usuario: numDoc });
+      delete invitado.es_invitado;
+      CPC.saveDB(db);
+      setTimeout(() => {
+        btnRegister.classList.remove('loading');
+        showToast('Cuenta creada. Tus reservas anteriores ya están en ella. Inicia sesión.', 'ti ti-circle-check');
+        formRegister.reset();
+        document.getElementById('lg_email').value = email;
+        goToLogin();
+      }, 800);
+      return;
+    }
 
     if (db.usuarios.some(u => u.correo_usuario.toLowerCase() === email.toLowerCase())) {
       btnRegister.classList.remove('loading');

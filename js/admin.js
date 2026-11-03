@@ -258,7 +258,14 @@ const CATALOG_SUBTYPES = {
     { key: 'ext_cupos_plan', label: 'Cupos disponibles', type: 'number', required: true, min: 0 },
     { key: 'ext_medio_transporte_plan', label: 'Medio de transporte', type: 'text', required: true },
     { key: 'ext_alimentacion_plan', label: 'Alimentación incluida', type: 'text' },
-    { key: 'ext_id_hotel_incluido_plan', label: 'Hotel incluido (opcional)', type: 'fk-hotel', nullable: true }
+    { key: 'ext_id_hotel_incluido_plan', label: 'Hotel incluido (opcional)', type: 'fk-hotel', nullable: true },
+    // ── Contenido de la página de detalle (plan.html). Todo es opcional: si falta, esa sección se oculta ──
+    { key: 'ext_ids_actividades_plan', label: 'IDs de actividades incluidas', type: 'text', placeholder: 'Ej: 4,5 (ver el ID en el listado del catálogo)' },
+    { key: 'ext_id_transporte_incluido_plan', label: 'ID del transporte incluido (opcional)', type: 'number', min: 1 },
+    { key: 'ext_galeria_plan', label: 'Galería de fotos (una ruta por línea)', type: 'textarea', full: true, placeholder: 'imagenes/foto1.jpg\nimagenes/foto2.jpg' },
+    { key: 'ext_itinerario_plan', label: 'Itinerario (un día por línea: Título | Descripción)', type: 'textarea', full: true, placeholder: 'Llegada | Traslado al hotel y tarde libre\nCiudad amurallada | City tour guiado' },
+    { key: 'ext_incluye_plan', label: 'Qué incluye (uno por línea)', type: 'textarea', full: true },
+    { key: 'ext_no_incluye_plan', label: 'Qué no incluye (uno por línea)', type: 'textarea', full: true }
   ],
   HOTEL: [
     { key: 'ext_categoria_estrellas_hotel', label: 'Categoría (estrellas)', type: 'number', required: true, min: 1, max: 5 },

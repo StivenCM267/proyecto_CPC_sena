@@ -3,5 +3,10 @@
     "id_boleta": 1,
     "num_boleta": "CPC-2026-000123",
     "id_usuario_boleta": 1
+  },
+  {
+    "id_boleta": 2,
+    "num_boleta": "CPC-2026-000002",
+    "id_usuario_boleta": 3
   }
 ]

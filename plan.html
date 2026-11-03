@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Conoce el itinerario, el alojamiento, las actividades y todo lo que incluye este plan de viaje.">
+  <title>Detalle del plan — CPC Turismo</title>
+
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500..700&family=DM+Sans:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/viajes.css">
+  <link rel="stylesheet" href="css/cpc-account.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <meta name="theme-color" content="#07111F">
+</head>
+<body data-nav="catalogo">
+
+  <!-- ══════════════════════════════════════
+       HEADER STICKY (idéntico a index.html)
+  ══════════════════════════════════════ -->
+  <header class="site-header" id="siteHeader" role="banner">
+    <div class="header-inner">
+
+      <a href="index.html#inicio" class="header-logo" aria-label="CPC Turismo - Inicio">
+        <div class="logo-mark"><img src="imagenes/cpc_logo_sello.webp" alt="" width="256" height="256"></div>
+        <div class="logo-info">
+          <span class="logo-text">CAMINANTES POR COLOMBIA</span>
+          <span class="logo-tagline">Explora Colombia con nosotros</span>
+        </div>
+      </a>
+
+      <nav class="header-nav" id="mainNav" role="navigation" aria-label="Navegación principal">
+        <a href="index.html#inicio"         class="nav-link" data-section="inicio">Inicio</a>
+        <a href="index.html#informacion"    class="nav-link" data-section="informacion">Información</a>
+        <a href="catalogo.html"             class="nav-link active" data-section="catalogo">Planes</a>
+        <a href="index.html#contacto"       class="nav-link" data-section="contacto">Contacto</a>
+      </nav>
+
+      <div class="header-actions" id="headerAccountArea">
+        <button type="button" class="account-btn" onclick="location.href='login.html'"><i class="ti ti-user-circle"></i> <span>Mi cuenta</span></button>
+      </div>
+
+      <button class="hamburger" id="hamburger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menú de navegación" hidden>
+      <nav class="mobile-nav" aria-label="Navegación móvil">
+        <a href="index.html#inicio"        class="mobile-link" data-section="inicio">Inicio</a>
+        <a href="index.html#informacion"   class="mobile-link" data-section="informacion">Información</a>
+        <a href="index.html#planes"        class="mobile-link" data-section="planes">Planes</a>
+        <a href="catalogo.html"            class="mobile-link active" data-section="catalogo">Catálogo</a>
+        <a href="index.html#contacto"      class="mobile-link" data-section="contacto">Contacto</a>
+      </nav>
+      <div class="mobile-actions" id="mobileAccountArea">
+        <button class="btn-ghost-lg" onclick="window.location.href='login.html'"><i class="ti ti-user-circle"></i> Mi cuenta</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="vj-main vj-main--plan">
+    <div class="container" id="planRoot">
+      <div class="vj-loading" role="status"><i class="ti ti-loader-2 vj-spin" aria-hidden="true"></i> Cargando plan…</div>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════
+       FOOTER (idéntico a index.html)
+  ══════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo" aria-label="Pie de página">
+    <div class="footer-inner">
+      <div class="footer-grid">
+
+        <!-- Columna 1: Info -->
+        <div class="footer-col footer-col--brand">
+          <div class="footer-logo" aria-label="CPC Turismo">
+            <div class="logo-mark" aria-hidden="true">
+              <img src="imagenes/cpc_logo_sello.webp" alt="CPC Turismo" width="256" height="256">
+            </div>
+            <div class="logo-info">
+              <span class="logo-text">CPC Turismo</span>
+              <span class="logo-tagline">Explora Colombia con nosotros</span>
+            </div>
+          </div>
+          <p class="footer-about">Explorando Colombia con pasión desde 2010. Tu agencia de viajes de confianza.</p>
+          <address class="footer-contact">
+            <a href="mailto:caminates.col@gmail.com" class="footer-contact-item">
+              <i class="ti ti-mail" aria-hidden="true"></i> caminates.col@gmail.com
+            </a>
+            <a href="tel:+57 3222323442" class="footer-contact-item">
+              <i class="ti ti-phone" aria-hidden="true"></i> +57 322 2323442
+            </a>
+          </address>
+        </div>
+
+        <!-- Columna 2: Navegación -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-link" aria-hidden="true"></i> Navegación
+          </div>
+          <nav aria-label="Navegación del pie de página">
+            <a href="index.html#inicio"        class="footer-link">Inicio</a>
+            <a href="index.html#informacion"   class="footer-link">Información</a>
+            <a href="catalogo.html"            class="footer-link">Catálogo</a>
+            <a href="index.html#contacto"      class="footer-link">Contacto</a>
+          </nav>
+        </div>
+
+        <!-- Columna 3: Destinos populares -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-map-pin" aria-hidden="true"></i> Destinos populares
+          </div>
+          <nav aria-label="Destinos populares">
+            <a href="catalogo.html" class="footer-link">Cartagena de Indias</a>
+            <a href="catalogo.html" class="footer-link">Guatapé, Antioquia</a>
+          </nav>
+        </div>
+
+        <!-- Columna 4: Redes + Legal -->
+        <div class="footer-col">
+          <div class="footer-col-title">
+            <i class="ti ti-share" aria-hidden="true"></i> Redes sociales
+          </div>
+          <div class="footer-social footer-social--enhanced" role="list">
+            <a href="#" class="social-btn social-btn--facebook" role="listitem" aria-label="Facebook de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="#" class="social-btn social-btn--instagram" role="listitem" aria-label="Instagram de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="https://w.app/k0myt7" class="social-btn social-btn--whatsapp" role="listitem" aria-label="WhatsApp de CPC Turismo" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            </a>
+          </div>
+
+          <div class="footer-col-title" style="margin-top: 1.25rem;">
+            <i class="ti ti-file-text" aria-hidden="true"></i> Legal
+          </div>
+          <nav aria-label="Legal">
+            <a href="#" class="footer-link">Política de privacidad</a>
+            <a href="#" class="footer-link">Términos y condiciones</a>
+            <a href="#" class="footer-link">Política de cookies</a>
+          </nav>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 CPC Turismo. Todos los derechos reservados.</p>
+        <p class="footer-made">
+          Hecho con <i class="ti ti-heart" aria-hidden="true"></i> en Colombia
+        </p>
+        <a href="https://w.app/k0myt7" class="footer-wa-btn" target="_blank" rel="noopener noreferrer" aria-label="Contactar CPC Turismo por WhatsApp">
+          <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Overlay del menú móvil -->
+  <div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
+
+
+  <script src="js/script.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/cpc-seed.js"></script>
+  <script src="js/cpc-afk.js"></script>
+  <script src="js/cpc-shop.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/cpc-account.js"></script>
+</body>
+</html>

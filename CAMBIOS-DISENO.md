@@ -63,3 +63,37 @@ marco oscuro (header, hero, footer, sidebar admin, login) + contenido claro (for
 - Nota: en este proyecto los cambios se guardan en los JSON de `/data` (vía el servidor). La contraseña nueva se guarda en
   `usuarios.json` tal cual, igual que en el registro (hay un TODO para hashearla en un backend real). "Restablecer datos"
   desde el admin devuelve todo al estado inicial.
+
+## Cuarta ronda: planes armados, detalle, armador y reserva
+**Nuevas páginas**
+- `plan.html?id=ID` — detalle estilo agencia: galería con visor, itinerario día a día, qué incluye / no incluye,
+  alojamiento, actividades, transporte y tarjeta de reserva fija (barra inferior con precio en móvil).
+- `armar-plan.html` — "Arma tu propio plan": destino, días, personas y habitaciones; luego hotel, transporte, actividades y
+  extras. Calcula cantidades (noches × habitaciones, vehículos ida y vuelta, personas…) y muestra el total en vivo.
+  Con `?plan=ID` parte de un plan existente para personalizarlo.
+- `reservar.html` — reemplaza al panel lateral "Mi cotización": selección editable, fecha de salida, datos (con sesión o
+  como invitado), pago (total · abono 30% · reservar y pagar después), código de descuento y confirmación.
+- `catalogo.html` — ahora abre en **Planes armados** (tarjetas con foto, qué incluye y precio "desde") y, en las pestañas,
+  hoteles, actividades, transporte y extras sueltos. Incluye el acceso "¿Quieres armar tu propio plan?".
+
+**Código**
+- `js/cpc-shop.js` (nuevo): motor único de catálogo + carrito + precios + reserva, compartido por las páginas nuevas.
+  Mantiene la clave `cpc_cotizacion_v1` y su forma, así que un carrito anterior sigue valiendo.
+  `confirmar()` es el único punto que persiste (cotización, venta, reservas, abono, boleta): reemplazar por la API real.
+- `catalogo.js` pasó de 1.207 a ~550 líneas (se eliminó el carrito duplicado y el panel lateral).
+- `css/viajes.css` (nuevo). El banner de página se movió de `catalogo.css` a `viajes.css`.
+- El carrito aparece en el header de todas las páginas, con contador.
+
+**Reservas con y sin cuenta**
+- Con sesión: reserva a nombre de la cuenta; aparece en Mi cuenta.
+- Sin sesión: se crea una cuenta "invitado" (`es_invitado: true`, sin contraseña, rol cliente). Al terminar puede crear su
+  contraseña (inicia sesión sola) o registrarse después con el mismo correo y reclamar la cuenta.
+- Si el correo ya tiene cuenta normal, se pide iniciar sesión (`login.html?next=reservar.html` vuelve a la reserva).
+- Pago simulado: no se cobra ni se piden datos de tarjeta. Pago total → venta Pagada + boleta; abono → Parcial + abono del
+  30%; después → Pendiente. Los planes descuentan cupos de verdad.
+
+**Datos de ejemplo nuevos** (editables desde el admin; `data/` y `data/_seed/`)
+- Destinos: San Andrés, Santa Marta y Eje Cafetero. Planes: Cartagena Playas y Barú, San Andrés Paraíso, Santa Marta y
+  Sierra Nevada, Eje Cafetero Esencial (+ el plan Cartagena Histórica enriquecido), con sus hoteles, actividades y traslados.
+  Precios e itinerarios son de demostración. Las fotos reutilizan las del proyecto.
+- El admin ahora edita, en cada plan: actividades y transporte incluidos, galería, itinerario, qué incluye y qué no incluye.
