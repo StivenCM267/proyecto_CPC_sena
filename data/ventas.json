@@ -7,14 +7,5 @@
     "id_metodo_pago_venta": 1,
     "id_estado_venta": 3,
     "id_colegio_venta": 1
-  },
-  {
-    "id_venta": 2,
-    "id_cotizacion_venta": 3,
-    "fecha_venta": "2026-11-03 14:29:39",
-    "id_usuario_venta": 3,
-    "id_metodo_pago_venta": 1,
-    "id_estado_venta": 3,
-    "id_colegio_venta": null
   }
 ]

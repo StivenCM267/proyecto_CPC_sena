@@ -427,3 +427,7 @@ body .bg-pattern { display: none; }
 
 .cat-section { padding-top: 1.5rem; }
 .admin-sidebar-brand img { padding: 2px; background: var(--white); border-radius: 50%; }
+
+/* Beneficios del newsletter: viñeta en lugar de ícono */
+.nl-benefit { display: flex; align-items: center; gap: .65rem; }
+.nl-benefit::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--yellow); border-radius: 50%; }

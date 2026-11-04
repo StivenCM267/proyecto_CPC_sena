@@ -134,13 +134,11 @@
 
 /* Filas de datos (editables o bloqueadas) */
 .pt-row {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 1rem; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center;
   padding: 1.1rem 1.75rem;
   border-bottom: 1px solid var(--gray-border);
 }
 .pt-row:last-child { border-bottom: 0; }
-.pt-row-icon { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.2rem; color: var(--action); background: var(--blue-light); border-radius: var(--radius-md); }
-.pt-row-icon--lock { color: var(--gray-mid); background: var(--gray-bg); }
 .pt-row-label { font-size: .7rem; font-weight: var(--fw-strong); letter-spacing: .08em; text-transform: uppercase; color: var(--gray-mid); }
 .pt-row-value { margin-top: 2px; font-size: 1rem; font-weight: var(--fw-medium); color: var(--black); overflow-wrap: anywhere; }
 .pt-lock {
@@ -151,7 +149,7 @@
 .pt-lock--soon { color: #8A5A00; background: var(--yellow-light); }
 
 /* Editor en línea dentro de una fila */
-.pt-edit { grid-column: 2 / -1; margin-top: .85rem; }
+.pt-edit { grid-column: 1 / -1; margin-top: .85rem; }
 .pt-edit-row { display: flex; gap: .6rem; flex-wrap: wrap; }
 .pt-edit-row .pt-input { flex: 1 1 240px; }
 
@@ -337,9 +335,8 @@
   .pt-avatar { width: 68px; height: 68px; font-size: 1.5rem; }
   .pt-stat { flex: 1; min-width: 0; }
   .pt-panel-head, .pt-row { padding-left: 1.25rem; padding-right: 1.25rem; }
-  .pt-row { grid-template-columns: 40px minmax(0, 1fr); gap: 0 .85rem; }
-  .pt-row-icon { width: 40px; height: 40px; }
-  .pt-row > .pt-btn, .pt-row > .pt-lock { grid-column: 2; justify-self: start; margin-top: .6rem; }
+  .pt-row { grid-template-columns: minmax(0, 1fr); }
+  .pt-row > .pt-btn, .pt-row > .pt-lock { grid-column: 1; justify-self: start; margin-top: .6rem; }
   .pt-form { padding: 1.25rem; }
   .pt-reqs { grid-template-columns: 1fr; }
   .pt-steps { grid-template-columns: 1fr 1fr; row-gap: 1.5rem; padding: 1.25rem; }

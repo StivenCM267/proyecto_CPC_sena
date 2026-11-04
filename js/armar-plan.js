@@ -188,7 +188,7 @@ function renderResumen() {
     <li>
       <div><strong>${escapeHTML(l.item.nombre_item)}</strong><span>${escapeHTML(l.obs || CPCShop.TIPO_LABEL[l.item.tipo_item])}</span></div>
       <b>${formatCOP(l.cantidad * l.item.precio_base_item)}</b>
-    </li>`).join('') : `<li class="ap-empty"><i class="ti ti-hand-click" aria-hidden="true"></i> Elige un hotel, un traslado o actividades para ver tu plan aquí.</li>`;
+    </li>`).join('') : `<li class="ap-empty">Elige un hotel, un traslado o actividades para ver tu plan aquí.</li>`;
 
   $('#apTrip').textContent = `${CPCShop.destinoCorto(st.destino)} · ${st.dias} días · ${st.personas} ${st.personas === 1 ? 'persona' : 'personas'}`;
   $('#apSub').textContent = formatCOP(sub);

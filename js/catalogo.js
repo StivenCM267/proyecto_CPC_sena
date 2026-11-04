@@ -85,27 +85,27 @@ function metaPorTipo(item) {
   switch (item.tipo_item) {
     case 'PLAN':
       return [
-        `<span><i class="ti ti-calendar-time" aria-hidden="true"></i> ${e.duracion_dias_plan} días</span>`,
-        `<span><i class="ti ti-plane" aria-hidden="true"></i> ${e.medio_transporte_plan}</span>`,
-        `<span><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> ${e.alimentacion_plan}</span>`
+        `<span>${e.duracion_dias_plan} días</span>`,
+        `<span>${e.medio_transporte_plan}</span>`,
+        `<span>${e.alimentacion_plan}</span>`
       ].join('');
     case 'HOTEL':
       return [
-        `<span class="cat-stars-line">${'<i class="ti ti-star" aria-hidden="true"></i>'.repeat(e.categoria_estrellas_hotel)} ${e.categoria_estrellas_hotel} estrellas</span>`,
-        `<span><i class="ti ti-bed" aria-hidden="true"></i> Hab. ${e.tipo_habitacion_hotel}</span>`,
-        `<span><i class="ti ti-map-pin" aria-hidden="true"></i> ${e.ubicacion_hotel}</span>`
+        `<span class="cat-stars-line">${e.categoria_estrellas_hotel} estrellas</span>`,
+        `<span>Hab. ${e.tipo_habitacion_hotel}</span>`,
+        `<span>${e.ubicacion_hotel}</span>`
       ].join('');
     case 'ACTIVIDAD':
-      return `<span><i class="ti ti-clock" aria-hidden="true"></i> ${e.duracion_actividad}</span>`;
+      return `<span>${e.duracion_actividad}</span>`;
     case 'TRANSPORTE':
       return [
-        `<span><i class="ti ti-route" aria-hidden="true"></i> ${e.origen_transporte} → ${e.destino_transporte}</span>`,
-        `<span><i class="ti ti-users" aria-hidden="true"></i> Hasta ${e.capacidad_pasajeros_transporte} pax</span>`
+        `<span>${e.origen_transporte} → ${e.destino_transporte}</span>`,
+        `<span>Hasta ${e.capacidad_pasajeros_transporte} pax</span>`
       ].join('');
     case 'EXTRA':
       return [
-        `<span><i class="ti ti-tag" aria-hidden="true"></i> ${e.categoria_extra}</span>`,
-        e.dias_vigencia_extra ? `<span><i class="ti ti-calendar-event" aria-hidden="true"></i> ${e.dias_vigencia_extra} días de vigencia</span>` : ''
+        `<span>${e.categoria_extra}</span>`,
+        e.dias_vigencia_extra ? `<span>${e.dias_vigencia_extra} días de vigencia</span>` : ''
       ].join('');
     default:
       return '';
@@ -125,8 +125,8 @@ function badgeDisponibilidad(item) {
   if (item.tipo_item !== 'PLAN') return '';
   const cupos = CUPOS_DISPONIBLES[item.id_item];
   if (cupos <= 0) return `<span class="cat-cupos cat-cupos--agotado">Sin cupos</span>`;
-  if (cupos <= 5) return `<span class="cat-cupos cat-cupos--bajo"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Quedan ${cupos} cupos</span>`;
-  return `<span class="cat-cupos"><i class="ti ti-users" aria-hidden="true"></i> ${cupos} cupos disponibles</span>`;
+  if (cupos <= 5) return `<span class="cat-cupos cat-cupos--bajo">Quedan ${cupos} cupos</span>`;
+  return `<span class="cat-cupos">${cupos} cupos disponibles</span>`;
 }
 
 function crearCard(item) {
@@ -143,10 +143,7 @@ function crearCard(item) {
 
     <div class="cat-card-body">
       <div class="cat-card-top">
-        <span class="cat-badge cat-badge--${item.tipo_item.toLowerCase()}">
-          <i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i> ${TIPO_LABEL[item.tipo_item]}
-        </span>
-        <span class="cat-destino"><i class="ti ti-map-pin" aria-hidden="true"></i> ${getDestinoNombre(item.id_destino_item)}</span>
+        <span class="cat-destino">${getDestinoNombre(item.id_destino_item)}</span>
       </div>
 
       <h3 class="cat-card-title">${item.nombre_item}</h3>
@@ -157,7 +154,7 @@ function crearCard(item) {
       ${badgeDisponibilidad(item)}
 
       <button type="button" class="cat-more-btn" data-action="detalles">
-        Ver más detalles <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Ver más detalles
       </button>
 
       <div class="cat-card-footer">
@@ -173,7 +170,7 @@ function crearCard(item) {
             <button type="button" class="cat-step-btn" data-action="mas" aria-label="Aumentar">+</button>
           </div>
           <button type="button" class="cat-add-btn" ${agotado ? 'disabled' : ''}>
-            <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> ${agotado ? 'Agotado' : 'Agregar'}
+            ${agotado ? 'Agotado' : 'Agregar'}
           </button>
         </div>
 
@@ -255,22 +252,22 @@ function crearCardPlan(item) {
   article.innerHTML = `
     <a class="plan-card-media" href="${url}" aria-label="Ver detalles de ${nombre}">
       <img src="${CPCShop.imagen(item)}" alt="${nombre}" loading="lazy" onerror="this.style.display='none'">
-      <span class="plan-card-days"><i class="ti ti-calendar-time" aria-hidden="true"></i> ${dias} días · ${noches} noches</span>
+      <span class="plan-card-days">${dias} días · ${noches} noches</span>
       ${cupos <= 5 ? `<span class="plan-card-flag">${cupos <= 0 ? 'Sin cupos' : 'Últimos ' + cupos + ' cupos'}</span>` : ''}
     </a>
     <div class="plan-card-body">
-      <span class="plan-card-dest"><i class="ti ti-map-pin" aria-hidden="true"></i> ${escapeHTML(CPCShop.destinoNombre(item.id_destino_item))}</span>
+      <span class="plan-card-dest">${escapeHTML(CPCShop.destinoNombre(item.id_destino_item))}</span>
       <h3 class="plan-card-title"><a href="${url}">${nombre}</a></h3>
       <p class="plan-card-desc">${escapeHTML(item.descripcion_item)}</p>
-      <ul class="plan-card-incl" aria-label="Incluye">
-        ${hotel ? `<li><i class="ti ti-bed" aria-hidden="true"></i> ${escapeHTML(hotel.nombre_item)} · ${hotel.ext.categoria_estrellas_hotel}★</li>` : ''}
-        <li><i class="ti ti-plane" aria-hidden="true"></i> ${escapeHTML(item.ext.medio_transporte_plan || '—')}</li>
-        <li><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> ${escapeHTML(item.ext.alimentacion_plan || '—')}</li>
-        ${nActs ? `<li><i class="ti ti-trekking" aria-hidden="true"></i> ${nActs} actividad${nActs > 1 ? 'es' : ''} incluida${nActs > 1 ? 's' : ''}</li>` : ''}
-      </ul>
+      <p class="plan-card-incl">${[
+          hotel ? `${escapeHTML(hotel.nombre_item)} (${hotel.ext.categoria_estrellas_hotel}★)` : '',
+          escapeHTML(item.ext.medio_transporte_plan || ''),
+          escapeHTML(item.ext.alimentacion_plan || ''),
+          nActs ? `${nActs} actividad${nActs > 1 ? 'es' : ''}` : ''
+        ].filter(Boolean).join(' · ')}</p>
       <div class="plan-card-foot">
         <div class="plan-card-price"><span>Desde</span><strong>${formatCOP(item.precio_base_item)}</strong><small>por persona</small></div>
-        <a class="plan-card-cta" href="${url}">Ver detalles <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a class="plan-card-cta" href="${url}">Ver detalles</a>
       </div>
     </div>`;
   return article;
@@ -412,7 +409,7 @@ function detalleFactsPorTipo(item) {
     currentItem = item;
     const agotado = item.tipo_item === 'PLAN' && CUPOS_DISPONIBLES[item.id_item] <= 0;
 
-    tagEl.innerHTML = `<i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i> ${TIPO_LABEL[item.tipo_item]}`;
+    tagEl.textContent = TIPO_LABEL[item.tipo_item];
     titleEl.textContent = item.nombre_item;
     destinoEl.textContent = getDestinoNombre(item.id_destino_item);
     descEl.textContent = item.descripcion_item;
@@ -437,8 +434,8 @@ function detalleFactsPorTipo(item) {
     stepInput.value = 1;
     addBtn.disabled = agotado;
     addBtn.innerHTML = agotado
-      ? '<i class="ti ti-ban" aria-hidden="true"></i> Agotado'
-      : '<i class="ti ti-shopping-cart-plus" aria-hidden="true"></i> Agregar a mi cotización';
+      ? 'Agotado'
+      : 'Agregar a mi selección';
 
     overlay.hidden = false;
     document.body.style.overflow = 'hidden';

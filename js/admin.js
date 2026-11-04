@@ -424,7 +424,7 @@ function renderDashboard() {
 
     <div class="dash-grid">
       <div class="panel-card">
-        <div class="panel-header"><h2><i class="ti ti-receipt-2"></i> Últimas ventas</h2></div>
+        <div class="panel-header"><h2>Últimas ventas</h2></div>
         <div style="padding: 1rem 1.35rem;">
           <div class="mini-list">
             ${ultimasVentas.length ? ultimasVentas.map(v => `
@@ -441,7 +441,7 @@ function renderDashboard() {
       </div>
 
       <div class="panel-card">
-        <div class="panel-header"><h2><i class="ti ti-user-plus"></i> Usuarios recientes</h2></div>
+        <div class="panel-header"><h2>Usuarios recientes</h2></div>
         <div style="padding: 1rem 1.35rem;">
           <div class="mini-list">
             ${ultimosUsuarios.map(u => `
@@ -514,7 +514,7 @@ function renderEntitySection(entityKey) {
       <i class="ti ti-search"></i>
       <input type="text" id="entitySearch" placeholder="Buscar en ${cfg.label.toLowerCase()}...">
     </div>
-    <button class="btn-new" id="btnNewRecord"><i class="ti ti-plus"></i> Nuevo</button>
+    <button class="btn-new" id="btnNewRecord">Nuevo</button>
   `;
 
   $('#entitySearch').addEventListener('input', debounce((e) => {
@@ -526,7 +526,7 @@ function renderEntitySection(entityKey) {
   $('#adminContent').innerHTML = `
     <div class="panel-card">
       <div class="panel-header">
-        <h2><i class="ti ${cfg.icon}"></i> ${cfg.label}</h2>
+        <h2>${cfg.label}</h2>
         <span class="panel-header-meta" id="panelMeta"></span>
       </div>
       <div class="table-wrap" id="tableWrap"></div>
@@ -640,7 +640,7 @@ function renderCatalogoFormFields(record, tipoSel) {
   Object.entries(CATALOG_SUBTYPES).forEach(([tipo, subFields]) => {
     const isActive = tipoSel === tipo;
     html += `<div class="type-group ${isActive ? '' : 'admin-hidden'}" data-type-group="${tipo}">`;
-    html += `<div class="form-section-title"><i class="ti ti-adjustments"></i> Datos específicos — ${tipo}</div>`;
+    html += `<div class="form-section-title">Datos específicos — ${tipo}</div>`;
     subFields.forEach(f => {
       html += fieldGroupHTML(f, record ? record[f.key] : undefined, 'catalogo_items');
     });
@@ -667,18 +667,18 @@ function openRecordModal(entityKey, id) {
   editingContext = { entityKey, id };
 
   const title = record ? `Editar ${cfg.labelSingular.toLowerCase()} #${id}` : `Nuevo ${cfg.labelSingular.toLowerCase()}`;
-  $('#modalTitle').innerHTML = `<i class="ti ${cfg.icon}"></i> ${escapeHTML(title)}`;
+  $('#modalTitle').textContent = title;
 
   let bodyHTML = '';
 
   if (entityKey === 'usuarios' && !record) {
-    bodyHTML += `<div class="modal-alert"><i class="ti ti-info-circle"></i> La contraseña se guarda solo en este navegador (demo). En producción debe cifrarse en el servidor.</div>`;
+    bodyHTML += `<div class="modal-alert">La contraseña se guarda solo en este navegador (demo). En producción debe cifrarse en el servidor.</div>`;
   }
   if (entityKey === 'cotizaciones') {
-    bodyHTML += `<div class="modal-alert"><i class="ti ti-info-circle"></i> Subtotal / impuesto / total se recalculan automáticamente cuando agregas o editas servicios desde el detalle de la venta. El descuento y el % de impuesto sí puedes ajustarlos aquí.</div>`;
+    bodyHTML += `<div class="modal-alert">Subtotal / impuesto / total se recalculan automáticamente cuando agregas o editas servicios desde el detalle de la venta. El descuento y el % de impuesto sí puedes ajustarlos aquí.</div>`;
   }
   if (entityKey === 'ventas' && !record) {
-    bodyHTML += `<div class="modal-alert"><i class="ti ti-info-circle"></i> Al guardar, se abrirá el detalle de esta venta para que agregues los servicios incluidos y registres los abonos.</div>`;
+    bodyHTML += `<div class="modal-alert">Al guardar, se abrirá el detalle de esta venta para que agregues los servicios incluidos y registres los abonos.</div>`;
   }
 
   bodyHTML += `<div class="form-grid">`;
@@ -699,7 +699,7 @@ function openRecordModal(entityKey, id) {
   // Footer estándar de formulario (guardar / cancelar)
   $('#modalFooter').innerHTML = `
     <button type="button" class="btn-cancel" id="btnCancelForm">Cancelar</button>
-    <button type="submit" form="recordForm" class="btn-primary" style="padding:.6rem 1.3rem;"><i class="ti ti-device-floppy"></i> Guardar</button>
+    <button type="submit" form="recordForm" class="btn-primary" style="padding:.6rem 1.3rem;">Guardar</button>
   `;
   $('#btnCancelForm').addEventListener('click', closeModal);
 
@@ -806,7 +806,7 @@ function confirmDelete(entityKey, id) {
   const footer = $('#modalFooter');
   footer.innerHTML = `
     <button type="button" class="btn-cancel" id="btnCancelDelete">Cancelar</button>
-    <button type="button" class="btn-danger" id="btnConfirmDelete"><i class="ti ti-trash"></i> Eliminar</button>
+    <button type="button" class="btn-danger" id="btnConfirmDelete">Eliminar</button>
   `;
   $('#btnCancelDelete').addEventListener('click', closeModal);
   $('#btnConfirmDelete').addEventListener('click', executeDelete);
@@ -915,7 +915,7 @@ function ventaDetalleEditRowHTML(d) {
           <div class="form-group"><label class="form-label">Observaciones</label><input class="form-input" type="text" id="vde_obs_${d.id_detalle_venta}" value="${escapeHTML(d.observaciones_detalle || '')}"></div>
           <div class="vd-inline-actions">
             <button type="button" class="btn-cancel" data-canceleditdetalle="${d.id_detalle_venta}">Cancelar</button>
-            <button type="button" class="btn-primary" style="padding:.5rem 1rem;" data-saveeditdetalle="${d.id_detalle_venta}"><i class="ti ti-device-floppy"></i> Guardar</button>
+            <button type="button" class="btn-primary" style="padding:.5rem 1rem;" data-saveeditdetalle="${d.id_detalle_venta}">Guardar</button>
           </div>
         </div>
       </td>
@@ -939,7 +939,7 @@ function addDetalleFormHTML() {
       <div class="form-group"><label class="form-label">Observaciones</label><input class="form-input" type="text" id="vdn_obs" placeholder="Opcional"></div>
       <div class="vd-inline-actions">
         <button type="button" class="btn-cancel" id="btnCancelAddDetalle">Cancelar</button>
-        <button type="button" class="btn-primary" style="padding:.5rem 1rem;" id="btnSaveAddDetalle"><i class="ti ti-plus"></i> Agregar</button>
+        <button type="button" class="btn-primary" style="padding:.5rem 1rem;" id="btnSaveAddDetalle">Agregar</button>
       </div>
     </div>`;
 }
@@ -968,7 +968,7 @@ function addAbonoFormHTML(defaultUserId) {
       </div>
       <div class="vd-inline-actions">
         <button type="button" class="btn-cancel" id="btnCancelAddAbono">Cancelar</button>
-        <button type="button" class="btn-primary" style="padding:.5rem 1rem;" id="btnSaveAddAbono"><i class="ti ti-plus"></i> Registrar</button>
+        <button type="button" class="btn-primary" style="padding:.5rem 1rem;" id="btnSaveAddAbono">Registrar</button>
       </div>
     </div>`;
 }
@@ -1014,8 +1014,8 @@ function ventaDetailHTML(ctx) {
     </div>
 
     <div class="vd-section-head">
-      <h4><i class="ti ti-list-details"></i> Servicios incluidos en la venta</h4>
-      <button type="button" class="btn-new" id="btnToggleAddDetalle" style="padding:.4rem .8rem;font-size:.74rem;" ${cot ? '' : 'disabled title="Esta venta no tiene cotización asociada"'}><i class="ti ti-plus"></i> Agregar servicio</button>
+      <h4>Servicios incluidos en la venta</h4>
+      <button type="button" class="btn-new" id="btnToggleAddDetalle" style="padding:.4rem .8rem;font-size:.74rem;" ${cot ? '' : 'disabled title="Esta venta no tiene cotización asociada"'}>Agregar servicio</button>
     </div>
     <div class="table-wrap">
       <table class="data-table">
@@ -1028,8 +1028,8 @@ function ventaDetailHTML(ctx) {
     <div id="vdAddDetalleForm" class="admin-hidden"></div>
 
     <div class="vd-section-head" style="margin-top:1.6rem;">
-      <h4><i class="ti ti-cash"></i> Abonos registrados</h4>
-      <button type="button" class="btn-new" id="btnToggleAddAbono" style="padding:.4rem .8rem;font-size:.74rem;"><i class="ti ti-plus"></i> Registrar abono</button>
+      <h4>Abonos registrados</h4>
+      <button type="button" class="btn-new" id="btnToggleAddAbono" style="padding:.4rem .8rem;font-size:.74rem;">Registrar abono</button>
     </div>
     <div class="table-wrap">
       <table class="data-table">
@@ -1048,7 +1048,7 @@ function openVentaDetailModal(idVenta) {
   if (!ctx) { showToast('No se encontró la venta.', 'error'); return; }
   ventaDetailId = idVenta;
 
-  $('#modalTitle').innerHTML = `<i class="ti ti-receipt"></i> Detalle de la venta #${idVenta}`;
+  $('#modalTitle').innerHTML = `Detalle de la venta #${idVenta}`;
   $('#modalBody').innerHTML = ventaDetailHTML(ctx);
   $('#modalBox').classList.add('modal-box--lg');
   $('#modalBox').classList.remove('modal-box--sm');

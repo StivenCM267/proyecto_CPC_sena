@@ -52,8 +52,8 @@ function renderVacio() {
       <h2>Tu selección está vacía</h2>
       <p>Elige un plan ya armado o crea el tuyo con el hotel, el transporte y las actividades que prefieras.</p>
       <div class="vj-empty-actions">
-        <a href="catalogo.html" class="btn-primary"><i class="ti ti-map-2" aria-hidden="true"></i> Ver planes</a>
-        <a href="armar-plan.html" class="vj-btn-ghost"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Armar mi plan</a>
+        <a href="catalogo.html" class="btn-primary">Ver planes</a>
+        <a href="armar-plan.html" class="vj-btn-ghost">Armar mi plan</a>
       </div>
     </div>`;
 }
@@ -74,16 +74,16 @@ function renderEsqueleto() {
       <div class="rs-main">
         <section class="rs-card" aria-labelledby="rsH1">
           <h2 id="rsH1"><span class="rs-num">1</span> Tu selección</h2>
-          ${meta.nombre ? `<p class="rs-origin"><i class="ti ti-sparkles" aria-hidden="true"></i> ${escapeHTML(meta.nombre)}${meta.personas ? ' · ' + meta.personas + (meta.personas === 1 ? ' persona' : ' personas') : ''}</p>` : ''}
+          ${meta.nombre ? `<p class="rs-origin">${escapeHTML(meta.nombre)}${meta.personas ? ' · ' + meta.personas + (meta.personas === 1 ? ' persona' : ' personas') : ''}</p>` : ''}
           <ul class="rs-lines" id="rsLines"></ul>
           <div class="rs-date">
-            <label for="rsFecha"><i class="ti ti-calendar-event" aria-hidden="true"></i> Fecha de salida</label>
+            <label for="rsFecha">Fecha de salida</label>
             <input type="date" id="rsFecha" class="vj-input" min="${CPCShop.sumarDias(CPCShop.hoyISO(), 1)}" value="${fecha}">
             <span class="rs-date-hint" id="rsFechaHint"></span>
           </div>
           <div class="rs-more">
-            <a href="catalogo.html"><i class="ti ti-plus" aria-hidden="true"></i> Agregar más servicios</a>
-            <button type="button" id="rsVaciar"><i class="ti ti-trash" aria-hidden="true"></i> Vaciar selección</button>
+            <a href="catalogo.html">Agregar más servicios</a>
+            <button type="button" id="rsVaciar">Vaciar selección</button>
           </div>
         </section>
 
@@ -131,7 +131,7 @@ function renderLineas() {
       <li class="rs-line" data-id="${it.id_item}">
         <img src="${CPCShop.imagen(it)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
         <div class="rs-line-info">
-          <span class="rs-line-type"><i class="ti ${CPCShop.TIPO_ICON[it.tipo_item]}" aria-hidden="true"></i> ${CPCShop.TIPO_LABEL[it.tipo_item]}${it.id_destino_item ? ' · ' + escapeHTML(CPCShop.destinoCorto(it.id_destino_item)) : ''}</span>
+          <span class="rs-line-type">${CPCShop.TIPO_LABEL[it.tipo_item]}${it.id_destino_item ? ' · ' + escapeHTML(CPCShop.destinoCorto(it.id_destino_item)) : ''}</span>
           <strong>${escapeHTML(it.nombre_item)}</strong>
           <span class="rs-line-unit">${formatCOP(d.precio_unitario_detalle)}${CPCShop.UNIDAD_SUFIJO[it.unidad_venta_item] || ' c/u'}${d.observaciones_detalle ? ' · ' + escapeHTML(d.observaciones_detalle) : ''}</span>
         </div>
@@ -179,14 +179,14 @@ function renderDatos() {
         </div>
         <a href="login.html?next=reservar.html" class="rs-link">Usar otra cuenta</a>
       </div>
-      <p class="rs-note"><i class="ti ti-circle-check" aria-hidden="true"></i> Reservarás con tu cuenta y la verás en <strong>Mi cuenta</strong>.</p>`;
+      <p class="rs-note">Reservarás con tu cuenta y la verás en <strong>Mi cuenta</strong>.</p>`;
     return;
   }
 
   cont.innerHTML = `
     <div class="rs-login-prompt">
       <div><strong>¿Ya tienes cuenta?</strong><span>Inicia sesión y no tendrás que escribir tus datos.</span></div>
-      <a href="login.html?next=reservar.html" class="vj-btn-ghost"><i class="ti ti-login" aria-hidden="true"></i> Iniciar sesión</a>
+      <a href="login.html?next=reservar.html" class="vj-btn-ghost">Iniciar sesión</a>
     </div>
     <p class="rs-or"><span>o continúa como invitado</span></p>
     <form class="rs-form" id="rsGuest" novalidate>
@@ -201,7 +201,7 @@ function renderDatos() {
         ${campo('gNumDoc', 'Número de documento', 'text', 'off', 'Ej: 1020456783')}
       </div>
     </form>
-    <p class="rs-note"><i class="ti ti-lock" aria-hidden="true"></i> Usamos estos datos solo para tu reserva. Al final podrás crear una contraseña para seguirla desde Mi cuenta.</p>`;
+    <p class="rs-note">Usamos estos datos solo para tu reserva. Al final podrás crear una contraseña para seguirla desde Mi cuenta.</p>`;
   $$('#rsGuest input').forEach(i => i.addEventListener('input', () => marcar(i, '')));
 }
 
@@ -260,7 +260,7 @@ function renderPago() {
           </label>`).join('')}
       </div>
     </div>
-    <p class="rs-sim"><i class="ti ti-info-circle" aria-hidden="true"></i> <span><strong>Simulación:</strong> no se realiza ningún cobro ni se piden datos de tarjeta. Tu reserva queda registrada en el sistema.</span></p>`;
+    <p class="rs-sim"><span><strong>Simulación:</strong> no se realiza ningún cobro ni se piden datos de tarjeta. Tu reserva queda registrada en el sistema.</span></p>`;
 
   $$('input[name="modalidad"]').forEach(r => r.addEventListener('change', () => { modalidad = r.value; renderPago(); renderResumen(); }));
   $$('input[name="metodo"]').forEach(r => r.addEventListener('change', () => { metodo = r.value; $$('.rs-method').forEach(l => l.classList.toggle('is-on', $('input', l).checked)); }));
@@ -283,18 +283,18 @@ function renderResumen() {
     </dl>
 
     ${c.codigo_descuento
-      ? `<div class="rs-coupon-on"><i class="ti ti-discount-check" aria-hidden="true"></i> <span>Código <strong>${escapeHTML(c.codigo_descuento)}</strong> aplicado</span> <button type="button" id="rsQuitarCodigo">Quitar</button></div>`
+      ? `<div class="rs-coupon-on"><span>Código <strong>${escapeHTML(c.codigo_descuento)}</strong> aplicado</span> <button type="button" id="rsQuitarCodigo">Quitar</button></div>`
       : `<form class="rs-coupon" id="rsCodigoForm"><input type="text" id="rsCodigo" class="vj-input" placeholder="Código de descuento" aria-label="Código de descuento" autocomplete="off"><button type="submit" class="vj-btn-ghost">Aplicar</button></form>`}
     <p class="vj-error" id="rsCodigoErr" hidden></p>
 
     <div class="rs-today"><span>A pagar hoy</span><strong>${formatCOP(hoy)}</strong></div>
     <p class="vj-error rs-confirm-err" id="rsErr" role="alert" hidden></p>
-    <button type="button" class="btn-primary rs-confirm" id="rsConfirmar"><i class="ti ti-lock-check" aria-hidden="true"></i> ${etiqueta}</button>
+    <button type="button" class="btn-primary rs-confirm" id="rsConfirmar">${etiqueta}</button>
     <button type="button" class="rs-link rs-cotizar" id="rsCotizar">Guardar solo como cotización</button>
     <ul class="rs-trust">
-      <li><i class="ti ti-shield-check" aria-hidden="true"></i> Reserva con o sin cuenta</li>
-      <li><i class="ti ti-receipt" aria-hidden="true"></i> Precios en COP con IVA incluido</li>
-      <li><a href="${CPCShop.WHATSAPP_URL}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> ¿Necesitas ayuda? Escríbenos</a></li>
+      <li>Reserva con o sin cuenta</li>
+      <li>Precios en COP con IVA incluido</li>
+      <li><a href="${CPCShop.WHATSAPP_URL}" target="_blank" rel="noopener">¿Necesitas ayuda? Escríbenos</a></li>
     </ul>`;
 
   const form = $('#rsCodigoForm');
@@ -388,20 +388,20 @@ function renderConfirmacion(r) {
 
       ${esInvitado ? `
       <div class="rs-claim" id="rsClaim">
-        <h3><i class="ti ti-user-plus" aria-hidden="true"></i> Crea tu contraseña y sigue tu reserva</h3>
+        <h3>Crea tu contraseña y sigue tu reserva</h3>
         <p>Así podrás ver tu viaje, tus pagos y tus boletas en <strong>Mi cuenta</strong> cuando quieras.</p>
         <form id="rsClaimForm" novalidate>
           <div class="vj-field"><label for="cPass">Contraseña</label><input type="password" id="cPass" class="vj-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
           <div class="vj-field"><label for="cPass2">Confirmar contraseña</label><input type="password" id="cPass2" class="vj-input" autocomplete="new-password"></div>
           <p class="vj-error" id="cErr" hidden></p>
-          <button type="submit" class="btn-primary"><i class="ti ti-lock-check" aria-hidden="true"></i> Crear mi cuenta</button>
+          <button type="submit" class="btn-primary">Crear mi cuenta</button>
         </form>
       </div>` : ''}
 
       <div class="rs-done-actions">
-        ${esInvitado ? '' : `<a href="${CPC.redirectForRole(rol)}" class="btn-primary"><i class="ti ti-user-circle" aria-hidden="true"></i> ${rol === 'estudiante' ? 'Ver mi viaje' : 'Ver mi cuenta'}</a>`}
-        <a href="catalogo.html" class="vj-btn-ghost"><i class="ti ti-map-2" aria-hidden="true"></i> Seguir explorando</a>
-        <a href="${CPCShop.WHATSAPP_URL}" target="_blank" rel="noopener" class="vj-btn-ghost"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escribirnos con mi código</a>
+        ${esInvitado ? '' : `<a href="${CPC.redirectForRole(rol)}" class="btn-primary">${rol === 'estudiante' ? 'Ver mi viaje' : 'Ver mi cuenta'}</a>`}
+        <a href="catalogo.html" class="vj-btn-ghost">Seguir explorando</a>
+        <a href="${CPCShop.WHATSAPP_URL}" target="_blank" rel="noopener" class="vj-btn-ghost">Escribirnos con mi código</a>
       </div>
     </div>`;
 
@@ -414,6 +414,6 @@ function renderConfirmacion(r) {
     if (p1 !== p2) return mostrar('Las contraseñas no coinciden.');
     const res = CPCShop.activarCuenta(r.usuario.id_usuario, p1);
     if (!res.ok) return mostrar(res.msg);
-    $('#rsClaim').innerHTML = `<h3><i class="ti ti-circle-check" aria-hidden="true"></i> ¡Tu cuenta está lista!</h3><p>Ya iniciaste sesión. Tu reserva te espera en Mi cuenta.</p><a href="mi-cuenta.html" class="btn-primary">Ir a mi cuenta</a>`;
+    $('#rsClaim').innerHTML = `<h3>¡Tu cuenta está lista!</h3><p>Ya iniciaste sesión. Tu reserva te espera en Mi cuenta.</p><a href="mi-cuenta.html" class="btn-primary">Ir a mi cuenta</a>`;
   });
 }

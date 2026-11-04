@@ -12,12 +12,5 @@
     "valor_abono": 981350,
     "id_usuario_abono": 1,
     "id_venta_abono": 1
-  },
-  {
-    "id_abono": 3,
-    "fecha_abono": "2026-11-03 14:29:39",
-    "valor_abono": 708050,
-    "id_usuario_abono": 3,
-    "id_venta_abono": 2
   }
 ]

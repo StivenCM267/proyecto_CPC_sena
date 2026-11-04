@@ -579,7 +579,7 @@ if (navOverlay) {
       if (charCount) charCount.textContent = '0 / 600';
 
       btnSend.disabled = false;
-      btnSend.innerHTML = `<i class="ti ti-send" aria-hidden="true"></i> Enviar mensaje <span class="btn-send-shimmer" aria-hidden="true"></span>`;
+      btnSend.innerHTML = `Enviar mensaje <span class="btn-send-shimmer" aria-hidden="true"></span>`;
       if (formSuccess) {
         formSuccess.hidden = false;
         formSuccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1654,21 +1654,21 @@ document.addEventListener('DOMContentLoaded', () => {
     switch (item.tipo_item) {
       case 'PLAN':
         return [
-          item.ext_duracion_dias_plan ? `<span><i class="ti ti-clock" aria-hidden="true"></i> ${item.ext_duracion_dias_plan} días</span>` : '',
-          item.ext_medio_transporte_plan ? `<span><i class="ti ti-plane" aria-hidden="true"></i> ${item.ext_medio_transporte_plan}</span>` : '',
-          item.ext_alimentacion_plan ? `<span><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i> ${item.ext_alimentacion_plan}</span>` : ''
+          item.ext_duracion_dias_plan ? `<span>${item.ext_duracion_dias_plan} días</span>` : '',
+          item.ext_medio_transporte_plan ? `<span>${item.ext_medio_transporte_plan}</span>` : '',
+          item.ext_alimentacion_plan ? `<span>${item.ext_alimentacion_plan}</span>` : ''
         ].join('');
       case 'HOTEL':
         return [
-          item.ext_categoria_estrellas_hotel ? `<span><i class="ti ti-star" aria-hidden="true"></i> ${item.ext_categoria_estrellas_hotel} estrellas</span>` : '',
-          item.ext_tipo_habitacion_hotel ? `<span><i class="ti ti-bed" aria-hidden="true"></i> Hab. ${item.ext_tipo_habitacion_hotel}</span>` : ''
+          item.ext_categoria_estrellas_hotel ? `<span>${item.ext_categoria_estrellas_hotel} estrellas</span>` : '',
+          item.ext_tipo_habitacion_hotel ? `<span>Hab. ${item.ext_tipo_habitacion_hotel}</span>` : ''
         ].join('');
       case 'ACTIVIDAD':
-        return item.ext_duracion_actividad ? `<span><i class="ti ti-clock" aria-hidden="true"></i> ${item.ext_duracion_actividad}</span>` : '';
+        return item.ext_duracion_actividad ? `<span>${item.ext_duracion_actividad}</span>` : '';
       case 'TRANSPORTE':
         return [
-          (item.ext_origen_transporte && item.ext_destino_transporte) ? `<span><i class="ti ti-route" aria-hidden="true"></i> ${item.ext_origen_transporte} → ${item.ext_destino_transporte}</span>` : '',
-          item.ext_capacidad_pasajeros_transporte ? `<span><i class="ti ti-users" aria-hidden="true"></i> Hasta ${item.ext_capacidad_pasajeros_transporte} pax</span>` : ''
+          (item.ext_origen_transporte && item.ext_destino_transporte) ? `<span>${item.ext_origen_transporte} → ${item.ext_destino_transporte}</span>` : '',
+          item.ext_capacidad_pasajeros_transporte ? `<span>Hasta ${item.ext_capacidad_pasajeros_transporte} pax</span>` : ''
         ].join('');
       default:
         return '';
@@ -1708,7 +1708,6 @@ document.addEventListener('DOMContentLoaded', () => {
                       aria-selected="${i === 0 ? 'true' : 'false'}" tabindex="${i === 0 ? '0' : '-1'}" data-idx="${i}">
                 <span class="spotlight-item-thumb">
                   <img src="${imagenItem(item, destinosPorId)}" alt="" loading="lazy" width="320" height="200" style="object-position:${ENCUADRES[i % ENCUADRES.length]}">
-                  <span class="spotlight-item-type"><i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i></span>
                 </span>
                 <span class="spotlight-item-info">
                   <span class="spotlight-item-kind">${TIPO_LABEL[item.tipo_item]}</span>
@@ -1739,14 +1738,14 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="spotlight-stage-content">
           <div class="spotlight-tags">
-            <span class="plan-cat-tag plan-cat-tag--cat"><i class="ti ${TIPO_ICON[item.tipo_item]}" aria-hidden="true"></i> ${TIPO_LABEL[item.tipo_item]}</span>
-            ${destino ? `<span class="plan-cat-tag plan-cat-tag--hot"><i class="ti ti-map-pin" aria-hidden="true"></i> ${destino.nombre_destino}</span>` : ''}
+            <span class="plan-cat-tag plan-cat-tag--cat">${TIPO_LABEL[item.tipo_item]}</span>
+            ${destino ? `<span class="plan-cat-tag plan-cat-tag--hot">${destino.nombre_destino}</span>` : ''}
           </div>
           <h3 class="spotlight-stage-title">${item.nombre_item}</h3>
           <p class="spotlight-stage-desc">${item.descripcion_item}</p>
           <div class="spotlight-stage-meta">${metaHTML(item)}</div>
           <button class="spotlight-stage-cta" type="button" onclick="location.href='${item.tipo_item === 'PLAN' ? 'plan.html?id=' + item.id_item : 'catalogo.html?item=' + item.id_item}'">
-            Ver ${TIPO_ARTICULO[item.tipo_item]} ${TIPO_LABEL[item.tipo_item].toLowerCase()} <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            Ver ${TIPO_ARTICULO[item.tipo_item]} ${TIPO_LABEL[item.tipo_item].toLowerCase()}
           </button>
         </div>`;
     }

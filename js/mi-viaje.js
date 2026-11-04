@@ -121,10 +121,10 @@ function renderContent(db, user) {
   $('#mvProfileCard').innerHTML = `
     <div class="pt-rail-title">Mi perfil</div>
     <dl class="pt-dl">
-      <div><dt><i class="ti ti-school" aria-hidden="true"></i> Colegio</dt><dd>${escapeHTML(colegioTxt)}</dd></div>
-      <div><dt><i class="ti ti-mail" aria-hidden="true"></i> Correo</dt><dd>${escapeHTML(user.correo_usuario)}</dd></div>
-      <div><dt><i class="ti ti-phone" aria-hidden="true"></i> Teléfono</dt><dd>${escapeHTML(user.telefono_usuario || '—')}</dd></div>
-      <div><dt><i class="ti ti-id" aria-hidden="true"></i> Documento</dt><dd>${escapeHTML(doc)}</dd></div>
+      <div><dt>Colegio</dt><dd>${escapeHTML(colegioTxt)}</dd></div>
+      <div><dt>Correo</dt><dd>${escapeHTML(user.correo_usuario)}</dd></div>
+      <div><dt>Teléfono</dt><dd>${escapeHTML(user.telefono_usuario || '—')}</dd></div>
+      <div><dt>Documento</dt><dd>${escapeHTML(doc)}</dd></div>
     </dl>`;
 
   /* ── Línea de tiempo: se calcula con los datos reales ── */
@@ -158,9 +158,9 @@ function renderContent(db, user) {
       <span class="pt-trip-eyebrow">Tu viaje de grado</span>
       <h2>${escapeHTML(nombreDestino)}</h2>
       <div class="pt-trip-meta">
-        <span><i class="ti ti-calendar-event" aria-hidden="true"></i> ${rangoFechas}</span>
-        <span><i class="ti ti-receipt" aria-hidden="true"></i> ${estadoVenta ? escapeHTML(estadoVenta.descripcion_estado) : (cotizacion ? escapeHTML(cotizacion.estado_cotizacion) : 'Sin cotización')}</span>
-        <span><i class="ti ti-school" aria-hidden="true"></i> ${escapeHTML(colegioTxt)}</span>
+        <span>${rangoFechas}</span>
+        <span>${estadoVenta ? escapeHTML(estadoVenta.descripcion_estado) : (cotizacion ? escapeHTML(cotizacion.estado_cotizacion) : 'Sin cotización')}</span>
+        <span>${escapeHTML(colegioTxt)}</span>
       </div>
     </div>
 
@@ -169,7 +169,7 @@ function renderContent(db, user) {
       <div class="mv-empty" style="border:0;">
         <i class="ti ti-map-off" aria-hidden="true"></i>
         <p>Aún no tienes un plan de viaje cotizado. Cuando tu colegio confirme el viaje de grado, aquí verás todos los detalles.</p>
-        <a href="catalogo.html" class="btn-primary"><i class="ti ti-map-pin" aria-hidden="true"></i> Ver planes disponibles</a>
+        <a href="catalogo.html" class="btn-primary">Ver planes disponibles</a>
       </div>
     </div>`}
 
@@ -215,7 +215,7 @@ function renderContent(db, user) {
       <div class="pt-panel-head"><h2>Mis boletas</h2><p>Registra el número de tu boleta física o del correo de confirmación.</p></div>
       <div class="mv-add-boleta">
         <input type="text" id="mvBoletaInput" class="pt-input" placeholder="N.º de boleta, ej: CPC-2026-000456" maxlength="40" aria-label="Número de boleta">
-        <button type="button" id="mvAddBoletaBtn" class="pt-btn pt-btn--primary"><i class="ti ti-plus" aria-hidden="true"></i> Agregar boleta</button>
+        <button type="button" id="mvAddBoletaBtn" class="pt-btn pt-btn--primary">Agregar boleta</button>
       </div>
       <p class="mv-add-boleta-hint">Quedará guardada en tu portal.</p>
       ${boletas.length ? `<div class="pt-tickets">` + boletas.map(b => `

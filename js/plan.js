@@ -66,8 +66,8 @@ function render() {
 
   $('#planRoot').innerHTML = `
     <nav class="vj-crumbs" aria-label="Ruta de navegación">
-      <a href="index.html">Inicio</a><i class="ti ti-chevron-right" aria-hidden="true"></i>
-      <a href="catalogo.html">Planes</a><i class="ti ti-chevron-right" aria-hidden="true"></i>
+      <a href="index.html">Inicio</a><span aria-hidden="true">/</span>
+      <a href="catalogo.html">Planes</a><span aria-hidden="true">/</span>
       <span>${nombre}</span>
     </nav>
 
@@ -77,16 +77,16 @@ function render() {
       <article class="vj-article">
         <header class="vj-head">
           <div class="vj-tags">
-            <span class="vj-tag vj-tag--dest"><i class="ti ti-map-pin" aria-hidden="true"></i> ${escapeHTML(CPCShop.destinoNombre(plan.id_destino_item))}</span>
-            <span class="vj-tag"><i class="ti ti-calendar-time" aria-hidden="true"></i> ${dias} días · ${noches} noches</span>
+            <span class="vj-tag vj-tag--dest">${escapeHTML(CPCShop.destinoNombre(plan.id_destino_item))}</span>
+            <span class="vj-tag">${dias} días · ${noches} noches</span>
           </div>
           <h1>${nombre}</h1>
           <p class="vj-lead">${escapeHTML(plan.descripcion_item)}</p>
           <ul class="vj-facts">
-            <li><i class="ti ti-plane" aria-hidden="true"></i><span>Transporte</span><strong>${escapeHTML(plan.ext.medio_transporte_plan || '—')}</strong></li>
-            <li><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i><span>Alimentación</span><strong>${escapeHTML(plan.ext.alimentacion_plan || '—')}</strong></li>
-            ${hotel ? `<li><i class="ti ti-bed" aria-hidden="true"></i><span>Hotel</span><strong>${hotel.ext.categoria_estrellas_hotel}★ ${escapeHTML(hotel.nombre_item)}</strong></li>` : ''}
-            <li><i class="ti ti-users" aria-hidden="true"></i><span>Cupos</span><strong>${cupos > 0 ? cupos + ' disponibles' : 'Agotado'}</strong></li>
+            <li><span>Transporte</span><strong>${escapeHTML(plan.ext.medio_transporte_plan || '—')}</strong></li>
+            <li><span>Alimentación</span><strong>${escapeHTML(plan.ext.alimentacion_plan || '—')}</strong></li>
+            ${hotel ? `<li><span>Hotel</span><strong>${hotel.ext.categoria_estrellas_hotel}★ ${escapeHTML(hotel.nombre_item)}</strong></li>` : ''}
+            <li><span>Cupos</span><strong>${cupos > 0 ? cupos + ' disponibles' : 'Agotado'}</strong></li>
           </ul>
         </header>
 
@@ -97,7 +97,7 @@ function render() {
         <section class="vj-sec" id="resumen">
           <h2>Resumen del plan</h2>
           <p>${escapeHTML(plan.descripcion_item)}${inc.length ? ' Entre lo incluido: ' + inc.slice(0, 3).map(escapeHTML).join('; ') + ' y más.' : ''}</p>
-          ${inc.length ? `<ul class="vj-chips">${inc.slice(0, 4).map(t => `<li><i class="ti ti-check" aria-hidden="true"></i>${escapeHTML(t)}</li>`).join('')}</ul>` : ''}
+          ${inc.length ? `<ul class="vj-chips">${inc.slice(0, 4).map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ul>` : ''}
         </section>
 
         ${itin.length ? `
@@ -131,9 +131,9 @@ function render() {
               <h3>${escapeHTML(hotel.nombre_item)}</h3>
               <p>${escapeHTML(hotel.descripcion_item)}</p>
               <ul class="vj-meta">
-                <li><i class="ti ti-map-pin" aria-hidden="true"></i> ${escapeHTML(hotel.ext.ubicacion_hotel || CPCShop.destinoNombre(hotel.id_destino_item))}</li>
-                <li><i class="ti ti-bed" aria-hidden="true"></i> Habitación ${escapeHTML(hotel.ext.tipo_habitacion_hotel || '')}</li>
-                <li><i class="ti ti-moon" aria-hidden="true"></i> ${noches} noches</li>
+                <li>${escapeHTML(hotel.ext.ubicacion_hotel || CPCShop.destinoNombre(hotel.id_destino_item))}</li>
+                <li>Habitación ${escapeHTML(hotel.ext.tipo_habitacion_hotel || '')}</li>
+                <li>${noches} noches</li>
               </ul>
             </div>
           </div>
@@ -147,7 +147,7 @@ function render() {
               <div class="vj-card">
                 <img src="${CPCShop.imagen(a)}" alt="${escapeHTML(a.nombre_item)}" loading="lazy">
                 <div><h3>${escapeHTML(a.nombre_item)}</h3><p>${escapeHTML(a.descripcion_item)}</p>
-                  <span class="vj-pill"><i class="ti ti-clock" aria-hidden="true"></i> ${escapeHTML(a.ext.duracion_actividad || '')}</span></div>
+                  <span class="vj-pill">${escapeHTML(a.ext.duracion_actividad || '')}</span></div>
               </div>`).join('')}
           </div>
         </section>` : ''}
@@ -161,8 +161,8 @@ function render() {
               <h3>${escapeHTML(transp.nombre_item)}</h3>
               <p>${escapeHTML(transp.descripcion_item)}</p>
               <ul class="vj-meta">
-                <li><i class="ti ti-route" aria-hidden="true"></i> ${escapeHTML(transp.ext.origen_transporte || '')} → ${escapeHTML(transp.ext.destino_transporte || '')}</li>
-                <li><i class="ti ti-users" aria-hidden="true"></i> Hasta ${transp.ext.capacidad_pasajeros_transporte} pasajeros</li>
+                <li>${escapeHTML(transp.ext.origen_transporte || '')} → ${escapeHTML(transp.ext.destino_transporte || '')}</li>
+                <li>Hasta ${transp.ext.capacidad_pasajeros_transporte} pasajeros</li>
               </ul>
             </div>
           </div>
@@ -171,9 +171,9 @@ function render() {
         <section class="vj-sec" id="reservar-info">
           <h2>Cómo funciona tu reserva</h2>
           <ul class="vj-steps">
-            <li><i class="ti ti-calendar-event" aria-hidden="true"></i><div><strong>Elige fecha y personas</strong><span>Usa la tarjeta de reserva y mira el total al instante.</span></div></li>
-            <li><i class="ti ti-user-check" aria-hidden="true"></i><div><strong>Reserva con o sin cuenta</strong><span>Puedes iniciar sesión o continuar como invitado con tus datos.</span></div></li>
-            <li><i class="ti ti-credit-card" aria-hidden="true"></i><div><strong>Paga como prefieras</strong><span>Pago total, abono del 30% o reserva y paga después.</span></div></li>
+            <li><b>1</b><div><strong>Elige fecha y personas</strong><span>Usa la tarjeta de reserva y mira el total al instante.</span></div></li>
+            <li><b>2</b><div><strong>Reserva con o sin cuenta</strong><span>Puedes iniciar sesión o continuar como invitado con tus datos.</span></div></li>
+            <li><b>3</b><div><strong>Paga como prefieras</strong><span>Pago total, abono del 30% o reserva y paga después.</span></div></li>
           </ul>
         </section>
       </article>
@@ -198,12 +198,12 @@ function render() {
 
         <p class="vj-book-alert" id="bkAlert" hidden></p>
         <button type="button" class="btn-primary vj-book-cta" id="bkReservar" ${cupos <= 0 ? 'disabled' : ''}>
-          <i class="ti ti-ticket" aria-hidden="true"></i> ${cupos <= 0 ? 'Sin cupos' : 'Reservar ahora'}
+          ${cupos <= 0 ? 'Sin cupos' : 'Reservar ahora'}
         </button>
-        <a class="vj-book-alt" href="armar-plan.html?plan=${plan.id_item}" id="bkPersonalizar"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Personalizar este plan</a>
-        <button type="button" class="vj-book-link" id="bkAgregar"><i class="ti ti-plus" aria-hidden="true"></i> Agregar y seguir explorando</button>
+        <a class="vj-book-alt" href="armar-plan.html?plan=${plan.id_item}" id="bkPersonalizar">Personalizar este plan</a>
+        <button type="button" class="vj-book-link" id="bkAgregar">Agregar y seguir explorando</button>
         <a class="vj-book-wa" href="${CPCShop.WHATSAPP_URL}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> ¿Dudas? Escríbenos</a>
-        ${cupos > 0 && cupos <= 10 ? `<p class="vj-book-note"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Quedan solo ${cupos} cupos</p>` : ''}
+        ${cupos > 0 && cupos <= 10 ? `<p class="vj-book-note">Quedan solo ${cupos} cupos</p>` : ''}
       </aside>
     </div>
 
@@ -216,7 +216,7 @@ function render() {
       <button type="button" class="vj-lb-close" id="lbClose" aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button>
       <button type="button" class="vj-lb-nav vj-lb-prev" id="lbPrev" aria-label="Foto anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
       <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-      <button type="button" class="vj-lb-nav vj-lb-next" id="lbNext" aria-label="Foto siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="vj-lb-nav vj-lb-next" id="lbNext" aria-label="Foto siguiente"><span aria-hidden="true">/</span></button>
     </div>`;
 
   actualizarTotales();
@@ -236,7 +236,7 @@ function galeriaHTML() {
   return `
     <div class="vj-gallery vj-gallery--${Math.min(fotos.length, 5)}">
       ${grande}${miniaturas}
-      ${fotos.length > 1 ? `<button type="button" class="vj-gal-all" data-i="0"><i class="ti ti-photo" aria-hidden="true"></i> Ver ${fotos.length} fotos</button>` : ''}
+      ${fotos.length > 1 ? `<button type="button" class="vj-gal-all" data-i="0">Ver ${fotos.length} fotos</button>` : ''}
     </div>`;
 }
 

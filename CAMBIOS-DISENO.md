@@ -97,3 +97,30 @@ marco oscuro (header, hero, footer, sidebar admin, login) + contenido claro (for
   Sierra Nevada, Eje Cafetero Esencial (+ el plan Cartagena Histórica enriquecido), con sus hoteles, actividades y traslados.
   Precios e itinerarios son de demostración. Las fotos reutilizan las del proyecto.
 - El admin ahora edita, en cada plan: actividades y transporte incluidos, galería, itinerario, qué incluye y qué no incluye.
+
+## Quinta ronda: menos íconos, más profesionalismo
+Se midió con una auditoría automática (íconos de librería + SVG en línea visibles por página) y se aplicó una política:
+**un ícono se queda solo si identifica, acciona o indica un estado.** Se quitaron los que repetían lo que el texto ya dice.
+
+| Página | Antes | Ahora |
+|---|---|---|
+| Home | 76 | 22 |
+| Catálogo (planes) | 57 | 6 |
+| Detalle del plan | 51 | 17 |
+| Reserva | 34 | 14 |
+| Login | 39 | 22 |
+| Mi cuenta | 30 | 10 |
+| Portal del estudiante | 31 | 14 |
+| Admin | 29 | 24 |
+
+- **Se conservan:** navegación (menú del admin y de los portales, carrito y cuenta del header), flechas del carrusel, cerrar,
+  redes sociales y canales de contacto, métodos de pago, incluido / no incluido, pasos de la línea de tiempo, validaciones y
+  avisos, y los íconos dentro de campos de formulario.
+- **Se quitaron:** íconos al lado de botones con texto, en chips y datos, en etiquetas de formulario, en títulos de sección,
+  en pestañas de filtro, en pies de página, flechas decorativas y la decoración del newsletter.
+- **Etiquetas innecesarias:** los "eyebrows" sobre cada título de sección (NUESTROS PLANES, CONTÁCTANOS…), los tags duplicados
+  de las tarjetas de información (HISTORIA, MISIÓN…), la insignia de tipo en cada tarjeta de servicio (ya lo dice la pestaña) y
+  la fila "O escríbenos directo" (repetía los canales de contacto).
+- Las estrellas del hotel pasaron de 4 íconos a texto ("4 estrellas"); la lista "incluye" de las tarjetas de plan es ahora
+  una línea de texto; los pasos de "Cómo funciona tu reserva" van numerados.
+- Se verificó que ningún ícono quede sin glifo (todos renderizan).

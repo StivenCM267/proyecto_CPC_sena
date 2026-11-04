@@ -22,39 +22,36 @@
     if (role === 'admin') {
       return `
         <a class="account-menu-item" href="admin.html">
-          <i class="ti ti-layout-dashboard"></i>
           <span>Panel de administración<span class="item-sub">Gestiona destinos, catálogo y ventas</span></span>
         </a>`;
     }
     if (role === 'estudiante') {
       return `
         <a class="account-menu-item" href="mi-viaje.html">
-          <i class="ti ti-ticket"></i>
           <span>Mi plan y mis boletas<span class="item-sub">Consulta tu viaje de grado</span></span>
         </a>`;
     }
     return `
       <a class="account-menu-item" href="mi-cuenta.html">
-        <i class="ti ti-user"></i>
         <span>Mi perfil e historial<span class="item-sub">Consulta tus cotizaciones y reservas</span></span>
       </a>`;
   }
 
   function mobileRoleLink(role) {
     if (role === 'admin') {
-      return `<button class="mobile-account-link" onclick="location.href='admin.html'"><i class="ti ti-layout-dashboard"></i> Panel de administración</button>`;
+      return `<button class="mobile-account-link" onclick="location.href='admin.html'">Panel de administración</button>`;
     }
     if (role === 'estudiante') {
-      return `<button class="mobile-account-link" onclick="location.href='mi-viaje.html'"><i class="ti ti-ticket"></i> Mi plan y mis boletas</button>`;
+      return `<button class="mobile-account-link" onclick="location.href='mi-viaje.html'">Mi plan y mis boletas</button>`;
     }
-    return `<button class="mobile-account-link" onclick="location.href='mi-cuenta.html'"><i class="ti ti-user"></i> Mi perfil e historial</button>`;
+    return `<button class="mobile-account-link" onclick="location.href='mi-cuenta.html'">Mi perfil e historial</button>`;
   }
 
   function loggedOutDesktopHTML() {
-    return `<button type="button" class="account-btn" id="btnGoAccount"><i class="ti ti-user-circle"></i> <span>Mi cuenta</span></button>`;
+    return `<button type="button" class="account-btn" id="btnGoAccount"><span>Mi cuenta</span></button>`;
   }
   function loggedOutMobileHTML() {
-    return `<button type="button" class="btn-ghost-lg" onclick="location.href='login.html'"><i class="ti ti-user-circle"></i> Mi cuenta</button>`;
+    return `<button type="button" class="btn-ghost-lg" onclick="location.href='login.html'">Mi cuenta</button>`;
   }
 
   function loggedInDesktopHTML(user, role) {
@@ -80,7 +77,7 @@
           ${roleMenuItems(role)}
           <div class="account-menu-sep"></div>
           <button type="button" class="account-menu-item danger" id="btnAccountLogout">
-            <i class="ti ti-logout"></i> Cerrar sesión
+            Cerrar sesión
           </button>
         </div>
       </div>`;
@@ -98,7 +95,7 @@
       </div>
       ${mobileRoleLink(role)}
       <button type="button" class="mobile-account-link danger" id="btnAccountLogoutMobile">
-        <i class="ti ti-logout"></i> Cerrar sesión
+        Cerrar sesión
       </button>`;
   }
 

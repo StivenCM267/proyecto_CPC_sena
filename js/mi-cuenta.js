@@ -103,19 +103,18 @@ function renderPerfil(db, user) {
 
   const filaEditable = (campo, icono, etiqueta, valor, tipoInput, placeholder, ayuda) => `
     <div class="pt-row" data-campo="${campo}">
-      <div class="pt-row-icon"><i class="ti ${icono}" aria-hidden="true"></i></div>
       <div>
         <div class="pt-row-label">${etiqueta}</div>
         <div class="pt-row-value" data-valor>${escapeHTML(valor || '—')}</div>
       </div>
       <button type="button" class="pt-btn pt-btn--ghost" data-editar aria-expanded="false">
-        <i class="ti ti-pencil" aria-hidden="true"></i> Editar
+        Editar
       </button>
       <form class="pt-edit" data-form hidden novalidate>
         <div class="pt-edit-row">
           <input class="pt-input" type="${tipoInput}" name="${campo}" value="${escapeHTML(valor || '')}"
                  placeholder="${placeholder}" aria-label="${etiqueta}" autocomplete="${campo === 'correo' ? 'email' : 'tel'}">
-          <button type="submit" class="pt-btn pt-btn--primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar</button>
+          <button type="submit" class="pt-btn pt-btn--primary">Guardar</button>
           <button type="button" class="pt-btn pt-btn--text" data-cancelar>Cancelar</button>
         </div>
         <p class="pt-error" data-error hidden></p>
@@ -125,12 +124,11 @@ function renderPerfil(db, user) {
 
   const filaBloqueada = (icono, etiqueta, valor) => `
     <div class="pt-row">
-      <div class="pt-row-icon pt-row-icon--lock"><i class="ti ${icono}" aria-hidden="true"></i></div>
       <div>
         <div class="pt-row-label">${etiqueta}</div>
         <div class="pt-row-value">${escapeHTML(valor)}</div>
       </div>
-      <span class="pt-lock"><i class="ti ti-lock" aria-hidden="true"></i> No editable</span>
+      <span class="pt-lock">No editable</span>
     </div>`;
 
   $('#mcPanelPerfil').innerHTML = `
@@ -251,7 +249,7 @@ function renderSeguridad(db, user) {
         ${campoClave('mcClaveConf', 'Confirmar contraseña nueva', 'new-password')}
         <p class="pt-hint">Simulación: la contraseña actual no se contrasta con un servidor; en producción se verificaría antes de aplicar el cambio.</p>
         <div class="pt-form-actions">
-          <button type="submit" class="pt-btn pt-btn--primary"><i class="ti ti-lock-check" aria-hidden="true"></i> Actualizar contraseña</button>
+          <button type="submit" class="pt-btn pt-btn--primary">Actualizar contraseña</button>
         </div>
       </form>
     </div>
@@ -262,12 +260,11 @@ function renderSeguridad(db, user) {
         <p>Herramientas para mantener tu cuenta más segura.</p>
       </div>
       <div class="pt-row">
-        <div class="pt-row-icon pt-row-icon--lock"><i class="ti ti-device-mobile-check" aria-hidden="true"></i></div>
         <div>
           <div class="pt-row-label">Verificación en dos pasos</div>
           <div class="pt-row-value">Pide un código extra al iniciar sesión</div>
         </div>
-        <span class="pt-lock pt-lock--soon"><i class="ti ti-clock" aria-hidden="true"></i> Próximamente</span>
+        <span class="pt-lock pt-lock--soon">Próximamente</span>
       </div>
     </div>`;
 

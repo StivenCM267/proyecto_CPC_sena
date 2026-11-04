@@ -162,9 +162,7 @@ a.quote-fab { text-decoration: none; }
 .plan-card-title { margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; }
 .plan-card-title a:hover { color: var(--action); }
 .plan-card-desc { font-size: .88rem; line-height: 1.5; color: var(--gray-mid); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.plan-card-incl { display: grid; gap: 6px; margin: .25rem 0 0; padding: 0; list-style: none; font-size: .82rem; color: var(--black); }
-.plan-card-incl li { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.plan-card-incl i { flex: none; font-size: 1rem; color: var(--action); }
+.plan-card-incl { margin: .25rem 0 0; font-size: .84rem; line-height: 1.55; color: var(--black); }
 .plan-card-foot { margin-top: auto; padding-top: 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; border-top: 1px solid var(--gray-border); }
 .plan-card-price { display: flex; flex-direction: column; line-height: 1.15; }
 .plan-card-price span, .plan-card-price small { font-size: .72rem; color: var(--gray-mid); }
@@ -198,8 +196,7 @@ a.quote-fab { text-decoration: none; }
 .vj-head h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1.1; }
 .vj-lead { margin-top: .75rem; font-size: 1.05rem; line-height: 1.6; color: var(--gray-mid); max-width: 62ch; }
 .vj-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.vj-facts li { display: grid; grid-template-columns: 24px 1fr; column-gap: .6rem; padding: .85rem 1rem; background: var(--gray-bg); border-radius: var(--radius-md); }
-.vj-facts i { grid-row: 1 / 3; align-self: center; font-size: 1.3rem; color: var(--action); }
+.vj-facts li { display: flex; flex-direction: column; gap: 2px; padding: .85rem 1rem; background: var(--gray-bg); border-radius: var(--radius-md); }
 .vj-facts span { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-mid); }
 .vj-facts strong { font-size: .88rem; font-weight: var(--fw-medium); overflow-wrap: anywhere; }
 
@@ -252,7 +249,7 @@ a.quote-fab { text-decoration: none; }
 
 .vj-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .vj-steps li { display: flex; gap: .8rem; padding: 1rem; background: var(--gray-bg); border-radius: var(--radius-lg); }
-.vj-steps i { flex: none; font-size: 1.4rem; color: var(--action); }
+.vj-steps b { flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-size: .82rem; color: #fff; background: var(--action); border-radius: 50%; }
 .vj-steps strong { display: block; margin-bottom: 2px; font-size: .9rem; }
 .vj-steps span { font-size: .82rem; line-height: 1.45; color: var(--gray-mid); }
 
@@ -503,3 +500,7 @@ a.quote-fab { text-decoration: none; }
   .vj-mobilebar strong { font-family: var(--font-display); font-size: 1.2rem; }
   .vj-main--plan { padding-bottom: 6rem; }
 }
+
+/* Separador de migas de pan (texto en vez de ícono) */
+.vj-crumbs span[aria-hidden="true"], .cat-breadcrumb span[aria-hidden="true"] { font-weight: var(--fw-regular); color: var(--gray-border2); }
+.cat-breadcrumb span[aria-hidden="true"] { color: rgba(255,255,255,.35); }

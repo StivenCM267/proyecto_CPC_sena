@@ -47,40 +47,5 @@
     "fecha_inicio_reserva": "2026-09-10",
     "fecha_fin_reserva": "2026-09-10",
     "estado_reserva": "confirmada"
-  },
-  {
-    "id_reserva": 8,
-    "id_detalle_venta_reserva": 9,
-    "fecha_inicio_reserva": "2026-11-24",
-    "fecha_fin_reserva": "2026-11-27",
-    "estado_reserva": "confirmada"
-  },
-  {
-    "id_reserva": 9,
-    "id_detalle_venta_reserva": 10,
-    "fecha_inicio_reserva": "2026-11-24",
-    "fecha_fin_reserva": "2026-11-27",
-    "estado_reserva": "confirmada"
-  },
-  {
-    "id_reserva": 10,
-    "id_detalle_venta_reserva": 11,
-    "fecha_inicio_reserva": "2026-11-24",
-    "fecha_fin_reserva": "2026-11-27",
-    "estado_reserva": "confirmada"
-  },
-  {
-    "id_reserva": 11,
-    "id_detalle_venta_reserva": 12,
-    "fecha_inicio_reserva": "2026-11-24",
-    "fecha_fin_reserva": "2026-11-27",
-    "estado_reserva": "confirmada"
-  },
-  {
-    "id_reserva": 12,
-    "id_detalle_venta_reserva": 13,
-    "fecha_inicio_reserva": "2026-11-24",
-    "fecha_fin_reserva": "2026-11-27",
-    "estado_reserva": "confirmada"
   }
 ]
