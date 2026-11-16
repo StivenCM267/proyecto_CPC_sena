@@ -1,0 +1,114 @@
+import { ENTITIES } from "../../data/adminSchema";
+import { formatCOP, formatDate, formatDateTime } from "../../utils/format";
+import { subtotalOf } from "../../utils/adminModel";
+const MONEY = ["precio", "valor", "total", "subtotal", "descuento", "impuesto"];
+const Muted = ({ children = "—" }) => (
+  <span className="cell-muted">{children}</span>
+);
+// Contenido de una celda según el tipo de columna.
+function Cell({ model, cfg, row, col }) {
+  if (col === "subtotal_calc") return formatCOP(subtotalOf(row));
+  const field = cfg.fields.find((f) => f.key === col),
+    raw = row[col];
+  if (field?.type === "fk") {
+    const label = model.fkLabel(field.fk, raw);
+    return label || <Muted>— Invitado / Sin asignar —</Muted>;
+  }
+  if (col === "tipo_item")
+    return <span className={"badge badge--tipo-" + raw}>{raw}</span>;
+  if (["estado_item", "estado_destino"].includes(col))
+    return (
+      <span className={"badge badge--" + raw}>
+        {raw === "activo" ? "Activo" : "Inactivo"}
+      </span>
+    );
+  if (["estado_cotizacion", "estado_reserva"].includes(col))
+    return <span className={"badge badge--" + raw}>{raw}</span>;
+  if (col === "id_estado_venta") {
+    const label = model.fkLabel("estados_ventas", raw);
+    return (
+      <span className={"badge badge--" + (label || "").toLowerCase()}>
+        {label || "—"}
+      </span>
+    );
+  }
+  if (MONEY.some((p) => col.startsWith(p)))
+    return <span className="cell-strong">{formatCOP(raw)}</span>;
+  if (col === "fecha_venta") return formatDateTime(raw);
+  if (
+    col.startsWith("fecha_") &&
+    (col.includes("fecha_inicio") ||
+      col.includes("fecha_fin") ||
+      col === "fecha_abono")
+  )
+    return formatDate(raw);
+  if (col.includes("descripcion") && String(raw || "").length > 60)
+    return (
+      <span className="cell-trunc" title={raw}>
+        {raw}
+      </span>
+    );
+  if (raw === null || raw === undefined || raw === "") return <Muted />;
+  return String(raw);
+}
+// Tabla de una sección con acciones por fila (ver, editar, eliminar).
+export default function DataTable({
+  section,
+  rows,
+  model,
+  onView,
+  onEdit,
+  onRemove,
+}) {
+  const cfg = ENTITIES[section];
+  return (
+    <table className="data-table">
+      <thead>
+        <tr>
+          {cfg.columns.map((col) => (
+            <th key={col}>{model.columnLabel(section, col)}</th>
+          ))}
+          <th style={{ textAlign: "right" }}>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row[cfg.pk]}>
+            {cfg.columns.map((col) => (
+              <td key={col}>
+                <Cell model={model} cfg={cfg} row={row} col={col} />
+              </td>
+            ))}
+            <td>
+              <div className="row-actions">
+                {section === "ventas" && (
+                  <button
+                    className="icon-btn icon-btn--view"
+                    title="Ver detalle de la venta"
+                    onClick={() => onView(row.id_venta)}
+                  >
+                    <i className="ti ti-list-details" />
+                  </button>
+                )}
+                <button
+                  className="icon-btn icon-btn--edit"
+                  title="Editar"
+                  onClick={() => onEdit(row)}
+                >
+                  <i className="ti ti-pencil" />
+                </button>
+                <button
+                  className="icon-btn icon-btn--del"
+                  title="Eliminar"
+                  onClick={() => onRemove(row[cfg.pk])}
+                >
+                  <i className="ti ti-trash" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

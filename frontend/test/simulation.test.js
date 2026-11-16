@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSimulation} from '../src/services/simulation.js';
+const memory=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
+const client={id:10,name:'Cliente',email:'cliente@example.com',role:'cliente',profile:{}};
+const admin={id:20,name:'Admin',email:'admin@example.com',role:'admin',profile:{}};
+const tomorrow=new Date(Date.now()+86400000*2).toISOString().slice(0,10);
+test('JSON local: cotizar, reservar, cancelar y persistir sin HTTP',()=>{
+ const storage=memory(),sim=createSimulation(storage);sim.syncUser(client);
+ const catalog=sim.request('/catalog'),item=catalog.items.find(i=>i.tipo_item==='PLAN'&&i.ext_cupos_plan>2),items=[{id:item.id_item,quantity:1}];
+ const quote=sim.request('/saved-quotes',{method:'POST',body:{items,date:tomorrow}});
+ assert.equal(sim.request('/catalog').items.find(i=>i.id_item===item.id_item).ext_cupos_plan,item.ext_cupos_plan);
+ assert.ok(quote.total>0);const b=sim.request('/bookings',{method:'POST',body:{items,date:tomorrow}});
+ assert.equal(sim.request('/catalog').items.find(i=>i.id_item===item.id_item).ext_cupos_plan,item.ext_cupos_plan-1);
+ assert.equal(sim.request('/bookings').length,1);
+ const reload=createSimulation(storage);reload.syncUser(client);assert.equal(reload.request('/bookings')[0].id,b.id);
+ reload.request('/bookings/'+b.id+'/cancel',{method:'POST'});
+ assert.equal(reload.request('/catalog').items.find(i=>i.id_item===item.id_item).ext_cupos_plan,item.ext_cupos_plan);
+ assert.throws(()=>reload.request('/bookings/'+b.id+'/cancel',{method:'POST'}));
+ reload.syncUser({...client,id:11,email:'otro@example.com'});assert.equal(reload.request('/bookings').length,0);
+});
+test('Panel y portales mantienen modelos; abonos y CRUD son simulados',()=>{
+ const storage=memory(),sim=createSimulation(storage);sim.syncUser(client);
+ const i=sim.request('/catalog').items.find(i=>i.tipo_item==='PLAN'&&i.ext_cupos_plan>2);
+ const b=sim.request('/bookings',{method:'POST',body:{items:[{id:i.id_item,quantity:1}],date:tomorrow}});
+ const portal=sim.request('/portal/model');assert.deepEqual(portal.usuarios.map(u=>u.id_usuario),[client.id]);assert.equal(portal.ventas.length,1);
+ assert.throws(()=>sim.request('/admin/model'));
+ sim.syncUser(admin);sim.request('/admin/model/abonos',{method:'POST',body:{id_venta_abono:b.id,valor_abono:100}});
+ assert.equal(sim.request('/bookings').find(x=>x.id===b.id).status,'parcial');
+ sim.request('/admin/model/usuarios',{method:'POST',body:{nombres_usuario:'Solo ejemplo',correo_usuario:'ejemplo@example.com',contrasena_usuario:'NuncaGuardarEstaClave'}});
+ assert.ok(!storage.getItem('cpc-simulation-auth-only-v1').includes('NuncaGuardarEstaClave'));
+ const model=sim.request('/admin/model');assert.ok(model.usuarios.some(u=>u.correo_usuario==='ejemplo@example.com'));assert.ok(!JSON.stringify(model).includes('hashexample'));
+ sim.request('/admin/bookings/'+b.id+'/items/0',{method:'PUT',body:{id:i.id_item,quantity:2,price:i.precio_base_item}});
+ assert.equal(sim.request('/bookings').find(x=>x.id===b.id).items[0].quantity,2);
+});
+test('Invitado: reserva ficticia y registro posterior se vinculan solo localmente',()=>{
+ const sim=createSimulation(memory()),i=sim.request('/catalog').items.find(i=>i.tipo_item==='PLAN'&&i.ext_cupos_plan>2);
+ const guest={name:'Invitado',email:'guest@example.com',phone:'3001234567'};
+ const b=sim.request('/bookings/guest',{method:'POST',body:{items:[{id:i.id_item,quantity:1}],date:tomorrow,guest}});
+ assert.deepEqual(sim.guestRegistration('Clave123!'),{...guest,password:'Clave123!'});
+ sim.attachGuest({...client,email:guest.email});assert.equal(sim.request('/bookings')[0].id,b.id);
+ assert.throws(()=>sim.guestRegistration('OtraClave123!'));
+});

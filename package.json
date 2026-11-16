@@ -1,13 +1,24 @@
 {
-  "name": "cpc-turismo",
-  "version": "1.0.0",
+  "name": "cpc-turismo-react",
   "private": true,
-  "description": "Servidor local para CPC Turismo: sirve el sitio y persiste los datos en /data/*.json en lugar de localStorage.",
-  "main": "server.js",
+  "version": "2.0.0",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "start": "node server.js"
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm start -w backend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "seed:demo": "npm run seed:demo -w backend",
+    "db:init": "npm run db:init -w backend",
+    "lint": "npm run lint -w frontend"
   },
-  "dependencies": {
-    "express": "^4.19.2"
+  "devDependencies": {
+    "concurrently": "9.2.5"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

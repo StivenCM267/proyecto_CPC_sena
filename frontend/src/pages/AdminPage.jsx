@@ -1,0 +1,345 @@
+import { useMemo, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useApi } from "../hooks/useApi";
+import { api } from "../services/api";
+import { confirmAction, showError, notifySuccess } from "../services/alerts";
+import { ENTITIES, CATALOG_SUBTYPES } from "../data/adminSchema";
+import { adminModel } from "../utils/adminModel";
+import AdminSidebar from "../components/admin/AdminSidebar";
+import AdminDashboard from "../components/admin/AdminDashboard";
+import AdminModal from "../components/admin/AdminModal";
+import DataTable from "../components/admin/DataTable";
+import RecordForm from "../components/admin/RecordForm";
+import SaleDetail from "../components/admin/SaleDetail";
+import { Loading, Feedback } from "../components/common/Feedback";
+// El detalle de venta guarda los servicios por posición dentro de la venta.
+const lineIndex = (detailId) => (detailId % 10000) - 1;
+export default function AdminPage() {
+  const { user, logout } = useAuth(),
+    navigate = useNavigate(),
+    { data: db, error, loading, reload } = useApi("/admin/model");
+  const [section, setSection] = useState("dashboard"),
+    [search, setSearch] = useState(""),
+    [menu, setMenu] = useState(false),
+    [edit, setEdit] = useState(null), // { key, row } al crear o editar un registro
+    [saleId, setSaleId] = useState(null), // venta abierta en el detalle
+    [busy, setBusy] = useState(false),
+    [type, setType] = useState("PLAN");
+  const model = useMemo(() => (db ? adminModel(db) : null), [db]);
+  const cfg = ENTITIES[section];
+  const rows = cfg
+    ? (db?.[section] || []).filter((r) =>
+        model.searchText(section, r).includes(search.toLowerCase()),
+      )
+    : [];
+  const closeModal = () => {
+    setEdit(null);
+    setSaleId(null);
+  };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setEdit(null);
+        setSaleId(null);
+        setMenu(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  function goTo(key) {
+    setSection(key);
+    setSearch("");
+    setMenu(false);
+  }
+  function openEdit(key, row) {
+    setType(row?.tipo_item || "PLAN");
+    setEdit({ key, row });
+    setSaleId(null);
+  }
+  // Ejecuta una operación contra la API y refresca; devuelve true si salió bien.
+  async function attempt(operation, message) {
+    try {
+      await operation();
+      reload();
+      if (message) notifySuccess(message);
+      return true;
+    } catch (e) {
+      showError(e.message);
+      return false;
+    }
+  }
+  async function remove(key, id) {
+    const ok = await confirmAction(
+      "¿Eliminar este registro?",
+      "Esta acción modificará los datos guardados.",
+      "Eliminar",
+    );
+    if (ok)
+      await attempt(
+        () => api(`/admin/model/${key}/${id}`, { method: "DELETE" }),
+        "Registro eliminado",
+      );
+  }
+  async function save(e) {
+    e.preventDefault();
+    const all = Object.fromEntries(new FormData(e.currentTarget));
+    const fields = [
+      ...ENTITIES[edit.key].fields,
+      ...(edit.key === "catalogo_items" ? CATALOG_SUBTYPES[type] || [] : []),
+    ];
+    const body = { ...edit.row };
+    for (const f of fields) {
+      const v = all[f.key];
+      if (f.type === "password" && !v) continue;
+      if (f.required && !f.requiredOnCreateOnly && !String(v ?? "").trim()) {
+        showError("Completa: " + f.label);
+        return;
+      }
+      body[f.key] = ["number", "fk", "fk-hotel"].includes(f.type)
+        ? v === ""
+          ? null
+          : Number(v)
+        : v;
+    }
+    setBusy(true);
+    const id = edit.row?.[ENTITIES[edit.key].pk];
+    const ok = await attempt(
+      () =>
+        api("/admin/model/" + edit.key + (id ? "/" + id : ""), {
+          method: id ? "PUT" : "POST",
+          body,
+        }),
+      "Registro guardado",
+    );
+    setBusy(false);
+    if (ok) setEdit(null);
+  }
+  // Operaciones del detalle de venta (servicios y abonos).
+  const saleActions = {
+    saveItem: (detailId, body) =>
+      attempt(
+        () =>
+          detailId
+            ? api(`/admin/bookings/${saleId}/items/${lineIndex(detailId)}`, {
+                method: "PUT",
+                body,
+              })
+            : api(`/admin/bookings/${saleId}/items`, { method: "POST", body }),
+        "Servicios actualizados",
+      ),
+    deleteItem: async (detailId) => {
+      const ok = await confirmAction(
+        "¿Eliminar servicio?",
+        "Se recalcularán el total y los cupos.",
+        "Eliminar",
+      );
+      if (ok)
+        await attempt(() =>
+          api(`/admin/bookings/${saleId}/items/${lineIndex(detailId)}`, {
+            method: "DELETE",
+          }),
+        );
+    },
+    savePayment: (values) =>
+      attempt(
+        () =>
+          api("/admin/model/abonos", {
+            method: "POST",
+            body: { id_venta_abono: saleId, ...values },
+          }),
+        "Abono registrado",
+      ),
+    deletePayment: (id) => remove("abonos", id),
+  };
+  async function resetCatalog() {
+    const ok = await confirmAction(
+      "¿Restablecer datos?",
+      "Se restaurará el catálogo de referencia. Tus cuentas, reservas y pagos se conservarán.",
+      "Restablecer",
+    );
+    if (ok)
+      await attempt(
+        () => api("/admin/reset-catalog", { method: "POST" }),
+        "Catálogo restablecido",
+      );
+  }
+  const editing = edit && ENTITIES[edit.key];
+  return (
+    <>
+      <div className="admin-shell" id="adminShell">
+        <button
+          className="sidebar-toggle"
+          aria-label="Abrir menú"
+          onClick={() => setMenu(true)}
+        >
+          <i className="ti ti-menu-2" />
+        </button>
+        <div
+          className={"sidebar-scrim" + (menu ? " show" : "")}
+          onClick={() => setMenu(false)}
+        />
+        <AdminSidebar
+          db={db}
+          user={user}
+          section={section}
+          open={menu}
+          onSection={goTo}
+          onLogout={async () => {
+            await logout();
+            navigate("/");
+          }}
+          onReset={resetCatalog}
+        />
+        <div className="admin-main">
+          <header className="admin-topbar">
+            <div className="admin-topbar-title">
+              <h1>{cfg?.label || "Panel general"}</h1>
+              <p>
+                {cfg
+                  ? `${db?.[section]?.length || 0} registro(s) en total`
+                  : "Resumen de la operación de CPC Turismo"}
+              </p>
+            </div>
+            <div className="admin-topbar-actions">
+              {cfg && (
+                <>
+                  <div className="admin-search">
+                    <i className="ti ti-search" />
+                    <input
+                      type="text"
+                      placeholder={
+                        "Buscar en " + cfg.label.toLowerCase() + "..."
+                      }
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </div>
+                  <button
+                    className="btn-new"
+                    id="btnNewRecord"
+                    onClick={() => openEdit(section, null)}
+                  >
+                    Nuevo
+                  </button>
+                </>
+              )}
+            </div>
+          </header>
+          <main className="admin-content" role="main">
+            {loading ? (
+              <Loading />
+            ) : error ? (
+              <Feedback error={error} />
+            ) : section === "dashboard" ? (
+              <AdminDashboard DB={db} model={model} />
+            ) : (
+              <div className="panel-card">
+                <div className="panel-header">
+                  <h2>{cfg.label}</h2>
+                  <span className="panel-header-meta">
+                    {search ? `${rows.length} resultado(s)` : ""}
+                  </span>
+                </div>
+                <div className="table-wrap">
+                  {rows.length ? (
+                    <DataTable
+                      section={section}
+                      rows={rows}
+                      model={model}
+                      onView={(id) => {
+                        setSaleId(id);
+                        setEdit(null);
+                      }}
+                      onEdit={(row) => openEdit(section, row)}
+                      onRemove={(id) => remove(section, id)}
+                    />
+                  ) : (
+                    <div className="empty-state">
+                      <i className="ti ti-inbox" />
+                      <p>
+                        {search
+                          ? "No se encontraron resultados para tu búsqueda."
+                          : `Todavía no hay ${cfg.label.toLowerCase()} registrados.`}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+
+      {edit && (
+        <AdminModal
+          onClose={closeModal}
+          title={
+            edit.row
+              ? `Editar ${editing.labelSingular.toLowerCase()} #${edit.row[editing.pk]}`
+              : `Nuevo ${editing.labelSingular.toLowerCase()}`
+          }
+        >
+          <form id="recordForm" noValidate onSubmit={save}>
+            <div className="modal-body">
+              <div
+                className="form-grid"
+                onChange={(e) =>
+                  e.target.name === "tipo_item" && setType(e.target.value)
+                }
+              >
+                <RecordForm
+                  key={edit.key + (edit.row?.[editing.pk] ?? "new")}
+                  entityKey={edit.key}
+                  row={edit.row}
+                  type={type}
+                  model={model}
+                />
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-cancel"
+                id="btnCancelForm"
+                onClick={() => setEdit(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                style={{ padding: ".6rem 1.3rem" }}
+                disabled={busy}
+              >
+                Guardar
+              </button>
+            </div>
+          </form>
+        </AdminModal>
+      )}
+      {saleId && (
+        <AdminModal
+          large
+          title={`Detalle de venta #${saleId}`}
+          onClose={closeModal}
+        >
+          <div className="modal-body">
+            <SaleDetail
+              DB={db}
+              model={model}
+              saleId={saleId}
+              actions={saleActions}
+            />
+          </div>
+          <div className="modal-footer">
+            <button className="btn-cancel" onClick={() => setSaleId(null)}>
+              Cerrar
+            </button>
+          </div>
+        </AdminModal>
+      )}
+    </>
+  );
+}

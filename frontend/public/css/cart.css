@@ -1,0 +1,5 @@
+/* Icono del encabezado: reglas copiadas del original viajes.css. */
+.header-cart { position: relative; display: grid; place-items: center; width: 42px; height: 42px; color: var(--ivory); border: 1px solid rgba(255,255,255,.22); border-radius: 50%; font-size: 1.15rem; transition: background var(--dur) var(--ease); }
+.header-cart:hover { background: rgba(255,255,255,.1); }
+.header-cart-count { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; font-size: .68rem; font-weight: var(--fw-strong); color: var(--onyx); background: var(--yellow); border-radius: var(--radius-pill); }
+.header-cart-count[hidden] { display: none; }

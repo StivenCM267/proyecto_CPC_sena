@@ -1,0 +1,2 @@
+/* React añade #root. display:contents conserva el layout del body original sin otra caja. */
+body.page-login #root { display: contents; }
