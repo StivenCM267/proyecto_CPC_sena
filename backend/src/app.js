@@ -1,0 +1,58 @@
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+
+const pool = require("./config/db");
+const authRoutes = require("./auth/auth.routes");
+
+const app = express();
+
+app.use(helmet());
+
+const origenesPermitidos = (process.env.CORS_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: origenesPermitidos,
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use(express.json({ limit: "10kb" }));
+
+app.use("/api/auth", authRoutes);
+
+app.get("/api", (req, res) => {
+  res.status(200).json({ mensaje: "API Caminantes por Colombia funcionando" });
+});
+
+app.get("/api/test-db", async (req, res) => {
+  try {
+    const [filas] = await pool.query("SELECT DATABASE() AS baseDatos");
+    res.status(200).json({
+      mensaje: "Conexión exitosa con MySQL",
+      baseDatos: filas[0].baseDatos
+    });
+  } catch (error) {
+    console.error("Error de conexión", error.message);
+    res.status(500).json({ mensaje: "No se pudo conectar con MySQL" });
+  }
+});
+
+// Ruta inexistente
+app.use((req, res) => {
+  res.status(404).json({ mensaje: "Ruta no encontrada" });
+});
+
+// JSON mal formado u otros errores no controlados
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ mensaje: "El cuerpo de la solicitud no es un JSON válido" });
+  }
+  console.error("Error no controlado:", error.message);
+  res.status(500).json({ mensaje: "Error interno del servidor" });
+});
+
+module.exports = app;

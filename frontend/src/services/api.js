@@ -1,79 +1,69 @@
 import { localSimulation } from './simulation.js';
-let refreshing;
-const csrf = () => document.cookie.split(';').map(s => s.trim()).find(s => s.startsWith('cpc_csrf='))?.slice(9) || '';
-async function request(path, {
-  body,
-  ...options
-} = {}) {
-  const mutating = options.method && !['GET', 'HEAD'].includes(options.method);
-  return fetch('/api' + path, {
-    credentials: 'include',
-    ...options,
-    headers: {
-      ...(mutating || body ? {
-        'Content-Type': 'application/json',
-        'X-CPC-Client': 'web',
-        'X-CSRF-Token': csrf()
-      } : {}),
-      ...options.headers
-    },
-    body: body !== undefined ? JSON.stringify(body) : mutating ? '{}' : undefined
-  });
+import {
+  iniciarSesionAPI, registrarClienteAPI, obtenerPerfilAPI,
+  leerSesion, guardarSesion, borrarSesion, sesionExpirada, aUsuarioCPC
+} from './authService.js';
+
+// Autenticación REAL (backend + MySQL + JWT en sessionStorage).
+// Todo lo demás (catálogo, reservas, panel admin...) sigue usando la simulación JSON.
+const sinSesion = () => Object.assign(new Error('Inicia sesión para continuar.'), { status: 401 });
+
+function cerrarSesionLocal(simulation, avisar = false) {
+  borrarSesion();
+  simulation.syncUser(null);
+  if (avisar) window.dispatchEvent(new Event('cpc-auth-expired'));
 }
-async function renew() {
-  const run = async () => {
-    const r = await request('/auth/refresh', {
-      method: 'POST'
-    });
-    if (!r.ok) {
-      if (r.status === 401) {
-        localSimulation().syncUser(null);
-        window.dispatchEvent(new Event('cpc-auth-expired'));
-      }
-      const data = await r.json().catch(() => ({}));
-      throw Object.assign(new Error(data.error || 'No se pudo renovar la sesión. Intenta nuevamente.'), {
-        status: r.status
-      });
-    }
-  };
-  if (navigator.locks?.request) return navigator.locks.request('cpc-token-refresh', run);
-  return run();
+
+async function iniciarSesion(simulation, correo, password) {
+  const { token, usuario } = await iniciarSesionAPI(correo, password);
+  if (!token || !usuario?.rol || usuario?.id == null) {
+    throw new Error('La respuesta del servidor no contiene una sesión válida.');
+  }
+  guardarSesion({ rol: usuario.rol, id: usuario.id, token });
+  const user = aUsuarioCPC(usuario);
+  simulation.syncUser(user);
+  return user;
 }
+
 export async function api(path, options = {}) {
   const simulation = localSimulation();
+  const method = options.method || 'GET';
+  const body = options.body || {};
+
+  // Si el token ya venció, se cierra la sesión antes de cualquier petición.
+  const sesion = leerSesion();
+  if (sesion && sesionExpirada(sesion)) cerrarSesionLocal(simulation, true);
+
   if (!path.startsWith('/auth/')) return simulation.request(path, options);
-  // La reserva es ficticia; este botón solo registra una cuenta real normal.
-  const guestClaim = path === '/auth/claim';
-  if (guestClaim) {
-    options = {
-      ...options,
-      body: simulation.guestRegistration(options.body?.password)
-    };
-    path = '/auth/register';
+
+  if (path === '/auth/login' && method === 'POST') {
+    return iniciarSesion(simulation, (body.email || '').trim().toLowerCase(), body.password);
   }
-  let res = await request(path, options),
-    data = await res.json().catch(() => ({
-      error: 'Respuesta del servidor inválida.'
-    }));
-  if (res.status === 401 && data.code === 'ACCESS_EXPIRED' && path !== '/auth/refresh') {
-    refreshing ||= renew().finally(() => {
-      refreshing = null;
-    });
-    await refreshing;
-    res = await request(path, options);
-    data = await res.json().catch(() => ({
-      error: 'Respuesta inválida.'
-    }));
+
+  if (path === '/auth/register' && method === 'POST') {
+    await registrarClienteAPI(body);
+    // El formulario del CPC espera quedar con la sesión iniciada tras registrarse.
+    return iniciarSesion(simulation, body.email.trim().toLowerCase(), body.password);
   }
-  if (res.status === 401 && data.code === 'AUTH_REQUIRED') {
-    window.dispatchEvent(new Event('cpc-auth-expired'));
+
+  if (path === '/auth/me' && method === 'GET') {
+    const actual = leerSesion();
+    if (!actual) throw sinSesion();
+    try {
+      const user = aUsuarioCPC(await obtenerPerfilAPI(actual.token));
+      simulation.syncUser(user);
+      return user;
+    } catch (e) {
+      if (e.status === 401) cerrarSesionLocal(simulation, true);
+      throw e;
+    }
   }
-  if (!res.ok) throw Object.assign(new Error(data.error || 'No se pudo completar la solicitud.'), {
-    status: res.status,
-    code: data.code
-  });
-  if (['/auth/me', '/auth/register', '/auth/login'].includes(path)) simulation.syncUser(data);
-  if (path === '/auth/logout') simulation.syncUser(null);
-  if (guestClaim) simulation.attachGuest(data);
-  return data;
+
+  if (path === '/auth/logout') {
+    cerrarSesionLocal(simulation);
+    return { ok: true };
+  }
+
+  // Editar perfil, cambiar contraseña, etc.: pendientes de conectar al backend.
+  throw Object.assign(new Error('Esta opción de la cuenta aún no está conectada al servidor.'), { status: 501 });
 }

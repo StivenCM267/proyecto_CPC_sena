@@ -1,2 +1,7 @@
 /* React añade #root. display:contents conserva el layout del body original sin otra caja. */
 body.page-login #root { display: contents; }
+
+/* Centra verticalmente el formulario de inicio de sesión dentro de su panel.
+   Los márgenes automáticos no recortan el contenido si la pantalla es baja. */
+#paneLogin { display: flex; }
+#paneLogin > .form-pane-scroll { margin: auto; width: 100%; max-width: 380px; }

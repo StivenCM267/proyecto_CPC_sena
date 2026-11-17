@@ -84,6 +84,8 @@ export default function LoginPage() {
       data.course = schoolMode
         ? catalog?.courses.find((c) => String(c.id_curso) === courseId)?.nombre_curso || ""
         : "";
+      data.schoolId = schoolMode ? Number(schoolId) : null;
+      data.courseId = schoolMode ? Number(courseId) : null;
       if (schoolMode && !courseId) {
         setError("Selecciona tu curso.");
         return;
@@ -97,7 +99,7 @@ export default function LoginPage() {
       const payload = mode === "login"
         ? { email: data.email, password: data.password }
         : Object.fromEntries(Object.entries(data).filter(([key]) =>
-            ["name", "email", "password", "phone", "documentType", "document", "school", "course"].includes(key),
+            ["name", "email", "password", "phone", "documentType", "document", "schoolId", "courseId"].includes(key),
           ));
       const user = await authenticate(mode, payload);
       if (remember) localStorage.setItem("cpc-remember-email", data.email);
@@ -223,64 +225,6 @@ export default function LoginPage() {
               <div className="alert-box ok hidden" id="loginAlertOk">
                 <i className="ti ti-circle-check"></i>
                 <span>Acceso concedido. Redirigiendo…</span>
-              </div>
-              <div className="demo-roles-box" id="demoRolesBox">
-                <div className="demo-roles-title">
-                  Cuentas de prueba (simulación)
-                </div>
-                <button
-                  type="button"
-                  className="demo-role-chip"
-                  data-demo-email="diego.pena@example.com"
-                  data-demo-id="4"
-                  onClick={() => {
-                    setEmail("diego.pena@example.com");
-                    notify(
-                      "Usa la contraseña de prueba correspondiente después de ejecutar npm run seed:demo.",
-                    );
-                  }}
-                >
-                  <span>
-                    Administrador<small>diego.pena@example.com</small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="demo-role-chip"
-                  data-demo-email="camila.restrepo@example.com"
-                  data-demo-id="1"
-                  onClick={() => {
-                    setEmail("camila.restrepo@example.com");
-                    notify(
-                      "Usa la contraseña de prueba correspondiente después de ejecutar npm run seed:demo.",
-                    );
-                  }}
-                >
-                  <span>
-                    Estudiante (plan de grado)
-                    <small>camila.restrepo@example.com</small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="demo-role-chip"
-                  data-demo-email="mariana.cardenas@example.com"
-                  data-demo-id="3"
-                  onClick={() => {
-                    setEmail("mariana.cardenas@example.com");
-                    notify(
-                      "Usa la contraseña de prueba correspondiente después de ejecutar npm run seed:demo.",
-                    );
-                  }}
-                >
-                  <span>
-                    Cliente<small>mariana.cardenas@example.com</small>
-                  </span>
-                </button>
-                <p className="demo-roles-hint">
-                  Toca una cuenta para autocompletar el correo. Para ingresar
-                  necesitas una cuenta creada y su contraseña real.
-                </p>
               </div>
               <button
                 type="button"
