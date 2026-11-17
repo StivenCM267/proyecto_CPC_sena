@@ -1,6 +1,7 @@
 const argon2 = require("argon2");
 const jwt = require("jsonwebtoken");
 const repository = require("./auth.repository");
+const { permisosDe } = require("../config/permisos");
 
 const ESTADO_ACTIVO = 1;
 
@@ -26,7 +27,9 @@ function usuarioPublico(u) {
     numeroDocumento: u.numeroDocumento,
     idColegio: u.idColegio,
     idCurso: u.idCurso,
-    fechaRegistro: u.fechaRegistro
+    fechaRegistro: u.fechaRegistro,
+    // Qué puede hacer en el panel ({} para cliente y estudiante)
+    permisos: permisosDe(u.rol)
   };
 }
 

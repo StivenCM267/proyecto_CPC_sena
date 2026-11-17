@@ -1,5 +1,5 @@
 export const homeFor = (user) =>
-  user?.role === "admin"
+  user?.role === "admin" || user?.role === "empleado"
     ? "/admin"
     : user?.role === "estudiante"
       ? "/mi-viaje"

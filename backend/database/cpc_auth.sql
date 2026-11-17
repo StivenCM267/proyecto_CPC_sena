@@ -105,7 +105,8 @@ CREATE TABLE usuarios (
 INSERT INTO roles (id_rol, codigo_rol, nombre_rol) VALUES
   (1, 'admin',      'Administrador'),
   (2, 'cliente',    'Cliente'),
-  (3, 'estudiante', 'Estudiante');
+  (3, 'estudiante', 'Estudiante'),
+  (4, 'empleado',   'Empleado');
 
 INSERT INTO estados_usuario (id_estado_usuario, descripcion_estado) VALUES
   (1, 'Activo'),
@@ -129,7 +130,7 @@ INSERT INTO curso (id_curso, nombre_curso, id_colegio_curso) VALUES
   (4, '11-B', 2);
 
 -- ---------------------------------------------------------------------
--- 3 usuarios de prueba, uno por rol.
+-- 4 usuarios de prueba, uno por rol.
 -- Contraseña de los tres:  Cpc2026*Demo   (guardada como hash argon2id)
 -- Para cambiarla:  npm run hash -- "NuevaClave123"
 -- ---------------------------------------------------------------------
@@ -149,4 +150,8 @@ VALUES
   -- ADMINISTRADOR
   (4, 'Diego Alejandro Peña', 'diego.pena@example.com',
    '$argon2id$v=19$m=65536,t=3,p=4$XyB5j4ofF6jM96vGXEZgJg$650tDJC2iZyAIDZyoLEYa96iwhQIjh43Lzl8YjF/8jQ',
-   '3011234570', 'CC', '1020456790', 1, 1, NULL, NULL, '2026-08-06 11:24:08');
+   '3011234570', 'CC', '1020456790', 1, 1, NULL, NULL, '2026-08-06 11:24:08'),
+  -- EMPLEADO (atiende cotizaciones, ventas, reservas y abonos)
+  (5, 'Valentina Ríos Gómez', 'valentina.rios@example.com',
+   '$argon2id$v=19$m=65536,t=3,p=4$gsbWxEbx01F2NzSn7WAGWA$ra6NoCzaCyNCrDTyY/L2u+Yy+8qyf2kFrFXETjBgfrY',
+   '3011234575', 'CC', '1020456795', 4, 1, NULL, NULL, '2026-08-06 11:24:08');

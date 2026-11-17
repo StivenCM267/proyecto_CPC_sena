@@ -38,7 +38,8 @@ function Protected({ role, children }) {
         replace
       />
     );
-  if (role && user.role !== role)
+  // `role` puede ser un rol o una lista de roles permitidos
+  if (role && ![].concat(role).includes(user.role))
     return <Navigate to={homeFor(user)} replace />;
   return children;
 }
@@ -89,7 +90,7 @@ export default function AppRouter() {
           <Route
             path="admin"
             element={
-              <Protected role="admin">
+              <Protected role={["admin", "empleado"]}>
                 <Admin />
               </Protected>
             }

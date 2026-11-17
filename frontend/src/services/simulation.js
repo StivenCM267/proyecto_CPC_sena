@@ -371,7 +371,7 @@ export function createSimulation(storage) {
       };
     }
     requireUser();
-    if (path.startsWith('/admin/') && actor.role !== 'admin') failure('Se requiere administrador.', 403);
+    if (path.startsWith('/admin/') && !['admin', 'empleado'].includes(actor.role)) failure('Se requiere personal del panel.', 403);
     if (path === '/bookings') return db.ventas.filter(v => actor.role === 'admin' || v.id_usuario_venta === actor.id).map(v => booking(db, v));
     if (path === '/saved-quotes') return db.cotizaciones.filter(q => q.estado_cotizacion === 'abierto' && (actor.role === 'admin' || q.id_usuario_cotizacion === actor.id)).map(q => ({
       id: q.id_cotizacion,

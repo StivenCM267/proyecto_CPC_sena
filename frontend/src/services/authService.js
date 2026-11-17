@@ -1,6 +1,6 @@
 // Conexión con el backend de autenticación (Express + MySQL + JWT).
 // El token se guarda en sessionStorage, igual que en el proyecto Hotel Paraíso.
-const API_URL = import.meta.env.VITE_API_URL || "/api/auth";
+export const API = import.meta.env.VITE_API_URL || "/api";
 const CLAVE_SESION = "sesionCPC";
 
 /* ---------- sessionStorage ---------- */
@@ -42,6 +42,7 @@ export function aUsuarioCPC(u) {
     email: u.correo,
     phone: u.telefono || "",
     role: u.rol,
+    permissions: u.permisos || {}, // { sección: ["ver","crear","editar"] }
     profile: {
       documentType: u.tipoDocumento,
       document: u.numeroDocumento,
@@ -53,10 +54,10 @@ export function aUsuarioCPC(u) {
 }
 
 /* ---------- Peticiones ---------- */
-async function enviar(ruta, { metodo = "GET", datos, token } = {}) {
+export async function peticion(url, { metodo = "GET", datos, token } = {}) {
   let respuesta;
   try {
-    respuesta = await fetch(`${API_URL}${ruta}`, {
+    respuesta = await fetch(url, {
       method: metodo,
       headers: {
         ...(datos ? { "Content-Type": "application/json" } : {}),
@@ -80,6 +81,8 @@ async function enviar(ruta, { metodo = "GET", datos, token } = {}) {
   }
   return resultado;
 }
+
+const enviar = (ruta, opciones) => peticion(`${API}/auth${ruta}`, opciones);
 
 export const iniciarSesionAPI = (correo, password) =>
   enviar("/login", { metodo: "POST", datos: { correo, password } });

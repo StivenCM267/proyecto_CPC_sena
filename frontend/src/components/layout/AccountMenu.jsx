@@ -42,16 +42,20 @@ export default function AccountMenu({ mobile = false }) {
     role =
       user.role === "admin"
         ? "Administrador"
-        : user.role === "estudiante"
-          ? "Estudiante"
-          : "Cliente";
+        : user.role === "empleado"
+          ? "Empleado"
+          : user.role === "estudiante"
+            ? "Estudiante"
+            : "Cliente";
   const links =
-    user.role === "admin"
+    user.role === "admin" || user.role === "empleado"
       ? [
           [
             "/admin",
             "Panel de administración",
-            "Gestiona destinos, catálogo y ventas",
+            user.role === "admin"
+              ? "Gestiona destinos, catálogo y ventas"
+              : "Gestiona cotizaciones, ventas y reservas",
           ],
         ]
       : user.role === "estudiante"

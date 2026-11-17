@@ -10,6 +10,7 @@ export default function AdminSidebar({
   onSection,
   onLogout,
   onReset,
+  can = () => true, // can(sección, acción): permisos del usuario
 }) {
   return (
     <aside
@@ -34,12 +35,16 @@ export default function AdminSidebar({
         >
           <i className="ti ti-layout-dashboard" /> Panel general
         </button>
-        {NAV_GROUPS.map((group) => (
-          <Fragment key={group}>
-            <div className="nav-group-title">{group}</div>
-            {Object.entries(ENTITIES)
-              .filter(([, c]) => c.group === group && !c.hidden)
-              .map(([key, c]) => (
+        {NAV_GROUPS.map((group) => {
+          // Solo las secciones que el rol puede ver; sin secciones, no hay grupo
+          const items = Object.entries(ENTITIES).filter(
+            ([key, c]) => c.group === group && !c.hidden && can(key, "ver"),
+          );
+          if (!items.length) return null;
+          return (
+            <Fragment key={group}>
+              <div className="nav-group-title">{group}</div>
+              {items.map(([key, c]) => (
                 <button
                   key={key}
                   className={"nav-item " + (section === key ? "active" : "")}
@@ -49,15 +54,18 @@ export default function AdminSidebar({
                   <span className="nav-badge">{db?.[key]?.length || 0}</span>
                 </button>
               ))}
-          </Fragment>
-        ))}
+            </Fragment>
+          );
+        })}
       </nav>
       <div className="admin-sidebar-foot">
         <div className="admin-user-chip">
           <div className="admin-user-avatar">{user.name[0]}</div>
           <div className="admin-user-info">
             <div className="admin-user-name">{user.name}</div>
-            <div className="admin-user-role">Administrador</div>
+            <div className="admin-user-role">
+              {user.role === "empleado" ? "Empleado" : "Administrador"}
+            </div>
           </div>
         </div>
         <Link className="btn-logout btn-goto-app" to="/">
@@ -66,13 +74,15 @@ export default function AdminSidebar({
         <button className="btn-logout" onClick={onLogout}>
           Cerrar sesión
         </button>
-        <button
-          className="btn-logout"
-          style={{ marginTop: ".5rem" }}
-          onClick={onReset}
-        >
-          Restablecer datos
-        </button>
+        {onReset && (
+          <button
+            className="btn-logout"
+            style={{ marginTop: ".5rem" }}
+            onClick={onReset}
+          >
+            Restablecer datos
+          </button>
+        )}
       </div>
     </aside>
   );

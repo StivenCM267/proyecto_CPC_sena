@@ -59,8 +59,10 @@ export default function DataTable({
   onView,
   onEdit,
   onRemove,
+  can = () => true, // can(acción): permisos del usuario en esta sección
 }) {
   const cfg = ENTITIES[section];
+  const showActions = section === "ventas" || can("editar") || can("eliminar");
   return (
     <table className="data-table">
       <thead>
@@ -68,7 +70,7 @@ export default function DataTable({
           {cfg.columns.map((col) => (
             <th key={col}>{model.columnLabel(section, col)}</th>
           ))}
-          <th style={{ textAlign: "right" }}>Acciones</th>
+          {showActions && <th style={{ textAlign: "right" }}>Acciones</th>}
         </tr>
       </thead>
       <tbody>
@@ -79,6 +81,7 @@ export default function DataTable({
                 <Cell model={model} cfg={cfg} row={row} col={col} />
               </td>
             ))}
+            {showActions && (
             <td>
               <div className="row-actions">
                 {section === "ventas" && (
@@ -90,22 +93,27 @@ export default function DataTable({
                     <i className="ti ti-list-details" />
                   </button>
                 )}
-                <button
-                  className="icon-btn icon-btn--edit"
-                  title="Editar"
-                  onClick={() => onEdit(row)}
-                >
-                  <i className="ti ti-pencil" />
-                </button>
-                <button
-                  className="icon-btn icon-btn--del"
-                  title="Eliminar"
-                  onClick={() => onRemove(row[cfg.pk])}
-                >
-                  <i className="ti ti-trash" />
-                </button>
+                {can("editar") && (
+                  <button
+                    className="icon-btn icon-btn--edit"
+                    title="Editar"
+                    onClick={() => onEdit(row)}
+                  >
+                    <i className="ti ti-pencil" />
+                  </button>
+                )}
+                {can("eliminar") && (
+                  <button
+                    className="icon-btn icon-btn--del"
+                    title="Eliminar"
+                    onClick={() => onRemove(row[cfg.pk])}
+                  >
+                    <i className="ti ti-trash" />
+                  </button>
+                )}
               </div>
             </td>
+            )}
           </tr>
         ))}
       </tbody>

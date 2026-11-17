@@ -206,7 +206,13 @@ const EmptyRow = ({ cols, children }) => (
 );
 // Detalle de una venta: datos, cotización, progreso de pago, servicios y abonos.
 // `actions` trae las operaciones (cada una devuelve true si se guardó).
-export default function SaleDetail({ DB, model, saleId, actions }) {
+export default function SaleDetail({
+  DB,
+  model,
+  saleId,
+  actions,
+  canDelete = true, // false: oculta los botones de eliminar
+}) {
   const [form, setForm] = useState(null); // null | {kind:"add"|"payment"} | {kind:"edit", id}
   const s = model.saleDetail(saleId);
   const { venta, cot } = s;
@@ -393,13 +399,15 @@ export default function SaleDetail({ DB, model, saleId, actions }) {
                         >
                           <i className="ti ti-pencil"></i>
                         </button>
-                        <button
-                          className="icon-btn icon-btn--del"
-                          title="Eliminar"
-                          onClick={() => actions.deleteItem(d.id_detalle_venta)}
-                        >
-                          <i className="ti ti-trash"></i>
-                        </button>
+                        {canDelete && (
+                          <button
+                            className="icon-btn icon-btn--del"
+                            title="Eliminar"
+                            onClick={() => actions.deleteItem(d.id_detalle_venta)}
+                          >
+                            <i className="ti ti-trash"></i>
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -452,13 +460,15 @@ export default function SaleDetail({ DB, model, saleId, actions }) {
                   </td>
                   <td>
                     <div className="row-actions">
-                      <button
-                        className="icon-btn icon-btn--del"
-                        title="Eliminar"
-                        onClick={() => actions.deletePayment(a.id_abono)}
-                      >
-                        <i className="ti ti-trash"></i>
-                      </button>
+                      {canDelete && (
+                        <button
+                          className="icon-btn icon-btn--del"
+                          title="Eliminar"
+                          onClick={() => actions.deletePayment(a.id_abono)}
+                        >
+                          <i className="ti ti-trash"></i>
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

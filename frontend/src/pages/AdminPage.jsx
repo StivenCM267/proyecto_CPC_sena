@@ -11,6 +11,7 @@ import AdminDashboard from "../components/admin/AdminDashboard";
 import AdminModal from "../components/admin/AdminModal";
 import DataTable from "../components/admin/DataTable";
 import RecordForm from "../components/admin/RecordForm";
+import UsuarioForm from "../components/admin/UsuarioForm";
 import SaleDetail from "../components/admin/SaleDetail";
 import { Loading, Feedback } from "../components/common/Feedback";
 // El detalle de venta guarda los servicios por posición dentro de la venta.
@@ -19,6 +20,9 @@ export default function AdminPage() {
   const { user, logout } = useAuth(),
     navigate = useNavigate(),
     { data: db, error, loading, reload } = useApi("/admin/model");
+  // Permisos del rol (vienen del backend al iniciar sesión): can("ventas", "editar")
+  const can = (sectionKey, action) =>
+    Boolean(user.permissions?.[sectionKey]?.includes(action));
   const [section, setSection] = useState("dashboard"),
     [search, setSearch] = useState(""),
     [menu, setMenu] = useState(false),
@@ -71,6 +75,8 @@ export default function AdminPage() {
     }
   }
   async function remove(key, id) {
+    if (!can(key, "eliminar"))
+      return showError("No tienes permiso para eliminar registros.");
     const ok = await confirmAction(
       "¿Eliminar este registro?",
       "Esta acción modificará los datos guardados.",
@@ -84,6 +90,10 @@ export default function AdminPage() {
   }
   async function save(e) {
     e.preventDefault();
+    if (!can(edit.key, edit.row ? "editar" : "crear")) {
+      showError("No tienes permiso para esta acción.");
+      return;
+    }
     const all = Object.fromEntries(new FormData(e.currentTarget));
     const fields = [
       ...ENTITIES[edit.key].fields,
@@ -91,6 +101,7 @@ export default function AdminPage() {
     ];
     const body = { ...edit.row };
     for (const f of fields) {
+      if (!(f.key in all)) continue; // campo que no se muestra en este formulario
       const v = all[f.key];
       if (f.type === "password" && !v) continue;
       if (f.required && !f.requiredOnCreateOnly && !String(v ?? "").trim()) {
@@ -190,7 +201,8 @@ export default function AdminPage() {
             await logout();
             navigate("/");
           }}
-          onReset={resetCatalog}
+          onReset={user.role === "admin" ? resetCatalog : undefined}
+          can={can}
         />
         <div className="admin-main">
           <header className="admin-topbar">
@@ -216,13 +228,15 @@ export default function AdminPage() {
                       onChange={(e) => setSearch(e.target.value)}
                     />
                   </div>
-                  <button
-                    className="btn-new"
-                    id="btnNewRecord"
-                    onClick={() => openEdit(section, null)}
-                  >
-                    Nuevo
-                  </button>
+                  {can(section, "crear") && (
+                    <button
+                      className="btn-new"
+                      id="btnNewRecord"
+                      onClick={() => openEdit(section, null)}
+                    >
+                      Nuevo
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -254,6 +268,7 @@ export default function AdminPage() {
                       }}
                       onEdit={(row) => openEdit(section, row)}
                       onRemove={(id) => remove(section, id)}
+                      can={(action) => can(section, action)}
                     />
                   ) : (
                     <div className="empty-state">
@@ -289,13 +304,21 @@ export default function AdminPage() {
                   e.target.name === "tipo_item" && setType(e.target.value)
                 }
               >
-                <RecordForm
-                  key={edit.key + (edit.row?.[editing.pk] ?? "new")}
-                  entityKey={edit.key}
-                  row={edit.row}
-                  type={type}
-                  model={model}
-                />
+                {edit.key === "usuarios" ? (
+                  <UsuarioForm
+                    key={"usuarios" + (edit.row?.[editing.pk] ?? "new")}
+                    row={edit.row}
+                    model={model}
+                  />
+                ) : (
+                  <RecordForm
+                    key={edit.key + (edit.row?.[editing.pk] ?? "new")}
+                    entityKey={edit.key}
+                    row={edit.row}
+                    type={type}
+                    model={model}
+                  />
+                )}
               </div>
             </div>
             <div className="modal-footer">
@@ -331,6 +354,7 @@ export default function AdminPage() {
               model={model}
               saleId={saleId}
               actions={saleActions}
+              canDelete={can("ventas", "eliminar")}
             />
           </div>
           <div className="modal-footer">

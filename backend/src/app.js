@@ -4,6 +4,7 @@ const helmet = require("helmet");
 
 const pool = require("./config/db");
 const authRoutes = require("./auth/auth.routes");
+const usuariosAdminRoutes = require("./admin/usuarios.routes");
 
 const app = express();
 
@@ -16,13 +17,14 @@ const origenesPermitidos = (process.env.CORS_ORIGIN || "http://localhost:5173")
 
 app.use(cors({
   origin: origenesPermitidos,
-  methods: ["GET", "POST", "OPTIONS"],
+  methods: ["GET", "POST", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json({ limit: "10kb" }));
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin/usuarios", usuariosAdminRoutes);
 
 app.get("/api", (req, res) => {
   res.status(200).json({ mensaje: "API Caminantes por Colombia funcionando" });
