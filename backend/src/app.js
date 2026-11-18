@@ -5,6 +5,8 @@ const helmet = require("helmet");
 const pool = require("./config/db");
 const authRoutes = require("./auth/auth.routes");
 const usuariosAdminRoutes = require("./admin/usuarios.routes");
+const catalogosRoutes = require("./catalogos/catalogos.routes");
+const catalogoPublicoRoutes = require("./catalogos/publico.routes");
 
 const app = express();
 
@@ -25,6 +27,8 @@ app.use(express.json({ limit: "10kb" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);
+app.use("/api/admin/catalogos", catalogosRoutes);
+app.use("/api/catalogo", catalogoPublicoRoutes);
 
 app.get("/api", (req, res) => {
   res.status(200).json({ mensaje: "API Caminantes por Colombia funcionando" });

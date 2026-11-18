@@ -23,6 +23,8 @@ const keys = {
   abonos: 'id_abono',
   boletas: 'id_boleta'
 };
+// Tablas que ya viven en MySQL: la simulación guarda una copia para que sus relaciones sigan siendo consistentes.
+const SYNC_TABLES = ['destinos', 'colegios', 'curso', 'estados_usuario', 'estados_colegio', 'estados_ventas', 'metodos_pagos', 'catalogo_items', 'servicios_adicionales'];
 const failure = (message, status = 400) => {
   throw Object.assign(new Error(message), {
     status
@@ -532,6 +534,12 @@ export function createSimulation(storage) {
   }
   return {
     syncUser,
+    // Reemplaza en la simulación las tablas que vienen del backend (solo las de SYNC_TABLES).
+    syncTables(tables) {
+      const db = read();
+      for (const key of SYNC_TABLES) if (Array.isArray(tables?.[key])) db[key] = copy(tables[key]);
+      write(db);
+    },
     request(path, options = {}) {
       const db = read(),
         result = handle(db, path, options.method || 'GET', options.body || {});

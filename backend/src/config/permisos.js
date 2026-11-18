@@ -10,6 +10,7 @@ const GESTIONAR = ["ver", "crear", "editar"];
 const PERMISOS = {
   admin: {
     directorio: VER, // nombres de usuarios para mostrar compradores en ventas
+    referencias: VER, // leer estados y métodos de pago (etiquetas del panel)
     usuarios: GESTIONAR,
     destinos: GESTIONAR,
     colegios: GESTIONAR,
@@ -30,6 +31,7 @@ const PERMISOS = {
   },
   empleado: {
     directorio: VER,
+    referencias: VER, // ve las etiquetas de estados y métodos de pago sin administrarlos
     // Consulta el catálogo pero no lo modifica
     destinos: VER,
     colegios: VER,

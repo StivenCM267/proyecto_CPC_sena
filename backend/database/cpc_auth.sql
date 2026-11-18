@@ -1,6 +1,6 @@
 -- =====================================================================
 -- CPC - Caminantes por Colombia
--- Base de datos MÍNIMA para autenticación (registro / login / JWT)
+-- Autenticación (registro / login / JWT) + catálogos del panel (Fases 1 y 2)
 -- Compatible con MySQL 8 y MariaDB 10.5+
 --
 -- Los nombres de tablas y columnas son los mismos que usa la simulación
@@ -31,13 +31,138 @@ CREATE TABLE roles (
 CREATE TABLE estados_usuario (
   id_estado_usuario  TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   descripcion_estado VARCHAR(30) NOT NULL,
-  PRIMARY KEY (id_estado_usuario)
+  PRIMARY KEY (id_estado_usuario),
+  UNIQUE KEY uq_estados_usuario_desc (descripcion_estado)
 ) ENGINE=InnoDB;
 
 CREATE TABLE estados_colegio (
   id_estado_colegio  TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   descripcion_estado VARCHAR(30) NOT NULL,
-  PRIMARY KEY (id_estado_colegio)
+  PRIMARY KEY (id_estado_colegio),
+  UNIQUE KEY uq_estados_colegio_desc (descripcion_estado)
+) ENGINE=InnoDB;
+
+CREATE TABLE estados_ventas (
+  id_estado_venta    TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  descripcion_estado VARCHAR(30) NOT NULL,
+  PRIMARY KEY (id_estado_venta),
+  UNIQUE KEY uq_estados_ventas_desc (descripcion_estado)
+) ENGINE=InnoDB;
+
+CREATE TABLE metodos_pagos (
+  id_metodo_pago TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre_metodo  VARCHAR(60) NOT NULL,
+  PRIMARY KEY (id_metodo_pago),
+  UNIQUE KEY uq_metodos_pagos_nombre (nombre_metodo)
+) ENGINE=InnoDB;
+
+CREATE TABLE destinos (
+  id_destino          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre_destino      VARCHAR(150) NOT NULL,
+  descripcion_destino TEXT NOT NULL,
+  imagen_destino      VARCHAR(255) NULL,       -- ruta, Ej: destinos/cartagena.jpg
+  estado_destino      ENUM('activo','inactivo') NOT NULL DEFAULT 'activo',
+  PRIMARY KEY (id_destino),
+  UNIQUE KEY uq_destinos_nombre (nombre_destino)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Catálogo de servicios (Fase 2)
+-- catalogo_items guarda lo común; cada tipo tiene su tabla de detalle (1 a 1).
+-- El panel los ve "aplanados" con prefijo ext_ (ext_cupos_plan, ext_precio_noche_hotel...).
+-- ---------------------------------------------------------------------
+CREATE TABLE servicios_adicionales (
+  id_servicio     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre_servicio VARCHAR(80) NOT NULL,
+  PRIMARY KEY (id_servicio),
+  UNIQUE KEY uq_servicios_adicionales_nombre (nombre_servicio)
+) ENGINE=InnoDB;
+
+CREATE TABLE catalogo_items (
+  id_item             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  tipo_item           ENUM('PLAN','HOTEL','ACTIVIDAD','TRANSPORTE','EXTRA') NOT NULL,
+  id_destino_item     INT UNSIGNED NULL,       -- los extras (seguros, etc.) no tienen destino
+  nombre_item         VARCHAR(150) NOT NULL,
+  descripcion_item    TEXT NULL,
+  precio_base_item    DECIMAL(12,2) NOT NULL,
+  unidad_venta_item   ENUM('unico','por_persona','por_noche','por_dia') NOT NULL DEFAULT 'unico',
+  imagen_item         VARCHAR(255) NULL,
+  estado_item         ENUM('activo','inactivo') NOT NULL DEFAULT 'activo',
+  fecha_creacion_item DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_item),
+  UNIQUE KEY uq_items_tipo_nombre (tipo_item, nombre_item),
+  KEY idx_items_destino (id_destino_item),
+  CONSTRAINT fk_items_destino FOREIGN KEY (id_destino_item) REFERENCES destinos (id_destino),
+  CONSTRAINT ck_items_precio CHECK (precio_base_item >= 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE items_plan (
+  id_item                     INT UNSIGNED NOT NULL,
+  duracion_dias_plan          SMALLINT UNSIGNED NOT NULL,
+  cupos_plan                  INT UNSIGNED NOT NULL DEFAULT 0,
+  medio_transporte_plan       VARCHAR(60) NOT NULL,
+  alimentacion_plan           VARCHAR(100) NULL,
+  id_hotel_incluido_plan      INT UNSIGNED NULL,   -- debe ser un item de tipo HOTEL
+  id_transporte_incluido_plan INT UNSIGNED NULL,   -- debe ser un item de tipo TRANSPORTE
+  galeria_plan                TEXT NULL,           -- una ruta por línea
+  itinerario_plan             TEXT NULL,           -- un día por línea: Título | Descripción
+  incluye_plan                TEXT NULL,           -- uno por línea
+  no_incluye_plan             TEXT NULL,           -- uno por línea
+  PRIMARY KEY (id_item),
+  CONSTRAINT fk_plan_item FOREIGN KEY (id_item) REFERENCES catalogo_items (id_item) ON DELETE CASCADE,
+  CONSTRAINT fk_plan_hotel FOREIGN KEY (id_hotel_incluido_plan) REFERENCES catalogo_items (id_item),
+  CONSTRAINT fk_plan_transporte FOREIGN KEY (id_transporte_incluido_plan) REFERENCES catalogo_items (id_item),
+  CONSTRAINT ck_plan_duracion CHECK (duracion_dias_plan >= 1)
+) ENGINE=InnoDB;
+
+-- Actividades incluidas en un plan (en el panel: "IDs de actividades", Ej: 5,4)
+CREATE TABLE plan_actividades (
+  id_plan      INT UNSIGNED NOT NULL,
+  id_actividad INT UNSIGNED NOT NULL,        -- debe ser un item de tipo ACTIVIDAD
+  orden        TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_plan, id_actividad),
+  CONSTRAINT fk_planact_plan FOREIGN KEY (id_plan) REFERENCES catalogo_items (id_item) ON DELETE CASCADE,
+  CONSTRAINT fk_planact_actividad FOREIGN KEY (id_actividad) REFERENCES catalogo_items (id_item)
+) ENGINE=InnoDB;
+
+CREATE TABLE items_hotel (
+  id_item                   INT UNSIGNED NOT NULL,
+  categoria_estrellas_hotel TINYINT UNSIGNED NOT NULL,
+  precio_noche_hotel        DECIMAL(12,2) NOT NULL,
+  precio_persona_hotel      DECIMAL(12,2) NULL,
+  tipo_habitacion_hotel     VARCHAR(60) NOT NULL,
+  ubicacion_hotel           VARCHAR(200) NULL,
+  PRIMARY KEY (id_item),
+  CONSTRAINT fk_hotel_item FOREIGN KEY (id_item) REFERENCES catalogo_items (id_item) ON DELETE CASCADE,
+  CONSTRAINT ck_hotel_estrellas CHECK (categoria_estrellas_hotel BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+
+CREATE TABLE items_actividad (
+  id_item            INT UNSIGNED NOT NULL,
+  duracion_actividad VARCHAR(60) NOT NULL,
+  video_actividad    VARCHAR(255) NULL,
+  imagen_actividad   VARCHAR(255) NULL,
+  PRIMARY KEY (id_item),
+  CONSTRAINT fk_actividad_item FOREIGN KEY (id_item) REFERENCES catalogo_items (id_item) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE items_transporte (
+  id_item                         INT UNSIGNED NOT NULL,
+  tipo_transporte                 VARCHAR(60) NOT NULL,
+  origen_transporte               VARCHAR(150) NULL,
+  destino_transporte              VARCHAR(150) NULL,
+  capacidad_pasajeros_transporte  SMALLINT UNSIGNED NULL,
+  PRIMARY KEY (id_item),
+  CONSTRAINT fk_transporte_item FOREIGN KEY (id_item) REFERENCES catalogo_items (id_item) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE items_extra (
+  id_item             INT UNSIGNED NOT NULL,
+  categoria_extra     VARCHAR(60) NOT NULL,
+  detalle_extra       TEXT NULL,
+  dias_vigencia_extra SMALLINT UNSIGNED NULL,
+  PRIMARY KEY (id_item),
+  CONSTRAINT fk_extra_item FOREIGN KEY (id_item) REFERENCES catalogo_items (id_item) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -52,6 +177,7 @@ CREATE TABLE colegios (
   num_estudiantes_colegio INT UNSIGNED NOT NULL DEFAULT 0,
   id_estado_colegio       TINYINT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (id_colegio),
+  UNIQUE KEY uq_colegios_nombre (nombre_colegio),
   CONSTRAINT fk_colegios_estado
     FOREIGN KEY (id_estado_colegio) REFERENCES estados_colegio (id_estado_colegio)
 ) ENGINE=InnoDB;
@@ -116,6 +242,104 @@ INSERT INTO estados_usuario (id_estado_usuario, descripcion_estado) VALUES
 INSERT INTO estados_colegio (id_estado_colegio, descripcion_estado) VALUES
   (1, 'Activo'),
   (2, 'Inactivo');
+
+INSERT INTO estados_ventas (id_estado_venta, descripcion_estado) VALUES
+  (1, 'Pendiente'),
+  (2, 'Parcial'),
+  (3, 'Pagado'),
+  (4, 'Cancelado');
+
+INSERT INTO metodos_pagos (id_metodo_pago, nombre_metodo) VALUES
+  (1, 'Tarjeta de crédito'),
+  (2, 'Tarjeta débito'),
+  (3, 'PSE'),
+  (4, 'Nequi'),
+  (5, 'Efectivo');
+
+INSERT INTO destinos (id_destino, nombre_destino, descripcion_destino, imagen_destino, estado_destino) VALUES
+  (1, 'Cartagena de Indias, Bolívar', 'Ciudad amurallada patrimonio de la humanidad.', 'destinos/cartagena.jpg', 'activo'),
+  (2, 'Guatapé, Antioquia', 'Pueblo colorido conocido por sus zócalos y su cercanía al embalse.', 'destinos/guatape.jpg', 'activo'),
+  (3, 'San Andrés Isla', 'Mar de siete colores, playas de arena blanca y cultura raizal.', 'imagenes/sandres.webp', 'activo'),
+  (4, 'Santa Marta y Sierra Nevada, Magdalena', 'Bahía histórica, playas del Tayrona y la montaña costera más alta del mundo.', 'imagenes/nevada.webp', 'activo'),
+  (5, 'Eje Cafetero, Quindío', 'Paisaje cultural cafetero, fincas, cascadas y pueblos de montaña.', 'imagenes/cafetero.webp', 'activo');
+
+-- ---------------------------------------------------------------------
+-- Datos del catálogo de servicios (mismos IDs que simulation.json)
+-- ---------------------------------------------------------------------
+INSERT INTO servicios_adicionales (id_servicio, nombre_servicio) VALUES
+  (1, 'Wifi'),
+  (2, 'Desayuno incluido'),
+  (3, 'Piscina'),
+  (4, 'Parqueadero');
+
+INSERT INTO catalogo_items (id_item, tipo_item, id_destino_item, nombre_item, descripcion_item, precio_base_item, unidad_venta_item, imagen_item, estado_item, fecha_creacion_item) VALUES
+  (1, 'HOTEL', 1, 'Hotel Boutique Getsemaní', 'Hotel boutique dentro del barrio histórico de Getsemaní.', 180000, 'por_noche', 'imagenes/cartagena.jfif', 'activo', '2026-08-06 11:24:16'),
+  (2, 'PLAN', 1, 'Cartagena Histórica', 'Tres días por la ciudad amurallada y el Castillo San Felipe.', 550000, 'por_persona', 'imagenes/cartagena.jfif', 'activo', '2026-08-06 11:24:16'),
+  (3, 'ACTIVIDAD', 1, 'Tour Islas del Rosario', 'Excursión en lancha al archipiélago de Islas del Rosario.', 120000, 'por_persona', 'imagenes/excursion-opt.jpg', 'activo', '2026-08-06 11:24:16'),
+  (4, 'ACTIVIDAD', 1, 'City Tour Cartagena', 'Recorrido guiado por el centro histórico amurallado.', 60000, 'por_persona', 'imagenes/cartagena.jfif', 'activo', '2026-08-06 11:24:16'),
+  (5, 'ACTIVIDAD', 1, 'Visita a Barú', 'Día de playa en Barú con almuerzo típico.', 95000, 'por_persona', 'imagenes/playaspaci-opt.jpg', 'activo', '2026-08-06 11:24:16'),
+  (6, 'EXTRA', NULL, 'Seguro de viaje básico', 'Cobertura médica básica para el viaje.', 45000, 'por_dia', NULL, 'activo', '2026-08-06 11:24:17'),
+  (7, 'TRANSPORTE', 1, 'Traslado aeropuerto-hotel Cartagena', 'Transporte privado del aeropuerto al hotel.', 70000, 'unico', NULL, 'activo', '2026-08-06 11:24:17'),
+  (8, 'PLAN', 1, 'Cartagena Playas y Barú', 'Cuatro días que combinan la ciudad amurallada con un día de playa en Barú.', 890000, 'por_persona', 'imagenes/playaspaci-opt.jpg', 'activo', '2026-11-01 09:00:00'),
+  (9, 'HOTEL', 3, 'Hotel Isleño Frente al Mar', 'Hotel cómodo a pasos de la playa, con piscina y desayuno tipo buffet.', 210000, 'por_noche', 'imagenes/sandres.webp', 'activo', '2026-11-01 09:00:00'),
+  (10, 'ACTIVIDAD', 3, 'Vuelta a la isla y Johnny Cay', 'Recorrido en lancha hasta el cayo con almuerzo típico y tiempo de playa.', 140000, 'por_persona', 'imagenes/poster-video3.jpg', 'activo', '2026-11-01 09:00:00'),
+  (11, 'ACTIVIDAD', 3, 'Mar de siete colores y Acuario', 'Paseo por el mar de siete colores con snorkel y visita al Acuario natural.', 110000, 'por_persona', 'imagenes/sandres.webp', 'activo', '2026-11-01 09:00:00'),
+  (12, 'TRANSPORTE', 3, 'Traslado aeropuerto-hotel San Andrés', 'Transporte privado del aeropuerto al hotel y regreso.', 50000, 'unico', NULL, 'activo', '2026-11-01 09:00:00'),
+  (13, 'PLAN', 3, 'San Andrés Paraíso', 'Cinco días de playa, mar de siete colores y cayos en la isla más soñada del Caribe.', 1450000, 'por_persona', 'imagenes/sandres.webp', 'activo', '2026-11-01 09:00:00'),
+  (14, 'HOTEL', 4, 'Hotel Bahía Santa Marta', 'Hotel con vista a la bahía, piscina y a pocos minutos de la playa.', 190000, 'por_noche', 'imagenes/nevada.webp', 'activo', '2026-11-01 09:00:00'),
+  (15, 'ACTIVIDAD', 4, 'Parque Tayrona - Cabo San Juan', 'Caminata guiada entre selva y mar hasta las playas del parque.', 130000, 'por_persona', 'imagenes/sierra.jpg', 'activo', '2026-11-01 09:00:00'),
+  (16, 'ACTIVIDAD', 4, 'Caminata Minca y cascadas', 'Ascenso por la Sierra Nevada con visita a cascadas y finca cafetera.', 95000, 'por_persona', 'imagenes/sierra.jpg', 'activo', '2026-11-01 09:00:00'),
+  (17, 'TRANSPORTE', 4, 'Traslado aeropuerto-hotel Santa Marta', 'Transporte privado del aeropuerto al hotel y regreso.', 60000, 'unico', NULL, 'activo', '2026-11-01 09:00:00'),
+  (18, 'PLAN', 4, 'Santa Marta y Sierra Nevada', 'Cuatro días entre el Tayrona, la bahía de Santa Marta y las montañas de Minca.', 980000, 'por_persona', 'imagenes/nevada.webp', 'activo', '2026-11-01 09:00:00'),
+  (19, 'HOTEL', 5, 'Hotel Finca Cafetera', 'Finca-hotel entre cafetales, con terraza y vista a las montañas.', 170000, 'por_noche', 'imagenes/cafetero.webp', 'activo', '2026-11-01 09:00:00'),
+  (20, 'ACTIVIDAD', 5, 'Tour del café y cata', 'Recorrido por la finca, proceso del grano y cata guiada.', 75000, 'por_persona', 'imagenes/cafetero.webp', 'activo', '2026-11-01 09:00:00'),
+  (21, 'ACTIVIDAD', 5, 'Aventura en tirolina', 'Circuito de tirolinas con vistas al valle, equipo y guías certificados.', 85000, 'por_persona', 'imagenes/valores.webp', 'activo', '2026-11-01 09:00:00'),
+  (22, 'TRANSPORTE', 5, 'Traslado aeropuerto Pereira - finca', 'Transporte privado desde el aeropuerto hasta el hotel y regreso.', 80000, 'unico', NULL, 'activo', '2026-11-01 09:00:00'),
+  (23, 'PLAN', 5, 'Eje Cafetero Esencial', 'Tres días de montaña, café y aventura en el corazón del paisaje cafetero.', 760000, 'por_persona', 'imagenes/cafetero.webp', 'activo', '2026-11-01 09:00:00');
+
+INSERT INTO items_hotel (id_item, categoria_estrellas_hotel, precio_noche_hotel, precio_persona_hotel, tipo_habitacion_hotel, ubicacion_hotel) VALUES
+  (1, 4, 180000, 90000, 'Doble', 'Getsemaní, Cartagena, Bolívar'),
+  (9, 4, 210000, 105000, 'Doble', 'Zona Centro, San Andrés Isla'),
+  (14, 4, 190000, 95000, 'Doble', 'El Rodadero, Santa Marta'),
+  (19, 4, 170000, 85000, 'Doble', 'Salento, Quindío');
+
+INSERT INTO items_actividad (id_item, duracion_actividad, video_actividad, imagen_actividad) VALUES
+  (3, 'Día completo', NULL, NULL),
+  (4, '4 horas', NULL, NULL),
+  (5, 'Día completo', NULL, NULL),
+  (10, 'Día completo', NULL, NULL),
+  (11, '5 horas', NULL, NULL),
+  (15, 'Día completo', NULL, NULL),
+  (16, '8 horas', NULL, NULL),
+  (20, '4 horas', NULL, NULL),
+  (21, '3 horas', NULL, NULL);
+
+INSERT INTO items_transporte (id_item, tipo_transporte, origen_transporte, destino_transporte, capacidad_pasajeros_transporte) VALUES
+  (7, 'Aeropuerto-hotel', 'Aeropuerto Rafael Núñez', 'Hotel en Cartagena', 4),
+  (12, 'Aeropuerto-hotel', 'Aeropuerto Gustavo Rojas Pinilla', 'Hotel en San Andrés', 4),
+  (17, 'Aeropuerto-hotel', 'Aeropuerto Simón Bolívar', 'Hotel en Santa Marta', 4),
+  (22, 'Aeropuerto-hotel', 'Aeropuerto Matecaña', 'Hotel en Salento', 4);
+
+INSERT INTO items_extra (id_item, categoria_extra, detalle_extra, dias_vigencia_extra) VALUES
+  (6, 'seguro', 'Cobertura médica básica internacional', 3);
+
+INSERT INTO items_plan (id_item, duracion_dias_plan, cupos_plan, medio_transporte_plan, alimentacion_plan, id_hotel_incluido_plan, id_transporte_incluido_plan, galeria_plan, itinerario_plan, incluye_plan, no_incluye_plan) VALUES
+  (2, 3, 21, 'Avión', 'Desayuno incluido', 1, 7, 'imagenes/sostenible.webp\nimagenes/mision.webp\nimagenes/excursion-opt.jpg\nimagenes/cartagena.jfif', 'Llegada y Getsemaní | Traslado privado al hotel, check-in y paseo por el barrio de Getsemaní.\nCiudad amurallada | City tour guiado por el centro histórico y el Castillo San Felipe.\nDespedida | Desayuno, tiempo libre y traslado al aeropuerto.', 'Tiquetes aéreos (según ciudad de salida)\n2 noches en Hotel Boutique Getsemaní\nDesayunos\nCity tour guiado\nTraslados aeropuerto - hotel - aeropuerto', 'Gastos personales y propinas\nAlmuerzos y cenas\nSeguro de viaje (puedes agregarlo)'),
+  (8, 4, 18, 'Avión + lancha', 'Desayuno incluido y almuerzo en Barú', 1, 7, 'imagenes/playaspaci-opt.jpg\nimagenes/poster-video3.jpg\nimagenes/sostenible.webp\nimagenes/mision.webp\nimagenes/cartagena.jfif', 'Llegada y Getsemaní | Traslado privado al hotel, check-in y recorrido libre por el barrio de Getsemaní al atardecer.\nCiudad amurallada | City tour guiado por el centro histórico, el Castillo San Felipe y las plazas coloniales.\nDía de playa en Barú | Salida en lancha, almuerzo frente al mar y tiempo libre para snorkel y descanso.\nDespedida | Desayuno, tiempo libre para compras y traslado al aeropuerto.', 'Tiquetes aéreos desde las principales ciudades (según salida)\n3 noches de alojamiento en Hotel Boutique Getsemaní\nDesayunos y almuerzo en Barú\nCity tour guiado\nVisita a Barú con lancha\nTraslados aeropuerto - hotel - aeropuerto\nAsistencia durante todo el viaje', 'Gastos personales y propinas\nComidas no indicadas en el programa\nSeguro de viaje (puedes agregarlo)'),
+  (13, 5, 16, 'Avión', 'Desayuno incluido', 9, 12, 'imagenes/sandres.webp\nimagenes/poster-video3.jpg\nimagenes/playaspaci-opt.jpg', 'Bienvenidos a la isla | Llegada, traslado al hotel y tarde libre de playa.\nMar de siete colores | Paseo en lancha con snorkel y visita al Acuario natural.\nJohnny Cay | Día completo en el cayo con almuerzo típico y música raizal.\nDía libre | Descanso, compras en el centro y atardecer en la playa.\nRegreso | Desayuno y traslado al aeropuerto.', 'Tiquetes aéreos (según ciudad de salida)\n4 noches en Hotel Isleño Frente al Mar\nDesayunos\nPaseo mar de siete colores y Acuario\nDía en Johnny Cay con almuerzo\nTraslados aeropuerto - hotel - aeropuerto\nTarjeta de turismo y asistencia', 'Gastos personales\nAlmuerzos y cenas no indicados\nSeguro de viaje (puedes agregarlo)'),
+  (18, 4, 20, 'Avión', 'Desayuno incluido', 14, 17, 'imagenes/nevada.webp\nimagenes/sierra.jpg\nimagenes/playaspaci-opt.jpg', 'Llegada a Santa Marta | Traslado al hotel y tarde libre en la bahía.\nParque Tayrona | Caminata guiada hasta Cabo San Juan y baño en el mar.\nMinca y cascadas | Ascenso a la Sierra Nevada, cascadas y degustación de café.\nDespedida | Desayuno y traslado al aeropuerto.', 'Tiquetes aéreos (según ciudad de salida)\n3 noches en Hotel Bahía Santa Marta\nDesayunos\nEntrada y guía al Parque Tayrona\nExcursión a Minca y cascadas\nTraslados aeropuerto - hotel - aeropuerto', 'Gastos personales\nAlmuerzos y cenas no indicados\nSeguro de viaje (puedes agregarlo)'),
+  (23, 3, 24, 'Bus privado', 'Desayuno y almuerzo', 19, 22, 'imagenes/cafetero.webp\nimagenes/valores.webp', 'Llegada y Salento | Traslado a la finca, check-in y paseo por el pueblo.\nCafé y aventura | Tour del café con cata por la mañana y tirolinas en la tarde.\nDespedida | Desayuno, tiempo libre y traslado al aeropuerto.', 'Traslado privado desde Pereira\n2 noches en Hotel Finca Cafetera\nDesayunos y un almuerzo\nTour del café con cata\nCircuito de tirolinas\nGuía local y asistencia', 'Tiquetes aéreos\nGastos personales\nSeguro de viaje (puedes agregarlo)');
+
+INSERT INTO plan_actividades (id_plan, id_actividad, orden) VALUES
+  (2, 4, 1),
+  (8, 5, 1),
+  (8, 4, 2),
+  (13, 10, 1),
+  (13, 11, 2),
+  (18, 15, 1),
+  (18, 16, 2),
+  (23, 20, 1),
+  (23, 21, 2);
 
 INSERT INTO colegios
   (id_colegio, nombre_colegio, correo_colegio, tel_colegio, direccion_colegio, num_estudiantes_colegio, id_estado_colegio)
