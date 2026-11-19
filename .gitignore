@@ -4,4 +4,5 @@ backend/storage/
 .env
 *.log
 .env.*
-!.env.example
+.DS_Store
+
