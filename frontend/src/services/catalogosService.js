@@ -5,6 +5,7 @@ const ADMIN = `${API}/admin/catalogos`;
 
 // Secciones del panel que ya se guardan en MySQL
 export const SECCIONES_BD = [
+  "codigos_descuento",
   "catalogo_items",
   "servicios_adicionales",
   "destinos",

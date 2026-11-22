@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { useCart } from "../context/CartContext";
 import { asset, money, tomorrow, units } from "../utils/format";
+import { IVA } from "../utils/planModel";
 import { Loading, Feedback } from "../components/common/Feedback";
 export default function BuilderPage() {
   const { data, loading, error } = useApi("/catalog");
@@ -91,7 +92,7 @@ function Builder({ data }) {
       (i) => i.id_item === hotel || selected.includes(i.id_item),
     ),
     sub = chosen.reduce((n, i) => n + quantity(i) * i.precio_base_item, 0),
-    tax = Math.round(sub * 19) / 100;
+    tax = Math.round(sub * IVA) / 100;
   const change = (id, v) => {
     v = Number(v) || 1;
     if (id === "apDias") setDays(Math.min(21, Math.max(1, v)));
@@ -462,7 +463,7 @@ function Builder({ data }) {
                 <dd id="apSub">{money(sub)}</dd>
               </div>
               <div>
-                <dt>IVA (19%)</dt>
+                <dt>IVA ({IVA}%)</dt>
                 <dd id="apIva">{money(tax)}</dd>
               </div>
               <div className="is-total">

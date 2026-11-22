@@ -6,6 +6,7 @@ import { useApi } from "../hooks/useApi";
 import { api } from "../services/api";
 import { confirmAction, showError, notifySuccess } from "../services/alerts";
 import { asset, money, tomorrow, units } from "../utils/format";
+import { IVA } from "../utils/planModel";
 import PaymentOptions from "../components/booking/PaymentOptions";
 import BookingConfirmation from "../components/booking/BookingConfirmation";
 const types = {
@@ -19,7 +20,6 @@ export default function BookingPage() {
   const cart = useCart(),
     { user } = useAuth(),
     { data, error: loadError, loading } = useApi("/catalog"),
-    guestForm = useRef(null),
     dateInput = useRef(null);
   const [quote, setQuote] = useState(null),
     [error, setError] = useState(""),
@@ -31,13 +31,6 @@ export default function BookingPage() {
     [couponError, setCouponError] = useState(""),
     [mode, setMode] = useState("total"),
     [method, setMethod] = useState(""),
-    [contact, setContact] = useState({
-      name: "",
-      email: "",
-      phone: "",
-      documentType: "CC",
-      document: "",
-    }),
     [step, setStep] = useState(1);
   useEffect(() => {
     if (data?.paymentMethods?.length && !method)
@@ -102,8 +95,8 @@ export default function BookingPage() {
       setStep(1);
       return;
     }
-    if (!user && !guestForm.current.reportValidity()) {
-      setError("Revisa los datos del invitado.");
+    if (!user) {
+      setError("Inicia sesión o crea tu cuenta para continuar.");
       setStep(2);
       return;
     }
@@ -115,14 +108,13 @@ export default function BookingPage() {
     setBusy(true);
     try {
       const result = await api(
-        onlyQuote ? "/saved-quotes" : user ? "/bookings" : "/bookings/guest",
+        onlyQuote ? "/saved-quotes" : "/bookings",
         {
           method: "POST",
           body: {
             items: cart.items,
             code,
             date: cart.date,
-            guest: contact,
             paymentMode: mode,
             paymentMethod: method,
           },
@@ -154,27 +146,6 @@ export default function BookingPage() {
             ?.ext_duracion_dias_plan,
         ) || 1,
     ),
-  );
-  const guestField = (
-    name,
-    label,
-    type = "text",
-    placeholder = "",
-    extra = {},
-  ) => (
-    <div className="vj-field">
-      <label htmlFor={"guest-" + name}>{label}</label>
-      <input
-        id={"guest-" + name}
-        className="vj-input"
-        type={type}
-        value={contact[name]}
-        onChange={(e) => setContact((c) => ({ ...c, [name]: e.target.value }))}
-        placeholder={placeholder}
-        required
-        {...extra}
-      />
-    </div>
   );
   return (
     <>
@@ -214,7 +185,7 @@ export default function BookingPage() {
             <BookingConfirmation
               result={confirmed}
               user={user}
-              contact={contact}
+              contact={{ name: "", email: "" }}
             />
           ) : loading ? (
             <div className="vj-loading" role="status">
@@ -395,100 +366,22 @@ export default function BookingPage() {
                         </p>
                       </>
                     ) : (
-                      <>
-                        <div className="rs-login-prompt">
-                          <div>
-                            <strong>¿Ya tienes cuenta?</strong>
-                            <span>
-                              Inicia sesión y no tendrás que escribir tus datos.
-                            </span>
-                          </div>
-                          <Link
-                            to="/login?next=/reservar"
-                            className="vj-btn-ghost"
-                          >
-                            Iniciar sesión
-                          </Link>
+                      <div className="rs-login-prompt">
+                        <div>
+                          <strong>Necesitas una cuenta para continuar</strong>
+                          <span>
+                            Inicia sesión o crea tu cuenta para reservar o
+                            guardar tu cotización. Es rápido y podrás seguirla
+                            desde Mi cuenta.
+                          </span>
                         </div>
-                        <p className="rs-or">
-                          <span>o continúa como invitado</span>
-                        </p>
-                        <form
-                          ref={guestForm}
-                          className="rs-form"
-                          id="rsGuest"
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            submit();
-                          }}
+                        <Link
+                          to="/login?next=/reservar"
+                          className="vj-btn-ghost"
                         >
-                          {guestField(
-                            "name",
-                            "Nombre completo",
-                            "text",
-                            "Ej: Camila Andrea Restrepo",
-                            {
-                              minLength: 3,
-                              maxLength: 100,
-                              autoComplete: "name",
-                            },
-                          )}
-                          {guestField(
-                            "email",
-                            "Correo electrónico",
-                            "email",
-                            "tucorreo@ejemplo.com",
-                            { autoComplete: "email" },
-                          )}
-                          {guestField(
-                            "phone",
-                            "Teléfono",
-                            "tel",
-                            "Ej: 3001234567",
-                            {
-                              minLength: 7,
-                              maxLength: 15,
-                              autoComplete: "tel",
-                            },
-                          )}
-                          <div className="rs-form-row">
-                            <div className="vj-field">
-                              <label htmlFor="gTipoDoc">
-                                Tipo de documento
-                              </label>
-                              <select
-                                id="gTipoDoc"
-                                className="vj-input"
-                                value={contact.documentType}
-                                onChange={(e) =>
-                                  setContact((c) => ({
-                                    ...c,
-                                    documentType: e.target.value,
-                                  }))
-                                }
-                              >
-                                <option value="CC">Cédula de ciudadanía</option>
-                                <option value="CE">
-                                  Cédula de extranjería
-                                </option>
-                                <option value="TI">Tarjeta de identidad</option>
-                              </select>
-                            </div>
-                            {guestField(
-                              "document",
-                              "Número de documento",
-                              "text",
-                              "Ej: 1020456783",
-                              { minLength: 5, maxLength: 15 },
-                            )}
-                          </div>
-                        </form>
-                        <p className="rs-note">
-                          Usamos estos datos solo para tu reserva. Al final
-                          podrás crear una contraseña para seguirla desde Mi
-                          cuenta.
-                        </p>
-                      </>
+                          Iniciar sesión o registrarme
+                        </Link>
+                      </div>
                     )}
                   </div>
                 </section>
@@ -530,7 +423,7 @@ export default function BookingPage() {
                     </div>
                   )}
                   <div>
-                    <dt>IVA (19%)</dt>
+                    <dt>IVA ({quote?.taxRate != null ? Math.round(quote.taxRate * 100) : IVA}%)</dt>
                     <dd>{money(quote?.tax)}</dd>
                   </div>
                   <div className="is-total">

@@ -7,6 +7,8 @@ const authRoutes = require("./auth/auth.routes");
 const usuariosAdminRoutes = require("./admin/usuarios.routes");
 const catalogosRoutes = require("./catalogos/catalogos.routes");
 const catalogoPublicoRoutes = require("./catalogos/publico.routes");
+const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
+const ventasRoutes = require("./ventas/ventas.routes");
 
 const app = express();
 
@@ -19,7 +21,7 @@ const origenesPermitidos = (process.env.CORS_ORIGIN || "http://localhost:5173")
 
 app.use(cors({
   origin: origenesPermitidos,
-  methods: ["GET", "POST", "PATCH", "OPTIONS"],
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
@@ -29,6 +31,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);
 app.use("/api/admin/catalogos", catalogosRoutes);
 app.use("/api/catalogo", catalogoPublicoRoutes);
+app.use("/api/cotizaciones", cotizacionesRoutes);
+// Cotizaciones guardadas, ventas, portal y boletas (cada ruta define su propia seguridad)
+app.use("/api", ventasRoutes);
 
 app.get("/api", (req, res) => {
   res.status(200).json({ mensaje: "API Caminantes por Colombia funcionando" });

@@ -59,6 +59,7 @@ export default function DataTable({
   onView,
   onEdit,
   onRemove,
+  onCancel, // cancelar una venta (solo ventas)
   can = () => true, // can(acción): permisos del usuario en esta sección
 }) {
   const cfg = ENTITIES[section];
@@ -93,7 +94,17 @@ export default function DataTable({
                     <i className="ti ti-list-details" />
                   </button>
                 )}
-                {can("editar") && (
+                {section === "ventas" && onCancel && can("editar") && row.id_estado_venta !== 4 && (
+                  <button
+                    className="icon-btn icon-btn--del"
+                    title="Cancelar venta"
+                    onClick={() => onCancel(row.id_venta)}
+                  >
+                    <i className="ti ti-ban" />
+                  </button>
+                )}
+                {/* El estado de una venta es automático: se ajusta desde su detalle, no con un formulario */}
+                {section !== "ventas" && can("editar") && (
                   <button
                     className="icon-btn icon-btn--edit"
                     title="Editar"

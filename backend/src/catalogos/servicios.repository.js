@@ -56,6 +56,13 @@ async function obtener(idItem) {
   return filas[0] ? limpiar(filas[0]) : null;
 }
 
+// Varios servicios a la vez (para cotizar)
+async function obtenerPorIds(ids) {
+  if (!ids.length) return [];
+  const [filas] = await pool.query(`${consultaBase()} WHERE i.id_item IN (?)`, [ids]);
+  return filas.map(limpiar);
+}
+
 // Tipos de los items indicados (para validar referencias de un plan)
 async function tiposDe(ids) {
   if (!ids.length) return new Map();
@@ -111,5 +118,5 @@ async function reemplazarActividades(conexion, idPlan, ids) {
 }
 
 module.exports = {
-  listar, obtener, tiposDe, conTransaccion, insertarFila, actualizarFila, reemplazarActividades
+  listar, obtener, obtenerPorIds, tiposDe, conTransaccion, insertarFila, actualizarFila, reemplazarActividades
 };

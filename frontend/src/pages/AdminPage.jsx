@@ -15,7 +15,6 @@ import UsuarioForm from "../components/admin/UsuarioForm";
 import SaleDetail from "../components/admin/SaleDetail";
 import { Loading, Feedback } from "../components/common/Feedback";
 // El detalle de venta guarda los servicios por posición dentro de la venta.
-const lineIndex = (detailId) => (detailId % 10000) - 1;
 export default function AdminPage() {
   const { user, logout } = useAuth(),
     navigate = useNavigate(),
@@ -133,7 +132,7 @@ export default function AdminPage() {
       attempt(
         () =>
           detailId
-            ? api(`/admin/bookings/${saleId}/items/${lineIndex(detailId)}`, {
+            ? api(`/admin/bookings/${saleId}/items/${detailId}`, {
                 method: "PUT",
                 body,
               })
@@ -142,13 +141,13 @@ export default function AdminPage() {
       ),
     deleteItem: async (detailId) => {
       const ok = await confirmAction(
-        "¿Eliminar servicio?",
-        "Se recalcularán el total y los cupos.",
-        "Eliminar",
+        "¿Quitar servicio?",
+        "Se recalcularán el total y los cupos. Si es el último servicio, la venta se cancelará.",
+        "Quitar",
       );
       if (ok)
         await attempt(() =>
-          api(`/admin/bookings/${saleId}/items/${lineIndex(detailId)}`, {
+          api(`/admin/bookings/${saleId}/items/${detailId}`, {
             method: "DELETE",
           }),
         );
@@ -164,6 +163,19 @@ export default function AdminPage() {
       ),
     deletePayment: (id) => remove("abonos", id),
   };
+  // Cancelar una venta (regla 10): solo si no tiene abonos; los cupos vuelven
+  async function cancelSale(id) {
+    const ok = await confirmAction(
+      "¿Cancelar esta venta?",
+      "Se liberarán los cupos y la venta no se podrá reactivar. Solo se puede cancelar si no tiene abonos.",
+      "Cancelar venta",
+    );
+    if (ok)
+      await attempt(
+        () => api(`/admin/bookings/${id}/cancel`, { method: "POST" }),
+        "Venta cancelada",
+      );
+  }
   async function resetCatalog() {
     const ok = await confirmAction(
       "¿Restablecer datos?",
@@ -268,6 +280,7 @@ export default function AdminPage() {
                       }}
                       onEdit={(row) => openEdit(section, row)}
                       onRemove={(id) => remove(section, id)}
+                      onCancel={cancelSale}
                       can={(action) => can(section, action)}
                     />
                   ) : (
@@ -354,7 +367,9 @@ export default function AdminPage() {
               model={model}
               saleId={saleId}
               actions={saleActions}
-              canDelete={can("ventas", "eliminar")}
+              canDelete={can("abonos", "eliminar")}
+              canRemoveItems={can("ventas", "editar")}
+              canEditPrice={user.role === "admin"}
             />
           </div>
           <div className="modal-footer">

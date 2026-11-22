@@ -66,7 +66,7 @@
  "admin/catalogo_items/nuevo": "36cb546beaa251b3",
  "admin/cotizaciones/tabla": "fd68812ddb3f2fe5",
  "admin/cotizaciones/editar-0": "4a55507b6d5f0808",
- "admin/cotizaciones/nuevo": "5a7234fec1c0696a",
+ "admin/cotizaciones/nuevo": "dc953ce04ddc8ebe",
  "admin/detalles_ventas/tabla": "067f76959146667c",
  "admin/detalles_ventas/editar-0": "e6aeb190a55bc5a1",
  "admin/detalles_ventas/editar-1": "5b1e95b9fa41372a",
@@ -76,7 +76,7 @@
  "admin/detalles_ventas/editar-5": "eb9a9cdf70826d9d",
  "admin/detalles_ventas/editar-6": "e73c2640941ab82b",
  "admin/detalles_ventas/nuevo": "fb71e4f5ebcd9fa5",
- "admin/ventas/tabla": "524d8b05ba11bd76",
+ "admin/ventas/tabla": "257dd7d1d15f8df4",
  "admin/ventas/editar-0": "6498dde1cf07655f",
  "admin/ventas/nuevo": "b7f1b8a0cba99dfa",
  "admin/reservas/tabla": "cfde38709c7afc07",
@@ -137,5 +137,9 @@
  "plan/8": "e482f40dc89cc1e7",
  "plan/13": "bd3669a5462a521f",
  "plan/18": "676ab287f5784413",
- "plan/23": "78038a25656c4c0f"
+ "plan/23": "78038a25656c4c0f",
+ "admin/codigos_descuento/tabla": "ea5a23045a971ce8",
+ "admin/codigos_descuento/editar-0": "fd3cf2b0c77f8b9b",
+ "admin/codigos_descuento/editar-1": "3b2f363181f774cd",
+ "admin/codigos_descuento/nuevo": "60c4eeb9d7e87f9e"
 }

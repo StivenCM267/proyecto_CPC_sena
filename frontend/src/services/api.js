@@ -3,6 +3,11 @@ import {
   iniciarSesionAPI, registrarClienteAPI, obtenerPerfilAPI,
   leerSesion, guardarSesion, borrarSesion, sesionExpirada, aUsuarioCPC
 } from './authService.js';
+import { calcularCotizacionAPI } from './cotizacionesService.js';
+import {
+  guardarCotizacionAPI, reservarAPI, cancelarVentaAPI, portalAPI, crearBoletaAPI,
+  registrarAbonoAPI, agregarLineaAPI, editarLineaAPI, quitarLineaAPI
+} from './ventasService.js';
 import { SECCIONES_BD, listarCatalogosAPI, crearRegistroAPI, editarRegistroAPI, catalogoPublicoAPI } from './catalogosService.js';
 import {
   listarUsuariosAPI, listarDirectorioAPI, crearUsuarioAPI, editarUsuarioAPI,
@@ -118,6 +123,30 @@ export async function api(path, options = {}) {
     }
   }
 
+  // Abonos: solo se registran (no se editan ni se borran, regla 8.6)
+  if (path === '/admin/model/abonos' && method === 'POST') {
+    const abono = await conToken(simulation, (t) =>
+      registrarAbonoAPI(t, body.id_venta_abono, { valor_abono: body.valor_abono, fecha_abono: body.fecha_abono }));
+    return abono;
+  }
+  if (/^\/admin\/model\/(abonos|ventas|cotizaciones|detalles_ventas|reservas|boletas)(\/|$)/.test(path)) {
+    throw Object.assign(new Error('Esta sección es de consulta: lo genera el sistema (use el detalle de la venta).'), { status: 405 });
+  }
+
+  // Servicios de una venta (ajustes del personal): se identifican por su id de detalle
+  const rutaLinea = path.match(/^\/admin\/bookings\/(\d+)\/items(?:\/(\d+))?$/);
+  if (rutaLinea) {
+    const [, idVenta, idDetalle] = rutaLinea;
+    let respuesta;
+    if (method === 'POST' && !idDetalle) respuesta = await conToken(simulation, (t) => agregarLineaAPI(t, idVenta, body));
+    else if (method === 'PUT' && idDetalle) respuesta = await conToken(simulation, (t) => editarLineaAPI(t, idVenta, idDetalle, body));
+    else if (method === 'DELETE' && idDetalle) respuesta = await conToken(simulation, (t) => quitarLineaAPI(t, idVenta, idDetalle));
+    if (respuesta) {
+      ultimaSync = 0;
+      return respuesta;
+    }
+  }
+
   const rutaUsuario = path.match(/^\/admin\/model\/usuarios(?:\/(\d+))?$/);
   if (rutaUsuario) {
     const id = rutaUsuario[1];
@@ -130,6 +159,48 @@ export async function api(path, options = {}) {
     if (method === 'PUT' && id) {
       return conToken(simulation, (t) => editarUsuarioAPI(t, id, aCuerpoUsuario(body, false)));
     }
+  }
+
+  /* ---------- Cotizar y reservar ---------- */
+  // El SERVIDOR calcula el dinero (precios de MySQL, descuento, IVA, total).
+  if (path === '/quotes' && method === 'POST') {
+    return calcularCotizacionAPI({ items: body.items, code: body.code });
+  }
+
+  // Reservar y guardar cotizaciones: requieren cuenta (reglas 4.13 y 6.1). El servidor valida,
+  // calcula, descuenta los cupos y guarda todo junto (o nada).
+  const pedirCuenta = () => {
+    if (!leerSesion()) {
+      throw Object.assign(new Error('Inicia sesión o crea tu cuenta para continuar.'), { status: 401 });
+    }
+  };
+  if (path === '/bookings/guest') {
+    throw Object.assign(new Error('Para reservar debes iniciar sesión o crear tu cuenta.'), { status: 401 });
+  }
+  if (path === '/saved-quotes' && method === 'POST') {
+    pedirCuenta();
+    return conToken(simulation, (t) => guardarCotizacionAPI(t, body));
+  }
+  if (path === '/bookings' && method === 'POST') {
+    pedirCuenta();
+    const reserva = await conToken(simulation, (t) => reservarAPI(t, body));
+    ultimaSync = 0; // los cupos cambiaron: el sitio debe leerlos de nuevo
+    return reserva;
+  }
+  const rutaCancelar = path.match(/^\/(?:admin\/)?bookings\/(\d+)\/cancel$/);
+  if (rutaCancelar && method === 'POST') {
+    const respuesta = await conToken(simulation, (t) => cancelarVentaAPI(t, rutaCancelar[1]));
+    ultimaSync = 0;
+    return respuesta;
+  }
+  if (path === '/tickets' && method === 'POST') {
+    return conToken(simulation, (t) => crearBoletaAPI(t, body.code));
+  }
+  if (path === '/portal/model' && method === 'GET' && leerSesion()) {
+    // El catálogo sale de la copia sincronizada; ventas, cotizaciones, abonos y boletas, de MySQL.
+    await sincronizarCatalogos(simulation);
+    const modelo = simulation.request(path, options);
+    return { ...modelo, ...(await conToken(simulation, portalAPI)) };
   }
 
   if (!path.startsWith('/auth/')) {

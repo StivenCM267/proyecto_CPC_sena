@@ -6,6 +6,8 @@
 // tiene historial se anula o se inactiva con un estado.
 const VER = ["ver"];
 const GESTIONAR = ["ver", "crear", "editar"];
+const CONSULTAR_Y_AJUSTAR = ["ver", "editar"]; // ventas: ajustar y cancelar (no se crean a mano)
+const CONSULTAR_Y_REGISTRAR = ["ver", "crear"]; // abonos: registrar (no se editan ni se borran)
 
 const PERMISOS = {
   admin: {
@@ -17,17 +19,20 @@ const PERMISOS = {
     curso: GESTIONAR,
     catalogo_items: GESTIONAR,
     servicios_adicionales: GESTIONAR,
-    cotizaciones: GESTIONAR,
-    detalles_ventas: GESTIONAR,
-    ventas: GESTIONAR,
-    reservas: GESTIONAR,
-    abonos: GESTIONAR,
-    boletas: GESTIONAR,
+    // Ventas: se consultan; se ajustan y cancelan (editar) y se les registran abonos (crear).
+    // Las cotizaciones, detalles, reservas y boletas las genera el sistema: solo se consultan.
+    cotizaciones: VER,
+    detalles_ventas: VER,
+    ventas: CONSULTAR_Y_AJUSTAR,
+    reservas: VER,
+    abonos: CONSULTAR_Y_REGISTRAR,
+    boletas: VER,
     roles: GESTIONAR,
     estados_usuario: GESTIONAR,
     estados_colegio: GESTIONAR,
     estados_ventas: GESTIONAR,
-    metodos_pagos: GESTIONAR
+    metodos_pagos: GESTIONAR,
+    codigos_descuento: GESTIONAR
   },
   empleado: {
     directorio: VER,
@@ -39,12 +44,13 @@ const PERMISOS = {
     catalogo_items: VER,
     servicios_adicionales: VER,
     // Atiende el proceso de venta
-    cotizaciones: GESTIONAR,
-    detalles_ventas: GESTIONAR,
-    ventas: GESTIONAR,
-    reservas: GESTIONAR,
-    abonos: GESTIONAR,
-    boletas: GESTIONAR
+    cotizaciones: VER,
+    detalles_ventas: VER,
+    ventas: CONSULTAR_Y_AJUSTAR,
+    reservas: VER,
+    abonos: CONSULTAR_Y_REGISTRAR,
+    boletas: VER,
+    codigos_descuento: VER // consulta los códigos para atender al cliente
   }
   // cliente y estudiante no tienen acceso al panel
 };

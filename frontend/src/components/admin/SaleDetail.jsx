@@ -24,7 +24,7 @@ const Group = ({ label, ...props }) => (
   </div>
 );
 // Formulario en línea para agregar o editar un servicio de la venta.
-function ItemForm({ items, initial, onCancel, onSave }) {
+function ItemForm({ items, initial, onCancel, onSave, canEditPrice = true }) {
   const first = items[0];
   const [v, setV] = useState({
     item: initial?.id_item_detalle ?? first?.id_item ?? "",
@@ -79,6 +79,8 @@ function ItemForm({ items, initial, onCancel, onSave }) {
           type="number"
           step="0.01"
           value={v.precio}
+          readOnly={!canEditPrice}
+          title={canEditPrice ? undefined : "Solo un administrador puede cambiar el precio"}
           onChange={set("precio")}
         />
       </Group>
@@ -89,6 +91,8 @@ function ItemForm({ items, initial, onCancel, onSave }) {
           type="number"
           step="0.01"
           value={v.desc}
+          readOnly={!canEditPrice}
+          title={canEditPrice ? undefined : "Solo un administrador puede poner descuentos"}
           onChange={set("desc")}
         />
       </Group>
@@ -127,11 +131,10 @@ function ItemForm({ items, initial, onCancel, onSave }) {
   );
 }
 // Formulario en línea para registrar un abono.
-function PaymentForm({ users, defaultUser, onCancel, onSave }) {
+function PaymentForm({ onCancel, onSave }) {
   const [v, setV] = useState({
     fecha: todayISO(),
     valor: "",
-    usuario: defaultUser,
   });
   const set = (key) => (e) => setV({ ...v, [key]: e.target.value });
   return (
@@ -157,20 +160,6 @@ function PaymentForm({ users, defaultUser, onCancel, onSave }) {
           onChange={set("valor")}
         />
       </Group>
-      <Group label="Usuario que abona" full id="vdaUsuario">
-        <select
-          id="vdaUsuario"
-          className="form-input form-select"
-          value={v.usuario}
-          onChange={set("usuario")}
-        >
-          {users.map((u) => (
-            <option key={u.id_usuario} value={u.id_usuario}>
-              {u.nombres_usuario}
-            </option>
-          ))}
-        </select>
-      </Group>
       <div className="vd-inline-actions">
         <button type="button" className="btn-cancel" onClick={onCancel}>
           Cancelar
@@ -183,7 +172,6 @@ function PaymentForm({ users, defaultUser, onCancel, onSave }) {
             onSave({
               valor_abono: Number(v.valor),
               fecha_abono: v.fecha,
-              id_usuario_abono: Number(v.usuario),
             })
           }
         >
@@ -211,7 +199,9 @@ export default function SaleDetail({
   model,
   saleId,
   actions,
-  canDelete = true, // false: oculta los botones de eliminar
+  canDelete = true, // false: oculta los botones de eliminar abonos (los abonos no se borran)
+  canRemoveItems = true, // false: oculta el botón de quitar servicios
+  canEditPrice = true, // false: precio y descuento de solo lectura (empleado)
 }) {
   const [form, setForm] = useState(null); // null | {kind:"add"|"payment"} | {kind:"edit", id}
   const s = model.saleDetail(saleId);
@@ -348,6 +338,7 @@ export default function SaleDetail({
                       <ItemForm
                         items={DB.catalogo_items}
                         initial={d}
+                        canEditPrice={canEditPrice}
                         onCancel={close}
                         onSave={run((values) =>
                           actions.saveItem(d.id_detalle_venta, values),
@@ -399,7 +390,7 @@ export default function SaleDetail({
                         >
                           <i className="ti ti-pencil"></i>
                         </button>
-                        {canDelete && (
+                        {canRemoveItems && (
                           <button
                             className="icon-btn icon-btn--del"
                             title="Eliminar"
@@ -421,7 +412,8 @@ export default function SaleDetail({
       </div>
       {form?.kind === "add" && (
         <ItemForm
-          items={DB.catalogo_items}
+          items={DB.catalogo_items.filter((i) => i.estado_item === "activo")}
+          canEditPrice={canEditPrice}
           onCancel={close}
           onSave={run((values) => actions.saveItem(null, values))}
         />
@@ -481,8 +473,6 @@ export default function SaleDetail({
       </div>
       {form?.kind === "payment" && (
         <PaymentForm
-          users={DB.usuarios}
-          defaultUser={venta.id_usuario_venta}
           onCancel={close}
           onSave={run((values) => actions.savePayment(values))}
         />
