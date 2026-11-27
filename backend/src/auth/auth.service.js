@@ -124,8 +124,49 @@ async function obtenerUsuarioActual(id) {
   return usuarioPublico(usuario);
 }
 
+// Mi cuenta: teléfono libre; el correo exige la contraseña actual (y no puede estar repetido)
+async function actualizarPerfil(id, datos) {
+  const usuario = await repository.buscarConHashPorId(id);
+  if (!usuario) throw errorConEstado("Usuario no disponible", 401);
+
+  const cambiaCorreo = datos.correo !== undefined && datos.correo !== usuario.correo;
+
+  if (cambiaCorreo) {
+    if (!datos.contrasenaActual) {
+      throw errorConEstado("Confirma tu contraseña actual para cambiar el correo", 400);
+    }
+    if (!(await argon2.verify(usuario.passwordHash, datos.contrasenaActual))) {
+      throw errorConEstado("La contraseña actual es incorrecta", 400);
+    }
+    const otro = await repository.buscarPorCorreo(datos.correo);
+    if (otro && otro.id !== id) throw errorConEstado("El correo ya está registrado", 409);
+  }
+
+  try {
+    await repository.actualizarPerfil(id, { correo: cambiaCorreo ? datos.correo : undefined, telefono: datos.telefono });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") throw errorConEstado("El correo ya está registrado", 409);
+    throw error;
+  }
+
+  return usuarioPublico(await repository.buscarPorId(id));
+}
+
+async function cambiarPassword(id, { contrasenaActual, contrasenaNueva }) {
+  const usuario = await repository.buscarConHashPorId(id);
+  if (!usuario) throw errorConEstado("Usuario no disponible", 401);
+
+  if (!(await argon2.verify(usuario.passwordHash, contrasenaActual))) {
+    throw errorConEstado("La contraseña actual es incorrecta", 400);
+  }
+
+  await repository.actualizarPassword(id, await argon2.hash(contrasenaNueva, { type: argon2.argon2id }));
+}
+
 module.exports = {
   registrar,
   iniciarSesion,
-  obtenerUsuarioActual
+  obtenerUsuarioActual,
+  actualizarPerfil,
+  cambiarPassword
 };

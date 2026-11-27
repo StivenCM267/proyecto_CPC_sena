@@ -9,8 +9,12 @@ const catalogosRoutes = require("./catalogos/catalogos.routes");
 const catalogoPublicoRoutes = require("./catalogos/publico.routes");
 const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
 const ventasRoutes = require("./ventas/ventas.routes");
+const contactoRoutes = require("./contacto/contacto.routes");
 
 const app = express();
+
+// Detrás de un proxy (producción) hay que activarlo para que el límite de intentos vea la IP real
+if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
 
 app.use(helmet());
 
@@ -34,6 +38,7 @@ app.use("/api/catalogo", catalogoPublicoRoutes);
 app.use("/api/cotizaciones", cotizacionesRoutes);
 // Cotizaciones guardadas, ventas, portal y boletas (cada ruta define su propia seguridad)
 app.use("/api", ventasRoutes);
+app.use("/api", contactoRoutes);
 
 app.get("/api", (req, res) => {
   res.status(200).json({ mensaje: "API Caminantes por Colombia funcionando" });

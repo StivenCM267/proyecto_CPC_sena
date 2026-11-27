@@ -697,6 +697,54 @@ const ENTITIES = {
     columns: ["id_codigo", "codigo", "porcentaje_descuento", "estado_codigo"],
   },
 
+  mensajes_contacto: {
+    label: "Mensajes de contacto",
+    labelSingular: "Mensaje de contacto",
+    icon: "ti-mail",
+    group: "General",
+    pk: "id_mensaje",
+    displayField: "asunto_mensaje",
+    fields: [
+      { key: "nombre_mensaje", label: "Nombre", type: "text", required: true },
+      { key: "correo_mensaje", label: "Correo", type: "text", required: true },
+      { key: "asunto_mensaje", label: "Asunto", type: "text", required: true },
+      {
+        key: "texto_mensaje",
+        label: "Mensaje",
+        type: "textarea",
+        required: true,
+        full: true,
+      },
+    ],
+    columns: [
+      "id_mensaje",
+      "nombre_mensaje",
+      "correo_mensaje",
+      "asunto_mensaje",
+      "texto_mensaje",
+      "fecha_mensaje",
+    ],
+  },
+
+  suscriptores_newsletter: {
+    label: "Suscriptores del boletín",
+    labelSingular: "Suscriptor",
+    icon: "ti-news",
+    group: "General",
+    pk: "id_suscriptor",
+    displayField: "correo_suscriptor",
+    fields: [
+      { key: "nombre_suscriptor", label: "Nombre", type: "text" },
+      { key: "correo_suscriptor", label: "Correo", type: "text", required: true },
+    ],
+    columns: [
+      "id_suscriptor",
+      "nombre_suscriptor",
+      "correo_suscriptor",
+      "fecha_suscripcion",
+    ],
+  },
+
   metodos_pagos: {
     label: "Métodos de pago",
     labelSingular: "Método de pago",

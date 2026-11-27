@@ -176,18 +176,6 @@ export default function AdminPage() {
         "Venta cancelada",
       );
   }
-  async function resetCatalog() {
-    const ok = await confirmAction(
-      "¿Restablecer datos?",
-      "Se restaurará el catálogo de referencia. Tus cuentas, reservas y pagos se conservarán.",
-      "Restablecer",
-    );
-    if (ok)
-      await attempt(
-        () => api("/admin/reset-catalog", { method: "POST" }),
-        "Catálogo restablecido",
-      );
-  }
   const editing = edit && ENTITIES[edit.key];
   return (
     <>
@@ -213,7 +201,6 @@ export default function AdminPage() {
             await logout();
             navigate("/");
           }}
-          onReset={user.role === "admin" ? resetCatalog : undefined}
           can={can}
         />
         <div className="admin-main">
