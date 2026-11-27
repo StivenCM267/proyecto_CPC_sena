@@ -2,6 +2,7 @@ const { CATALOGOS } = require("./catalogos.config");
 const { puede } = require("../config/permisos");
 const repository = require("./catalogos.repository");
 const servicios = require("./servicios.service");
+const ventasRepository = require("../ventas/ventas.repository");
 
 function errorConEstado(mensaje, status) {
   const error = new Error(mensaje);
@@ -30,6 +31,10 @@ async function listarVisibles(rol) {
     if (visible) resultado[seccion] = await repository.listar(seccion);
   }
   if (puede(rol, "catalogo_items", "ver")) resultado.catalogo_items = await servicios.listar();
+  // Cotizaciones, ventas, reservas, abonos y boletas (solo personal con permiso de ver)
+  for (const seccion of ["cotizaciones", "detalles_ventas", "ventas", "reservas", "abonos", "boletas"]) {
+    if (puede(rol, seccion, "ver")) resultado[seccion] = await ventasRepository.listarTabla(seccion);
+  }
   return resultado;
 }
 

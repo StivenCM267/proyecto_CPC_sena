@@ -24,7 +24,9 @@ const keys = {
   boletas: 'id_boleta'
 };
 // Tablas que ya viven en MySQL: la simulación guarda una copia para que sus relaciones sigan siendo consistentes.
-const SYNC_TABLES = ['destinos', 'colegios', 'curso', 'estados_usuario', 'estados_colegio', 'estados_ventas', 'metodos_pagos', 'catalogo_items', 'servicios_adicionales'];
+// IVA en puntos porcentuales (5 = 5 %). Debe ser igual a backend/src/config/negocio.js
+const IVA_PORCENTAJE = 5;
+const SYNC_TABLES = ['destinos', 'colegios', 'curso', 'estados_usuario', 'estados_colegio', 'estados_ventas', 'metodos_pagos', 'catalogo_items', 'servicios_adicionales', 'codigos_descuento'];
 const failure = (message, status = 400) => {
   throw Object.assign(new Error(message), {
     status
@@ -121,7 +123,7 @@ export function createSimulation(storage) {
     if (normalized && !coupon) failure('Código de descuento inválido.');
     const subtotal = money(items.reduce((n, i) => n + i.total, 0)),
       discount = money(subtotal * Number(coupon?.porcentaje_descuento || 0)),
-      tax = money((subtotal - discount) * .19);
+      tax = money((subtotal - discount) * (IVA_PORCENTAJE / 100));
     return {
       items,
       subtotal,
@@ -243,7 +245,8 @@ export function createSimulation(storage) {
     const q = db.cotizaciones.find(q => q.id_cotizacion === qid),
       subtotal = money(lines.reduce((n, i) => n + i.quantity * i.price, 0)),
       discount = money(lines.reduce((n, i) => n + (i.discount || 0), 0)),
-      tax = money((subtotal - discount) * .19),
+      // Cada cotización conserva SU porcentaje de IVA (el de cuando se hizo)
+      tax = money((subtotal - discount) * ((Number(q.porcentaje_impuesto_cotizacion) || IVA_PORCENTAJE) / 100)),
       total = money(subtotal - discount + tax);
     const paid = db.abonos.filter(a => a.id_venta_abono === sale.id_venta).reduce((n, a) => n + Number(a.valor_abono), 0);
     if (paid > total) failure('El total no puede ser menor que los abonos.');
@@ -320,7 +323,7 @@ export function createSimulation(storage) {
         id_usuario_cotizacion: uid,
         id_destino_principal_cotizacion: items[0]?.destination,
         estado_cotizacion: quoteOnly ? 'abierto' : 'confirmado',
-        porcentaje_impuesto_cotizacion: 19,
+        porcentaje_impuesto_cotizacion: IVA_PORCENTAJE,
         subtotal_cotizacion: pricing.subtotal,
         descuento_cotizacion: pricing.discount,
         impuesto_cotizacion: pricing.tax,
@@ -521,7 +524,7 @@ export function createSimulation(storage) {
         descuento_cotizacion: 0,
         impuesto_cotizacion: 0,
         total_cotizacion: 0,
-        porcentaje_impuesto_cotizacion: 19,
+        porcentaje_impuesto_cotizacion: IVA_PORCENTAJE,
         estado_cotizacion: 'abierto',
         fecha_creacion_cotizacion: now()
       });

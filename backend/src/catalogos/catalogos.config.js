@@ -85,6 +85,25 @@ const CATALOGOS = {
       nombre_servicio: { tipo: "texto", etiqueta: "Nombre del servicio", max: 80, requerido: true }
     }
   },
+  codigos_descuento: {
+    tabla: "codigos_descuento",
+    pk: "id_codigo",
+    singular: "código de descuento",
+    duplicado: "Ya existe un código con ese nombre",
+    campos: {
+      codigo: {
+        tipo: "texto", etiqueta: "Código", max: 30, minLargo: 3, requerido: true, mayusculas: true,
+        patron: /^[A-Z0-9_-]+$/, mensajePatron: "El código solo admite letras, números, guion y guion bajo"
+      },
+      // Fracción: 0.10 = 10 %. Como máximo 1 (100 %).
+      porcentaje_descuento: {
+        tipo: "decimal", etiqueta: "Porcentaje de descuento", min: 0.0001, max: 1, decimales: 4, requerido: true,
+        mensajeMin: "El porcentaje debe ser mayor que 0",
+        mensajeMax: "El porcentaje no puede superar 1 (0.10 equivale a 10 %)"
+      },
+      estado_codigo: { tipo: "enum", etiqueta: "Estado", valores: ["activo", "inactivo"], porDefecto: "activo" }
+    }
+  },
   metodos_pagos: {
     tabla: "metodos_pagos",
     pk: "id_metodo_pago",

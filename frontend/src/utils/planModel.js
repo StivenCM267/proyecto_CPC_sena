@@ -17,7 +17,7 @@ function withExt(item) {
   return { ...base, ext };
 }
 
-export const IVA = 19;
+export const IVA = 5; // % (igual a backend/src/config/negocio.js)
 export const WHATSAPP_URL = "https://w.app/k0myt7";
 
 export function planModel(data) {

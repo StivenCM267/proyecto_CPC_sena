@@ -10,8 +10,11 @@ function validadorCampo(c) {
 
   switch (c.tipo) {
     case "texto": {
-      let v = z.string(obligatorio).trim().max(c.max, `${et}: máximo ${c.max} caracteres`);
-      if (c.requerido) return v.min(1, obligatorio);
+      let v = z.string(obligatorio).trim();
+      if (c.mayusculas) v = v.toUpperCase();
+      v = v.max(c.max, `${et}: máximo ${c.max} caracteres`);
+      if (c.patron) v = v.regex(c.patron, c.mensajePatron || `${et} tiene un formato inválido`);
+      if (c.requerido) return v.min(c.minLargo ?? 1, c.minLargo ? `${et}: mínimo ${c.minLargo} caracteres` : obligatorio);
       return vacioANulo(v.nullable());
     }
     case "email": {
@@ -25,11 +28,12 @@ function validadorCampo(c) {
       return c.requerido ? v : vacioANulo(v.nullable());
     }
     case "decimal": {
-      // Dinero: máximo 2 decimales (se redondea)
+      // Dinero: 2 decimales por defecto (se redondea); `decimales` lo cambia (Ej: porcentajes)
+      const factor = 10 ** (c.decimales ?? 2);
       const v = z.number(obligatorio)
-        .min(c.min ?? 0, `${et} no puede ser menor que ${c.min ?? 0}`)
-        .max(c.max, `${et} es demasiado grande`)
-        .transform((n) => Math.round(n * 100) / 100);
+        .min(c.min ?? 0, c.mensajeMin || `${et} no puede ser menor que ${c.min ?? 0}`)
+        .max(c.max, c.mensajeMax || `${et} no puede ser mayor que ${c.max}`)
+        .transform((n) => Math.round(n * factor) / factor);
       return c.requerido ? v : vacioANulo(v.nullable());
     }
     case "fk": {

@@ -314,7 +314,7 @@ const ENTITIES = {
         label: "% Impuesto",
         type: "number",
         step: "0.01",
-        default: 19,
+        default: 5,
         required: true,
       },
       {
@@ -662,6 +662,41 @@ const ENTITIES = {
     ],
     columns: ["id_estado_venta", "descripcion_estado"],
   },
+  codigos_descuento: {
+    label: "Códigos de descuento",
+    labelSingular: "Código de descuento",
+    icon: "ti-ticket",
+    group: "Ventas",
+    pk: "id_codigo",
+    displayField: "codigo",
+    fields: [
+      {
+        key: "codigo",
+        label: "Código",
+        type: "text",
+        required: true,
+        placeholder: "Ej: VERANO25",
+      },
+      {
+        key: "porcentaje_descuento",
+        label: "Porcentaje (0.10 = 10 %)",
+        type: "number",
+        required: true,
+        min: 0.01,
+        step: "0.01",
+      },
+      {
+        key: "estado_codigo",
+        label: "Estado",
+        type: "select",
+        options: ["activo", "inactivo"],
+        default: "activo",
+        required: true,
+      },
+    ],
+    columns: ["id_codigo", "codigo", "porcentaje_descuento", "estado_codigo"],
+  },
+
   metodos_pagos: {
     label: "Métodos de pago",
     labelSingular: "Método de pago",
