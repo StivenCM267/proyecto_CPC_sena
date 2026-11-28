@@ -266,3 +266,236 @@
   color: inherit;
   cursor: pointer;
 }
+
+/* ---------- Carga inicial y esqueletos ---------- */
+.cpc-boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #07111f;
+}
+.cpc-boot-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid #ffffff2e;
+  border-top-color: #f5b83d;
+  animation: cpcSpin 0.8s linear infinite;
+}
+@keyframes cpcSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cpc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cpc-skel {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #cfd6df33 25%, #cfd6df66 37%, #cfd6df33 63%);
+  background-size: 400% 100%;
+  animation: cpcShimmer 1.4s ease infinite;
+}
+@keyframes cpcShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.cpc-skel-card {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #cfd6df40;
+  min-height: 330px;
+}
+.cpc-skel-card .cpc-skel-img {
+  width: 100%;
+  height: 180px;
+  border-radius: 0;
+}
+.cpc-skel-card--plan .cpc-skel-img {
+  height: 220px;
+}
+.cpc-skel-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.cpc-skel-page {
+  display: grid;
+  gap: 14px;
+  padding: 120px 24px 48px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.cpc-skel-rows {
+  display: grid;
+  gap: 12px;
+}
+.cpc-skel-grid-fill {
+  grid-column: 1 / -1;
+  display: contents;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpc-skel,
+  .cpc-boot-spinner {
+    animation: none;
+  }
+}
+
+/* ---------- Filtros, orden y paginación del panel admin ---------- */
+.adm-filters {
+  padding: 14px 20px;
+  border-bottom: 1px solid #e3e8ef;
+  background: #f8fafc;
+}
+.adm-filters-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+}
+.adm-filter {
+  display: grid;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #5b6b82;
+  min-width: 150px;
+}
+.adm-filter select,
+.adm-filter input {
+  font: inherit;
+  font-weight: 400;
+  font-size: 0.84rem;
+  color: #12223b;
+  padding: 7px 10px;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+.adm-filter select.is-active {
+  border-color: #2f6fd1;
+  background: #eef4ff;
+}
+.adm-filter--range > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-filter--range input {
+  width: 128px;
+}
+.adm-filter--range i {
+  font-style: normal;
+  color: #8a97a8;
+}
+.adm-filters-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: #5b6b82;
+}
+.adm-clear {
+  border: 0;
+  background: none;
+  color: #2f6fd1;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.adm-clear:hover {
+  text-decoration: underline;
+}
+.data-table .th-sort {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.data-table .th-sort i {
+  opacity: 0.35;
+  font-size: 0.9em;
+}
+.data-table .th-sort.is-sorted i,
+.data-table .th-sort:hover i {
+  opacity: 1;
+}
+.data-table .th-sort:focus-visible,
+.adm-pager button:focus-visible {
+  outline: 2px solid #2f6fd1;
+  outline-offset: 2px;
+}
+.adm-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px 20px;
+  border-top: 1px solid #e3e8ef;
+  font-size: 0.8rem;
+  color: #5b6b82;
+}
+.adm-pager label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-pager select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+}
+.adm-pager div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-pager button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.adm-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (max-width: 640px) {
+  .adm-filter,
+  .adm-filter--range input {
+    min-width: 0;
+    width: 100%;
+  }
+  .adm-filter--range > div {
+    width: 100%;
+  }
+  .adm-filter--range input {
+    flex: 1;
+  }
+  .adm-filters-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

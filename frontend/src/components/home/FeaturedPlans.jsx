@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../../hooks/useApi";
 import { asset, money } from "../../utils/format";
-import { Feedback, Loading } from "../common/Feedback";
+import { Feedback } from "../common/Feedback";
+import { SkeletonCards } from "../common/Skeleton";
 export default function FeaturedPlans() {
   const { data, error, loading } = useApi("/catalog"),
     [selected, setSelected] = useState(0);
@@ -50,7 +51,11 @@ export default function FeaturedPlans() {
           </p>
         </div>
         <div id="planesDestacadosWrap">
-          {loading && <Loading />}
+          {loading && (
+            <div className="planes-catalogo">
+              <SkeletonCards count={3} planes />
+            </div>
+          )}
           <Feedback error={error} />
           {item && (
             <div className="planes-catalogo">
