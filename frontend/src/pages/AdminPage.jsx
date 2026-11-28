@@ -10,10 +10,19 @@ import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminDashboard from "../components/admin/AdminDashboard";
 import AdminModal from "../components/admin/AdminModal";
 import DataTable from "../components/admin/DataTable";
+import FilterBar from "../components/admin/FilterBar";
+import Pagination from "../components/admin/Pagination";
+import {
+  filterSpecs,
+  applyFilters,
+  sortRows,
+  activeCount,
+} from "../utils/adminFilters";
 import RecordForm from "../components/admin/RecordForm";
 import UsuarioForm from "../components/admin/UsuarioForm";
 import SaleDetail from "../components/admin/SaleDetail";
-import { Loading, Feedback } from "../components/common/Feedback";
+import { Feedback } from "../components/common/Feedback";
+import { SkeletonTable } from "../components/common/Skeleton";
 // El detalle de venta guarda los servicios por posición dentro de la venta.
 export default function AdminPage() {
   const { user, logout } = useAuth(),
@@ -28,14 +37,46 @@ export default function AdminPage() {
     [edit, setEdit] = useState(null), // { key, row } al crear o editar un registro
     [saleId, setSaleId] = useState(null), // venta abierta en el detalle
     [busy, setBusy] = useState(false),
-    [type, setType] = useState("PLAN");
+    [type, setType] = useState("PLAN"),
+    [filters, setFilters] = useState({}),
+    [sort, setSort] = useState(null),
+    [page, setPage] = useState(1),
+    [pageSize, setPageSize] = useState(25);
   const model = useMemo(() => (db ? adminModel(db) : null), [db]);
   const cfg = ENTITIES[section];
-  const rows = cfg
-    ? (db?.[section] || []).filter((r) =>
-        model.searchText(section, r).includes(search.toLowerCase()),
-      )
-    : [];
+  const specs = useMemo(() => filterSpecs(section, db), [section, db]);
+  const filtered = useMemo(() => {
+    if (!cfg || !model) return [];
+    const text = search.trim().toLowerCase();
+    const found = (db?.[section] || []).filter((r) =>
+      model.searchText(section, r).includes(text),
+    );
+    return sortRows(applyFilters(found, filters, specs), sort, section, model);
+  }, [cfg, db, model, section, search, filters, specs, sort]);
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize)),
+    currentPage = Math.min(page, pages),
+    rows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    filtering = Boolean(search) || activeCount(filters) > 0;
+  const changeFilters = (next) => {
+    setFilters(next);
+    setPage(1);
+  };
+  const clearFilters = () => {
+    setFilters({});
+    setSearch("");
+    setPage(1);
+  };
+  // Clic en un encabezado: ascendente, descendente y sin orden.
+  const toggleSort = (col) => {
+    setSort((s) =>
+      s?.col !== col
+        ? { col, dir: "asc" }
+        : s.dir === "asc"
+          ? { col, dir: "desc" }
+          : null,
+    );
+    setPage(1);
+  };
   const closeModal = () => {
     setEdit(null);
     setSaleId(null);
@@ -54,6 +95,9 @@ export default function AdminPage() {
   function goTo(key) {
     setSection(key);
     setSearch("");
+    setFilters({});
+    setSort(null);
+    setPage(1);
     setMenu(false);
   }
   function openEdit(key, row) {
@@ -224,7 +268,10 @@ export default function AdminPage() {
                         "Buscar en " + cfg.label.toLowerCase() + "..."
                       }
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(1);
+                      }}
                     />
                   </div>
                   {can(section, "crear") && (
@@ -242,7 +289,7 @@ export default function AdminPage() {
           </header>
           <main className="admin-content" role="main">
             {loading ? (
-              <Loading />
+              <SkeletonTable />
             ) : error ? (
               <Feedback error={error} />
             ) : section === "dashboard" ? (
@@ -252,9 +299,19 @@ export default function AdminPage() {
                 <div className="panel-header">
                   <h2>{cfg.label}</h2>
                   <span className="panel-header-meta">
-                    {search ? `${rows.length} resultado(s)` : ""}
+                    {filtering
+                      ? `${filtered.length} de ${db[section].length} resultado(s)`
+                      : ""}
                   </span>
                 </div>
+                <FilterBar
+                  specs={specs}
+                  filters={filters}
+                  onChange={changeFilters}
+                  onClear={clearFilters}
+                  total={db[section].length}
+                  shown={filtered.length}
+                />
                 <div className="table-wrap">
                   {rows.length ? (
                     <DataTable
@@ -269,18 +326,39 @@ export default function AdminPage() {
                       onRemove={(id) => remove(section, id)}
                       onCancel={cancelSale}
                       can={(action) => can(section, action)}
+                      sort={sort}
+                      onSort={toggleSort}
                     />
                   ) : (
                     <div className="empty-state">
                       <i className="ti ti-inbox" />
                       <p>
-                        {search
-                          ? "No se encontraron resultados para tu búsqueda."
+                        {filtering
+                          ? "No se encontraron resultados con esos filtros."
                           : `Todavía no hay ${cfg.label.toLowerCase()} registrados.`}
                       </p>
+                      {filtering && (
+                        <button
+                          type="button"
+                          className="adm-clear"
+                          onClick={clearFilters}
+                        >
+                          Limpiar filtros
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
+                <Pagination
+                  page={currentPage}
+                  pageSize={pageSize}
+                  total={filtered.length}
+                  onPage={setPage}
+                  onPageSize={(n) => {
+                    setPageSize(n);
+                    setPage(1);
+                  }}
+                />
               </div>
             )}
           </main>

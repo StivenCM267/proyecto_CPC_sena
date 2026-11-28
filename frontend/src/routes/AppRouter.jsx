@@ -9,7 +9,8 @@ import {
 import RouteStyles from "../components/layout/RouteStyles";
 import { Suspense, lazy } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Loading, Feedback } from "../components/common/Feedback";
+import { Feedback } from "../components/common/Feedback";
+import { SkeletonPage } from "../components/common/Skeleton";
 import PublicLayout from "../components/layout/PublicLayout";
 const Home = lazy(() => import("../pages/HomePage")),
   Catalog = lazy(() => import("../pages/CatalogPage")),
@@ -23,7 +24,7 @@ const Home = lazy(() => import("../pages/HomePage")),
 function Protected({ role, children }) {
   const { user, loading, error } = useAuth(),
     location = useLocation();
-  if (loading) return <Loading />;
+  if (loading) return <SkeletonPage />;
   if (error)
     return <Feedback error={"No se pudo verificar la sesión: " + error} />;
   if (!user)
@@ -50,8 +51,8 @@ function Legacy({ to }) {
 export default function AppRouter() {
   return (
     <BrowserRouter>
-      <RouteStyles />
-      <Suspense fallback={<Loading />}>
+      <RouteStyles>
+      <Suspense fallback={<SkeletonPage />}>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
@@ -110,6 +111,7 @@ export default function AppRouter() {
           ))}
         </Routes>
       </Suspense>
+      </RouteStyles>
     </BrowserRouter>
   );
 }

@@ -9,7 +9,8 @@ import {
   confirmPassword,
   confirmAction,
 } from "../services/alerts";
-import { Loading, Feedback } from "../components/common/Feedback";
+import { Feedback } from "../components/common/Feedback";
+import { SkeletonPage } from "../components/common/Skeleton";
 import PortalLayout from "../components/portal/PortalLayout";
 import ProfilePanel from "../components/portal/ProfilePanel";
 import SecurityPanel from "../components/portal/SecurityPanel";
@@ -30,7 +31,7 @@ export default function PortalPage({ student = false }) {
     navigate = useNavigate(),
     [code, setCode] = useState("");
   const profile = db?.usuarios.find((u) => u.id_usuario === user.id);
-  if (loading) return <Loading />;
+  if (loading) return <SkeletonPage />;
   if (error) return <Feedback error={error} />;
   if (!profile) return <Feedback error="No se encontró tu perfil." />;
 

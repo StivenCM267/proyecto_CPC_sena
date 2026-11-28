@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Banner from "../components/common/Banner";
 import ItemCard from "../components/catalog/ItemCard";
-import { Feedback, Loading } from "../components/common/Feedback";
+import { Feedback } from "../components/common/Feedback";
+import { SkeletonCards } from "../components/common/Skeleton";
 import { useApi } from "../hooks/useApi";
 export default function CatalogPage() {
   const { data, error, loading } = useApi("/catalog");
@@ -194,7 +195,7 @@ export default function CatalogPage() {
             data-aos="fade-up"
           >
             {loading ? (
-              <Loading />
+              <SkeletonCards count={6} planes={type === "PLAN"} />
             ) : error ? (
               <Feedback error={error} />
             ) : (

@@ -4,11 +4,12 @@ import { useApi } from "../hooks/useApi";
 import { useCart } from "../context/CartContext";
 import { asset, money, tomorrow, units } from "../utils/format";
 import { IVA } from "../utils/planModel";
-import { Loading, Feedback } from "../components/common/Feedback";
+import { Feedback } from "../components/common/Feedback";
+import { SkeletonPage } from "../components/common/Skeleton";
 export default function BuilderPage() {
   const { data, loading, error } = useApi("/catalog");
   return loading ? (
-    <Loading />
+    <SkeletonPage rows={5} />
   ) : error ? (
     <Feedback error={error} />
   ) : (

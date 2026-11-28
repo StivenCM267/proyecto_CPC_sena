@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 // Mismo orden de hojas de estilo que cada HTML original. No mezclar CSS de otras páginas.
 const files = {
@@ -23,33 +23,60 @@ export function styleGroup(path) {
             ? "portal"
             : "home";
 }
-export default function RouteStyles() {
+const bodyClass = {
+  login: "page-login",
+  admin: "admin-body",
+  portal: "admin-body mv-body",
+  home: "page-home",
+};
+function hrefsFor(group) {
+  return [
+    ...files[group].map((name) => "/css/" + name + ".css"),
+    ...(group !== "login" && group !== "admin" ? ["/css/cart.css"] : []),
+    group === "login" ? "/css/react-login.css" : "/css/react.css",
+  ];
+}
+// Espera a que las hojas del grupo estén cargadas antes de mostrar la página,
+// y solo entonces retira las del grupo anterior. Así nunca se ve la página "sin estilos".
+export default function RouteStyles({ children }) {
   const { pathname } = useLocation();
   const group = styleGroup(pathname);
-  useLayoutEffect(() => {
-    document.body.className =
-      group === "login"
-        ? "page-login"
-        : group === "admin"
-          ? "admin-body"
-          : group === "portal"
-            ? "admin-body mv-body"
-            : group === "home"
-              ? "page-home"
-              : "";
-    const links = [
-      ...files[group].map((name) => "/css/" + name + ".css"),
-      ...(group !== "login" && group !== "admin" ? ["/css/cart.css"] : []),
-      group === "login" ? "/css/react-login.css" : "/css/react.css",
-    ].map((href) => {
+  const [ready, setReady] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    const previous = [...document.querySelectorAll("link[data-cpc-page-style]")];
+    const links = hrefsFor(group).map((href) => {
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = href;
       link.dataset.cpcPageStyle = group;
       document.head.appendChild(link);
-      return link;
+      return new Promise((resolve) => {
+        link.onload = link.onerror = resolve;
+      });
     });
-    return () => links.forEach((link) => link.remove());
+    const finish = () => {
+      if (cancelled) return;
+      previous
+        .filter((link) => link.dataset.cpcPageStyle !== group)
+        .forEach((link) => link.remove());
+      document.body.className = bodyClass[group] || "";
+      setReady(group);
+    };
+    // Si una hoja tarda demasiado, se muestra igual para no dejar la pantalla en blanco.
+    Promise.race([
+      Promise.all(links),
+      new Promise((resolve) => setTimeout(resolve, 4000)),
+    ]).then(finish);
+    return () => {
+      cancelled = true;
+    };
   }, [group]);
-  return null;
+  return ready === group ? (
+    children
+  ) : (
+    <div className="cpc-boot" role="status" aria-label="Cargando">
+      <span className="cpc-boot-spinner" />
+    </div>
+  );
 }

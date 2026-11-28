@@ -61,6 +61,8 @@ export default function DataTable({
   onRemove,
   onCancel, // cancelar una venta (solo ventas)
   can = () => true, // can(acción): permisos del usuario en esta sección
+  sort, // { col, dir } o null
+  onSort, // (col) => void; si no se pasa, los encabezados no ordenan
 }) {
   const cfg = ENTITIES[section];
   const showActions = section === "ventas" || can("editar") || can("eliminar");
@@ -68,9 +70,41 @@ export default function DataTable({
     <table className="data-table">
       <thead>
         <tr>
-          {cfg.columns.map((col) => (
-            <th key={col}>{model.columnLabel(section, col)}</th>
-          ))}
+          {cfg.columns.map((col) => {
+            const dir = sort?.col === col ? sort.dir : null;
+            return (
+              <th
+                key={col}
+                aria-sort={
+                  dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"
+                }
+              >
+                {onSort ? (
+                  <button
+                    type="button"
+                    className={"th-sort" + (dir ? " is-sorted" : "")}
+                    onClick={() => onSort(col)}
+                    title="Ordenar por esta columna"
+                  >
+                    {model.columnLabel(section, col)}
+                    <i
+                      className={
+                        "ti " +
+                        (dir === "asc"
+                          ? "ti-arrow-up"
+                          : dir === "desc"
+                            ? "ti-arrow-down"
+                            : "ti-arrows-sort")
+                      }
+                      aria-hidden="true"
+                    />
+                  </button>
+                ) : (
+                  model.columnLabel(section, col)
+                )}
+              </th>
+            );
+          })}
           {showActions && <th style={{ textAlign: "right" }}>Acciones</th>}
         </tr>
       </thead>

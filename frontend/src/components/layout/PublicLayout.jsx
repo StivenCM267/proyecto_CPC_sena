@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { SkeletonPage } from "../common/Skeleton";
 import Header from "./Header";
 import Footer from "./Footer";
 import Leo from "../home/Leo";
@@ -21,7 +22,9 @@ export default function PublicLayout() {
   const content = (
     <>
       <Header />
-      <Outlet />
+      <Suspense fallback={<SkeletonPage />}>
+        <Outlet />
+      </Suspense>
       <Footer />
       {location.pathname === "/" && <Leo />}
     </>
