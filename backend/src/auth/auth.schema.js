@@ -26,4 +26,19 @@ const loginSchema = z.object({
   password: z.string().min(1, "La contraseña es obligatoria").max(128)
 });
 
-module.exports = { registroSchema, loginSchema };
+// Mi cuenta: cambiar correo o teléfono. Cambiar el correo exige confirmar la contraseña actual.
+const perfilSchema = z.object({
+  correo: z.email("Correo electrónico inválido").trim().toLowerCase().optional(),
+  telefono: z.string().trim().max(20, "Teléfono demasiado largo").optional(),
+  contrasenaActual: z.string().max(128).optional()
+}).refine((d) => d.correo !== undefined || d.telefono !== undefined, { message: "No hay datos para actualizar" });
+
+const passwordSchema = z.object({
+  contrasenaActual: z.string("Escribe tu contraseña actual").min(1, "Escribe tu contraseña actual").max(128),
+  contrasenaNueva: z.string("Escribe la contraseña nueva").min(8, "La contraseña nueva debe tener mínimo 8 caracteres").max(128)
+}).refine((d) => d.contrasenaActual !== d.contrasenaNueva, {
+  message: "La contraseña nueva debe ser diferente a la actual",
+  path: ["contrasenaNueva"]
+});
+
+module.exports = { registroSchema, loginSchema, perfilSchema, passwordSchema };

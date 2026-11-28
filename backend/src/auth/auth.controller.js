@@ -1,5 +1,5 @@
 const { z } = require("zod");
-const { registroSchema, loginSchema } = require("./auth.schema");
+const { registroSchema, loginSchema, perfilSchema, passwordSchema } = require("./auth.schema");
 const authService = require("./auth.service");
 
 function responderError(res, error) {
@@ -50,4 +50,32 @@ async function obtenerPerfil(req, res) {
   }
 }
 
-module.exports = { registro, login, obtenerPerfil };
+function datosInvalidos(res, error) {
+  const errores = z.flattenError(error);
+  const primero = Object.values(errores.fieldErrors)[0]?.[0] || errores.formErrors[0];
+  return res.status(400).json({ mensaje: primero || "Datos inválidos", errores: errores.fieldErrors });
+}
+
+async function editarPerfil(req, res) {
+  const validacion = perfilSchema.safeParse(req.body);
+  if (!validacion.success) return datosInvalidos(res, validacion.error);
+  try {
+    const usuario = await authService.actualizarPerfil(req.usuarioId, validacion.data);
+    return res.status(200).json({ mensaje: "Datos actualizados correctamente", usuario });
+  } catch (error) {
+    return responderError(res, error);
+  }
+}
+
+async function cambiarPassword(req, res) {
+  const validacion = passwordSchema.safeParse(req.body);
+  if (!validacion.success) return datosInvalidos(res, validacion.error);
+  try {
+    await authService.cambiarPassword(req.usuarioId, validacion.data);
+    return res.status(200).json({ mensaje: "Contraseña actualizada correctamente" });
+  } catch (error) {
+    return responderError(res, error);
+  }
+}
+
+module.exports = { registro, login, obtenerPerfil, editarPerfil, cambiarPassword };

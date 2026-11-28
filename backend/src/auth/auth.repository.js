@@ -64,7 +64,32 @@ async function crearUsuario(datos) {
   return resultado.insertId;
 }
 
+async function buscarConHashPorId(id) {
+  const [filas] = await pool.execute(
+    `SELECT ${CAMPOS_USUARIO}, u.contrasena_usuario AS passwordHash
+     FROM usuarios u JOIN roles r ON r.id_rol = u.id_rol_usuario
+     WHERE u.id_usuario = ?`,
+    [id]
+  );
+  return filas[0] || null;
+}
+
+async function actualizarPerfil(id, { correo, telefono }) {
+  const campos = [];
+  const valores = [];
+  if (correo !== undefined) { campos.push("correo_usuario = ?"); valores.push(correo); }
+  if (telefono !== undefined) { campos.push("telefono_usuario = ?"); valores.push(telefono || null); }
+  await pool.execute(`UPDATE usuarios SET ${campos.join(", ")} WHERE id_usuario = ?`, [...valores, id]);
+}
+
+async function actualizarPassword(id, passwordHash) {
+  await pool.execute("UPDATE usuarios SET contrasena_usuario = ? WHERE id_usuario = ?", [passwordHash, id]);
+}
+
 module.exports = {
+  buscarConHashPorId,
+  actualizarPerfil,
+  actualizarPassword,
   buscarPorCorreo,
   buscarPorId,
   obtenerRolPorCodigo,

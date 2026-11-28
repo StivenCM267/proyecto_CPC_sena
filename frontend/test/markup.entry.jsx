@@ -5,7 +5,7 @@
 import { renderToStaticMarkup as R } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { JSDOM } from "jsdom";
-import { createSimulation } from "../src/services/simulation";
+import MODELOS from "./fixtures/modelos.json";
 import { ENTITIES, CATALOG_SUBTYPES } from "../src/data/adminSchema";
 import { adminModel } from "../src/utils/adminModel";
 import { accountModel, tripModel } from "../src/utils/portalModel";
@@ -22,15 +22,13 @@ import PlanGallery from "../src/components/plan/PlanGallery";
 import PlanDetail from "../src/components/plan/PlanDetail";
 import BookingCard from "../src/components/plan/BookingCard";
 const TODAY = "2026-11-15";
-const memory = () => {
-  const m = new Map();
-  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
-};
 const USERS = {
   camila: { id: 11, name: "Camila Andrea Restrepo", email: "camila.restrepo@example.com", phone: "3001112233", role: "estudiante", profile: {} },
   mariana: { id: 13, name: "Mariana Isabel Cárdenas", email: "mariana.cardenas@example.com", phone: "", role: "cliente", profile: {} },
   diego: { id: 14, name: "Diego Alejandro Peña", email: "diego.pena@example.com", phone: "", role: "admin", profile: {} },
 };
+// Los modelos de datos (portal de cada usuario, panel y catálogo) son copias fijas de lo que entregaba el
+// sistema con los datos de ejemplo: así el marcado se prueba sin necesitar el backend.
 // Quita lo que no afecta al aspecto (ids, data-*, vacíos) y deja una cadena comparable.
 function normalize(html) {
   const doc = new JSDOM(`<body><div id="r">${html}</div></body>`).window.document;
@@ -51,9 +49,9 @@ function normalize(html) {
 }
 const page = (el) => R(<MemoryRouter>{el}</MemoryRouter>);
 export async function snapshot() {
-  const sim = createSimulation(memory()), out = {};
+  const out = {};
   const add = (name, html) => (out[name] = normalize(html));
-  const as = async (who, path) => (sim.syncUser(USERS[who]), sim.request(path, {}));
+  const as = async (who, path) => structuredClone(MODELOS[`${path}:${who}`]);
   // Portales (cliente y estudiante)
   for (const who of ["camila", "mariana"]) {
     const db = await as(who, "/portal/model"), profile = db.usuarios.find((u) => u.id_usuario === USERS[who].id);

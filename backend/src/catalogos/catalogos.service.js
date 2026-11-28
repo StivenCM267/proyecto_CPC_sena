@@ -3,6 +3,7 @@ const { puede } = require("../config/permisos");
 const repository = require("./catalogos.repository");
 const servicios = require("./servicios.service");
 const ventasRepository = require("../ventas/ventas.repository");
+const contactoRepository = require("../contacto/contacto.repository");
 
 function errorConEstado(mensaje, status) {
   const error = new Error(mensaje);
@@ -35,6 +36,9 @@ async function listarVisibles(rol) {
   for (const seccion of ["cotizaciones", "detalles_ventas", "ventas", "reservas", "abonos", "boletas"]) {
     if (puede(rol, seccion, "ver")) resultado[seccion] = await ventasRepository.listarTabla(seccion);
   }
+  // Mensajes del formulario de contacto y suscriptores (solo lectura)
+  if (puede(rol, "mensajes_contacto", "ver")) resultado.mensajes_contacto = await contactoRepository.listarMensajes();
+  if (puede(rol, "suscriptores_newsletter", "ver")) resultado.suscriptores_newsletter = await contactoRepository.listarSuscriptores();
   return resultado;
 }
 

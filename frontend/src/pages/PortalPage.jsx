@@ -3,7 +3,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useApi } from "../hooks/useApi";
 import { api } from "../services/api";
-import { showError, notifySuccess, confirmPassword } from "../services/alerts";
+import {
+  showError,
+  notifySuccess,
+  confirmPassword,
+  confirmAction,
+} from "../services/alerts";
 import { Loading, Feedback } from "../components/common/Feedback";
 import PortalLayout from "../components/portal/PortalLayout";
 import ProfilePanel from "../components/portal/ProfilePanel";
@@ -100,6 +105,22 @@ export default function PortalPage({ student = false }) {
       return false;
     }
   }
+  // Cancelar una reserva sin abonos: los cupos vuelven y la reserva no se reactiva
+  async function cancelReservation(id) {
+    const ok = await confirmAction(
+      "¿Cancelar esta reserva?",
+      "Se liberarán los cupos y no podrás reactivarla. Solo se puede cancelar si no tiene abonos.",
+      "Cancelar reserva",
+    );
+    if (!ok) return;
+    try {
+      await api(`/bookings/${id}/cancel`, { method: "POST" });
+      reload();
+      notifySuccess("Reserva cancelada.");
+    } catch (e) {
+      showError(e.message);
+    }
+  }
   async function addTicket() {
     try {
       await api("/tickets", { method: "POST", body: { code } });
@@ -156,7 +177,13 @@ export default function PortalPage({ student = false }) {
       panels={{
         Perfil: <ProfilePanel db={db} profile={profile} onSave={saveField} />,
         Seguridad: <SecurityPanel onChangePassword={changePassword} />,
-        Historial: <HistoryPanel db={db} cotizaciones={account.cotizaciones} />,
+        Historial: (
+          <HistoryPanel
+            db={db}
+            cotizaciones={account.cotizaciones}
+            onCancel={cancelReservation}
+          />
+        ),
       }}
     />
   );

@@ -2,9 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatCOP, formatDate } from "../../utils/format";
 import { quotationCard } from "../../utils/portalModel";
-function HistoryCard({ db, cot }) {
+function HistoryCard({ db, cot, onCancel }) {
   const [open, setOpen] = useState(false);
   const { destino, pago, servicios } = quotationCard(db, cot);
+  // Regla 10.1: solo se puede cancelar una reserva que no esté cancelada y no tenga abonos
+  const venta = db.ventas.find((v) => v.id_cotizacion_venta === cot.id_cotizacion);
+  const puedeCancelar =
+    onCancel &&
+    venta &&
+    venta.id_estado_venta !== 4 &&
+    !db.abonos.some((a) => a.id_venta_abono === venta.id_venta);
   return (
     <div className="mc-hist-card">
       <div className="mc-hist-top">
@@ -65,11 +72,20 @@ function HistoryCard({ db, cot }) {
           </div>
         ))}
       </div>
+      {puedeCancelar && (
+        <button
+          type="button"
+          className="mc-hist-more-btn"
+          onClick={() => onCancel(venta.id_venta)}
+        >
+          <i className="ti ti-ban"></i> Cancelar reserva
+        </button>
+      )}
     </div>
   );
 }
 // Pestaña "Historial y reservas" de Mi cuenta.
-export default function HistoryPanel({ db, cotizaciones }) {
+export default function HistoryPanel({ db, cotizaciones, onCancel }) {
   if (!cotizaciones.length)
     return (
       <div className="mv-empty">
@@ -98,7 +114,12 @@ export default function HistoryPanel({ db, cotizaciones }) {
         </div>
       </div>
       {cotizaciones.map((cot) => (
-        <HistoryCard key={cot.id_cotizacion} db={db} cot={cot} />
+        <HistoryCard
+          key={cot.id_cotizacion}
+          db={db}
+          cot={cot}
+          onCancel={onCancel}
+        />
       ))}
     </>
   );

@@ -32,7 +32,9 @@ const PERMISOS = {
     estados_colegio: GESTIONAR,
     estados_ventas: GESTIONAR,
     metodos_pagos: GESTIONAR,
-    codigos_descuento: GESTIONAR
+    codigos_descuento: GESTIONAR,
+    mensajes_contacto: VER,
+    suscriptores_newsletter: VER
   },
   empleado: {
     directorio: VER,
@@ -50,7 +52,8 @@ const PERMISOS = {
     reservas: VER,
     abonos: CONSULTAR_Y_REGISTRAR,
     boletas: VER,
-    codigos_descuento: VER // consulta los códigos para atender al cliente
+    codigos_descuento: VER, // consulta los códigos para atender al cliente
+    mensajes_contacto: VER
   }
   // cliente y estudiante no tienen acceso al panel
 };

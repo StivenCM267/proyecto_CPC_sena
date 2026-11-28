@@ -1,6 +1,6 @@
 // Conexión con el backend de autenticación (Express + MySQL + JWT).
 // El token se guarda en sessionStorage, igual que en el proyecto Hotel Paraíso.
-export const API = import.meta.env.VITE_API_URL || "/api";
+export const API = import.meta.env?.VITE_API_URL || "/api";
 const CLAVE_SESION = "sesionCPC";
 
 /* ---------- sessionStorage ---------- */
@@ -101,6 +101,13 @@ export const registrarClienteAPI = (d) =>
       idCurso: d.courseId || null,
     },
   });
+
+// Mi cuenta: teléfono o correo (el correo pide la contraseña actual) y cambio de contraseña
+export const actualizarPerfilAPI = async (token, datos) =>
+  (await peticion(`${API}/auth/me`, { metodo: "PATCH", datos, token })).usuario;
+
+export const cambiarPasswordAPI = (token, datos) =>
+  peticion(`${API}/auth/password`, { metodo: "PATCH", datos, token });
 
 export const obtenerPerfilAPI = async (token) =>
   (await enviar("/me", { token })).usuario;

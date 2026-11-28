@@ -9,7 +9,6 @@ export default function AdminSidebar({
   open,
   onSection,
   onLogout,
-  onReset,
   can = () => true, // can(sección, acción): permisos del usuario
 }) {
   return (
@@ -74,15 +73,6 @@ export default function AdminSidebar({
         <button className="btn-logout" onClick={onLogout}>
           Cerrar sesión
         </button>
-        {onReset && (
-          <button
-            className="btn-logout"
-            style={{ marginTop: ".5rem" }}
-            onClick={onReset}
-          >
-            Restablecer datos
-          </button>
-        )}
       </div>
     </aside>
   );

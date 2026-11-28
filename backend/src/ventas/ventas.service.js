@@ -6,6 +6,9 @@ const { IVA } = require("../config/negocio");
 const { dinero, totalesDe } = require("../cotizaciones/calculo");
 const { calcularCotizacion } = require("../cotizaciones/cotizaciones.service");
 const repo = require("./ventas.repository");
+const catalogosRepo = require("../catalogos/catalogos.repository");
+const serviciosRepo = require("../catalogos/servicios.repository");
+const usuariosRepo = require("../admin/usuarios.repository");
 
 const ESTADO = { PENDIENTE: 1, PARCIAL: 2, PAGADA: 3, CANCELADA: 4 };
 const NOMBRE_ESTADO = { 1: "pendiente", 2: "parcial", 3: "pagada", 4: "cancelada" };
@@ -359,9 +362,16 @@ async function ajustarVenta(usuario, idVenta, cambio) {
 /* ---------------- Lecturas para el portal ---------------- */
 async function portal(usuario) {
   const tablas = {};
+  // Lo del usuario (solo lo suyo)
   for (const nombre of ["cotizaciones", "detalles_ventas", "ventas", "reservas", "abonos", "boletas"]) {
     tablas[nombre] = await repo.listarTabla(nombre, usuario.id);
   }
+  // El catálogo y los estados que Mi cuenta necesita para mostrar nombres
+  for (const nombre of ["destinos", "colegios", "curso", "metodos_pagos", "estados_ventas", "estados_usuario"]) {
+    tablas[nombre] = await catalogosRepo.listar(nombre);
+  }
+  tablas.catalogo_items = await serviciosRepo.listar();
+  tablas.usuario = await usuariosRepo.obtenerUsuario(usuario.id); // su perfil
   return tablas;
 }
 
