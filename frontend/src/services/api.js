@@ -1,5 +1,5 @@
 import {
-  iniciarSesionAPI, registrarClienteAPI, obtenerPerfilAPI, actualizarPerfilAPI, cambiarPasswordAPI,
+  iniciarSesionAPI, registrarClienteAPI, solicitarRecuperacionAPI, restablecerPasswordAPI, obtenerPerfilAPI, actualizarPerfilAPI, cambiarPasswordAPI,
   leerSesion, guardarSesion, borrarSesion, sesionExpirada, aUsuarioCPC
 } from './authService.js';
 import { calcularCotizacionAPI } from './cotizacionesService.js';
@@ -110,6 +110,14 @@ export async function api(path, options = {}) {
     await registrarClienteAPI(body);
     // El formulario del CPC espera quedar con la sesión iniciada tras registrarse.
     return iniciarSesion(body.email.trim().toLowerCase(), body.password);
+  }
+
+  // Recuperar contraseña: el servidor responde igual exista o no el correo
+  if (path === '/auth/forgot' && method === 'POST') {
+    return solicitarRecuperacionAPI((body.email || '').trim().toLowerCase());
+  }
+  if (path === '/auth/reset' && method === 'POST') {
+    return restablecerPasswordAPI(body.token, body.password);
   }
 
   if (path === '/auth/me' && method === 'GET') {

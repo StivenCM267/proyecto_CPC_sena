@@ -11,7 +11,9 @@ const files = {
 };
 export function styleGroup(path) {
   const first = path.split("/")[1]?.replace(".html", "");
-  return first === "login"
+  return first === "login" ||
+    first === "recuperar-contrasena" ||
+    first === "restablecer-contrasena"
     ? "login"
     : first === "admin"
       ? "admin"

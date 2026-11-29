@@ -30,6 +30,15 @@ module.exports = {
     minutos: 15, maximo: 20, contarSoloFallos: true,
     mensaje: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
   }),
+  // Recuperar contraseña: cuentan TODAS las solicitudes (así nadie usa el formulario para llenar un buzón de correos)
+  limitarRecuperacion: limitador({
+    minutos: 15, maximo: 5,
+    mensaje: "Demasiadas solicitudes de recuperación. Espera unos minutos e inténtalo de nuevo."
+  }),
+  limitarRestablecer: limitador({
+    minutos: 15, maximo: 10,
+    mensaje: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+  }),
   limitarFormularios: limitador({
     minutos: 10, maximo: 5,
     mensaje: "Enviaste varios mensajes seguidos. Espera unos minutos."

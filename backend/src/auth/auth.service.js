@@ -1,9 +1,17 @@
 const argon2 = require("argon2");
 const jwt = require("jsonwebtoken");
 const repository = require("./auth.repository");
+const crypto = require("node:crypto");
 const { permisosDe } = require("../config/permisos");
+const { conTransaccion } = require("../config/transaccion");
+const correo = require("../config/correo");
+const plantillas = require("../config/plantillasCorreo");
 
 const ESTADO_ACTIVO = 1;
+const MINUTOS_VALIDEZ_ENLACE = 30;
+const SEGUNDOS_ENTRE_CORREOS = 60; // evita llenar el buzón de alguien pidiendo enlaces sin parar
+
+const sha256 = (texto) => crypto.createHash("sha256").update(texto).digest("hex");
 
 function errorConEstado(mensaje, status) {
   const error = new Error(mensaje);
@@ -163,7 +171,52 @@ async function cambiarPassword(id, { contrasenaActual, contrasenaNueva }) {
   await repository.actualizarPassword(id, await argon2.hash(contrasenaNueva, { type: argon2.argon2id }));
 }
 
+// Recuperar contraseña (paso 1): si el correo es de una cuenta activa, se envía un enlace de un solo uso.
+// Siempre termina igual (sin error) exista o no la cuenta, para no revelar qué correos están registrados.
+// El correo se envía sin esperar la respuesta de Gmail, así tampoco cambia el tiempo de respuesta.
+async function solicitarRecuperacion(correoUsuario) {
+  const usuario = await repository.buscarPorCorreo(correoUsuario);
+  if (!usuario || usuario.idEstado !== ESTADO_ACTIVO) return;
+  if (await repository.hayRecuperacionReciente(usuario.id, SEGUNDOS_ENTRE_CORREOS)) return;
+
+  const token = crypto.randomBytes(32).toString("hex"); // 64 caracteres, imposible de adivinar
+  const tokenHash = sha256(token);
+  await repository.crearRecuperacion(usuario.id, tokenHash, MINUTOS_VALIDEZ_ENLACE);
+
+  const base = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
+  const enlace = `${base}/restablecer-contrasena?token=${token}`;
+  const mensaje = plantillas.recuperacion({ nombre: usuario.nombre, enlace, minutos: MINUTOS_VALIDEZ_ENLACE });
+
+  correo.enviarCorreo({ para: usuario.correo, ...mensaje }).catch(async (error) => {
+    console.error("No se pudo enviar el correo de recuperación:", error.message);
+    await repository.eliminarRecuperacion(tokenHash).catch(() => {});
+  });
+}
+
+// Recuperar contraseña (paso 2): el enlace sirve una sola vez y por tiempo limitado
+async function restablecerPassword({ token, contrasenaNueva }) {
+  const tokenHash = sha256(token);
+  const passwordHash = await argon2.hash(contrasenaNueva, { type: argon2.argon2id });
+
+  const idUsuario = await conTransaccion(async (conexion) => {
+    const id = await repository.consumirRecuperacion(conexion, tokenHash);
+    if (!id) throw errorConEstado("El enlace no es válido o ya venció. Solicita uno nuevo.", 400);
+    await repository.actualizarPasswordConConexion(conexion, id, passwordHash);
+    await repository.invalidarRecuperaciones(conexion, id);
+    return id;
+  });
+
+  // Aviso de seguridad: si no fue la persona, sabrá que debe actuar
+  const usuario = await repository.buscarPorId(idUsuario);
+  if (usuario) {
+    correo.enviarCorreo({ para: usuario.correo, ...plantillas.passwordCambiada({ nombre: usuario.nombre }) })
+      .catch((error) => console.error("No se pudo enviar el aviso de cambio de contraseña:", error.message));
+  }
+}
+
 module.exports = {
+  solicitarRecuperacion,
+  restablecerPassword,
   registrar,
   iniciarSesion,
   obtenerUsuarioActual,

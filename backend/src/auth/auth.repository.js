@@ -86,7 +86,64 @@ async function actualizarPassword(id, passwordHash) {
   await pool.execute("UPDATE usuarios SET contrasena_usuario = ? WHERE id_usuario = ?", [passwordHash, id]);
 }
 
+// ---------- Recuperación de contraseña ----------
+// Las fechas se calculan con el reloj de MySQL (NOW()) para no depender de la zona horaria de Node.
+async function hayRecuperacionReciente(idUsuario, segundos) {
+  const [filas] = await pool.execute(
+    `SELECT 1 FROM recuperaciones_password
+     WHERE id_usuario_recuperacion = ? AND fecha_recuperacion > DATE_SUB(NOW(), INTERVAL ? SECOND) LIMIT 1`,
+    [idUsuario, segundos]
+  );
+  return filas.length > 0;
+}
+
+async function crearRecuperacion(idUsuario, tokenHash, minutos) {
+  await pool.execute(
+    `INSERT INTO recuperaciones_password (id_usuario_recuperacion, token_hash_recuperacion, expira_recuperacion)
+     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))`,
+    [idUsuario, tokenHash, minutos]
+  );
+}
+
+async function eliminarRecuperacion(tokenHash) {
+  await pool.execute("DELETE FROM recuperaciones_password WHERE token_hash_recuperacion = ?", [tokenHash]);
+}
+
+// Marca el enlace como usado SOLO si sigue vigente y sin usar (si dos personas lo usan a la vez, gana una).
+// Devuelve el id del usuario dueño del enlace, o null si no sirve.
+async function consumirRecuperacion(conexion, tokenHash) {
+  const [filas] = await conexion.execute(
+    `SELECT id_recuperacion, id_usuario_recuperacion FROM recuperaciones_password
+     WHERE token_hash_recuperacion = ? AND usada_recuperacion = 0 AND expira_recuperacion > NOW()
+     FOR UPDATE`,
+    [tokenHash]
+  );
+  if (!filas[0]) return null;
+  await conexion.execute("UPDATE recuperaciones_password SET usada_recuperacion = 1 WHERE id_recuperacion = ?", [filas[0].id_recuperacion]);
+  return filas[0].id_usuario_recuperacion;
+}
+
+// Al cambiar la contraseña, cualquier otro enlace pendiente de esa cuenta deja de servir
+async function invalidarRecuperaciones(conexion, idUsuario) {
+  await conexion.execute(
+    "UPDATE recuperaciones_password SET usada_recuperacion = 1 WHERE id_usuario_recuperacion = ? AND usada_recuperacion = 0",
+    [idUsuario]
+  );
+  // Limpieza: se borran los enlaces viejos (más de 1 día) para que la tabla no crezca sin fin
+  await conexion.execute("DELETE FROM recuperaciones_password WHERE fecha_recuperacion < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+}
+
+async function actualizarPasswordConConexion(conexion, id, passwordHash) {
+  await conexion.execute("UPDATE usuarios SET contrasena_usuario = ? WHERE id_usuario = ?", [passwordHash, id]);
+}
+
 module.exports = {
+  hayRecuperacionReciente,
+  crearRecuperacion,
+  eliminarRecuperacion,
+  consumirRecuperacion,
+  invalidarRecuperaciones,
+  actualizarPasswordConConexion,
   buscarConHashPorId,
   actualizarPerfil,
   actualizarPassword,

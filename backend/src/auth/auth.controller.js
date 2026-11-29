@@ -1,5 +1,5 @@
 const { z } = require("zod");
-const { registroSchema, loginSchema, perfilSchema, passwordSchema } = require("./auth.schema");
+const { registroSchema, loginSchema, perfilSchema, passwordSchema, olvidePasswordSchema, restablecerSchema } = require("./auth.schema");
 const authService = require("./auth.service");
 
 function responderError(res, error) {
@@ -78,4 +78,29 @@ async function cambiarPassword(req, res) {
   }
 }
 
-module.exports = { registro, login, obtenerPerfil, editarPerfil, cambiarPassword };
+// Misma respuesta exista o no el correo (no se revela qué cuentas hay)
+async function olvidePassword(req, res) {
+  const validacion = olvidePasswordSchema.safeParse(req.body);
+  if (!validacion.success) return datosInvalidos(res, validacion.error);
+  try {
+    await authService.solicitarRecuperacion(validacion.data.correo);
+    return res.status(200).json({
+      mensaje: "Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña. Revisa también la carpeta de spam."
+    });
+  } catch (error) {
+    return responderError(res, error);
+  }
+}
+
+async function restablecerPassword(req, res) {
+  const validacion = restablecerSchema.safeParse(req.body);
+  if (!validacion.success) return datosInvalidos(res, validacion.error);
+  try {
+    await authService.restablecerPassword(validacion.data);
+    return res.status(200).json({ mensaje: "Contraseña actualizada correctamente. Ya puedes iniciar sesión." });
+  } catch (error) {
+    return responderError(res, error);
+  }
+}
+
+module.exports = { registro, login, obtenerPerfil, editarPerfil, cambiarPassword, olvidePassword, restablecerPassword };
