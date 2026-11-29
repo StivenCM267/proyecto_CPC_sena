@@ -18,6 +18,7 @@ const Home = lazy(() => import("../pages/HomePage")),
   Builder = lazy(() => import("../pages/BuilderPage")),
   Booking = lazy(() => import("../pages/BookingPage")),
   Login = lazy(() => import("../pages/LoginPage")),
+  Recover = lazy(() => import("../pages/RecoverPage")),
   Account = lazy(() => import("../pages/AccountPage")),
   Trip = lazy(() => import("../pages/TripPage")),
   Admin = lazy(() => import("../pages/AdminPage"));
@@ -88,6 +89,14 @@ export default function AppRouter() {
             />
           </Route>
           <Route path="login" element={<Login />} />
+          <Route
+            path="recuperar-contrasena"
+            element={<Recover mode="request" />}
+          />
+          <Route
+            path="restablecer-contrasena"
+            element={<Recover mode="reset" />}
+          />
           <Route
             path="admin"
             element={

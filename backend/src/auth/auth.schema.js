@@ -41,4 +41,14 @@ const passwordSchema = z.object({
   path: ["contrasenaNueva"]
 });
 
-module.exports = { registroSchema, loginSchema, perfilSchema, passwordSchema };
+const olvidePasswordSchema = z.object({
+  correo: z.email("Correo electrónico inválido").trim().toLowerCase()
+});
+
+// El token que llega en el enlace del correo son 64 caracteres hexadecimales
+const restablecerSchema = z.object({
+  token: z.string("El enlace no es válido").regex(/^[a-f0-9]{64}$/, "El enlace no es válido o ya venció"),
+  contrasenaNueva: z.string("Escribe la contraseña nueva").min(8, "La contraseña nueva debe tener mínimo 8 caracteres").max(128)
+});
+
+module.exports = { registroSchema, loginSchema, perfilSchema, passwordSchema, olvidePasswordSchema, restablecerSchema };

@@ -16,20 +16,20 @@ cpc-react/
 
 ## Puesta en marcha
 
-**1. Base de datos.** Importa `backend/database/cpc_auth.sql` (crea la base `cpc_db` con sus 26 tablas y los datos de ejemplo):
+**1. Base de datos.** Importa `backend/database/cpc_auth.sql` (crea la base `cpc_db` con sus 27 tablas y los datos de ejemplo):
 
 ```bash
 mysql -u root -p < backend/database/cpc_auth.sql
 ```
 
-> Si ya tenías una versión anterior, no la borres: aplica en orden las migraciones que te falten (`backend/database/migracion_fase1.sql` … `migracion_fase5.sql`).
+> Si ya tenías una versión anterior, no la borres: aplica en orden las migraciones que te falten (`backend/database/migracion_fase1.sql` … `migracion_fase6.sql`).
 
 **2. Backend.**
 
 ```bash
 cd backend
 npm install
-cp .env.example .env      # y completa DB_USER, DB_PASSWORD y JWT_SECRET
+cp .env.example .env      # y completa DB_USER, DB_PASSWORD y JWT_SECRET (y MAIL_USER / MAIL_PASS si quieres enviar correos de verdad: ver abajo)
 npm run dev               # http://localhost:3001
 ```
 

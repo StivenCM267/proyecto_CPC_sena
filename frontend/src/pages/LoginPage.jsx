@@ -341,14 +341,9 @@ export default function LoginPage() {
                     Recordarme
                   </label>
                   <Link
-                    to="/#contacto"
+                    to="/recuperar-contrasena"
+                    state={{ email }}
                     className="link-sm"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      notify(
-                        "Contacta a la agencia para recuperar el acceso. La recuperación por correo aún no está conectada.",
-                      );
-                    }}
                   >
                     ¿Olvidaste tu contraseña?
                   </Link>

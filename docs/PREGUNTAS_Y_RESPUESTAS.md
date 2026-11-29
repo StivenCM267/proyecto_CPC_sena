@@ -155,7 +155,7 @@ $argon2id$v=19$m=65536,t=3,p=4$<salt>$<hash>
 
 ### ¿Qué pasa si un usuario olvida su contraseña?
 
-**Respuesta corta:** Si **recuerda** su contraseña, la cambia en Mi cuenta (pide la actual; la nueva debe tener mínimo 8 caracteres). La recuperación **por correo** todavía no está implementada: hoy un admin puede restablecerla generando un hash con `npm run hash -- "NuevaClave"` y actualizando el registro. Es una mejora pendiente (ver sección 10).
+**Respuesta corta:** Si **recuerda** su contraseña, la cambia en Mi cuenta (pide la actual; la nueva debe tener mínimo 8 caracteres). Si la **olvidó**, usa "¿Olvidaste tu contraseña?" en el login: escribe su correo y el sistema le envía por Gmail (SMTP) un enlace con un token aleatorio de 64 caracteres. En la base solo se guarda el **hash SHA-256** del token; el enlace vale 30 minutos y se usa una sola vez. La respuesta es la misma exista o no el correo (no revela qué cuentas hay) y las solicitudes tienen límite de intentos.
 
 ---
 

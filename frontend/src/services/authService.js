@@ -109,5 +109,12 @@ export const actualizarPerfilAPI = async (token, datos) =>
 export const cambiarPasswordAPI = (token, datos) =>
   peticion(`${API}/auth/password`, { metodo: "PATCH", datos, token });
 
+// Recuperar contraseña por correo (rutas públicas: no llevan token de sesión)
+export const solicitarRecuperacionAPI = (correo) =>
+  enviar("/olvide-password", { metodo: "POST", datos: { correo } });
+
+export const restablecerPasswordAPI = (token, contrasenaNueva) =>
+  enviar("/restablecer-password", { metodo: "POST", datos: { token, contrasenaNueva } });
+
 export const obtenerPerfilAPI = async (token) =>
   (await enviar("/me", { token })).usuario;
