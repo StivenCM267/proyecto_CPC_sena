@@ -1,8 +1,5 @@
 # Reglas de negocio — Caminantes por Colombia (CPC)
 
-Estas son las reglas que sigue el sistema, una por una. Cada regla tiene un número para poder citarla (por ejemplo, "regla 7.2").
----
-
 ## 1. Cuentas y acceso
 
 1.1. Para entrar al sistema se usa correo y contraseña.
