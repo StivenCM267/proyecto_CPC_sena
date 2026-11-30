@@ -1,10 +1,6 @@
 # Reglas de negocio — Caminantes por Colombia (CPC)
 
 Estas son las reglas que sigue el sistema, una por una. Cada regla tiene un número para poder citarla (por ejemplo, "regla 7.2").
-
-**Palabras que se usan:**
-**Servicio** = algo que se vende (plan, hotel, actividad, transporte o extra). **Cotización** = lista de servicios con precios, antes de comprar. **Venta** = la compra hecha a partir de una cotización (en pantalla se llama "reserva"). **Abono** = un pago, parcial o total. **Personal** = administradores y empleados.
-
 ---
 
 ## 1. Cuentas y acceso
