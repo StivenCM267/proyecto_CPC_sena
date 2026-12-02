@@ -1,0 +1,4252 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Caminantes por Colombia (CPC)",
+    "version": "1.0.0",
+    "description": "API del proyecto **Caminantes por Colombia (CPC)**: plataforma de turismo con sitio público, cuenta de cliente y panel de administración.\n\n## Cómo probarla desde esta página\n1. Abre **Autenticación → POST /auth/login**, pulsa *Try it out* y *Execute*.\n2. Copia el valor de `token` de la respuesta.\n3. Pulsa **Authorize** (candado, arriba a la derecha), pega el token y confirma.\n4. Ya puedes probar los endpoints con candado 🔒. El token dura **2 horas**.\n\n**Cuentas de prueba** (contraseña `Cpc2026*Demo`): administrador `diego.pena@example.com` · empleado `valentina.rios@example.com` · cliente `mariana.cardenas@example.com` · estudiante `camila.restrepo@example.com`.\n\n## Reglas que conviene conocer\n- **Autenticación** = quién eres (JWT). **Autorización** = qué puedes hacer (rol + matriz de permisos). Sin token o con token inválido → `401`; con sesión pero sin permiso → `403`.\n- **El servidor calcula el dinero**: nunca confía en precios ni totales que envíe el cliente.\n- **Nada se elimina**: lo que tiene historial se inactiva o se cancela (el único `DELETE` es quitar una línea de una venta).\n- Los errores siempre traen `mensaje`; los de validación (`400`) traen además `errores` por campo.\n- Las rutas sensibles (login, registro, recuperar contraseña, formularios) tienen **límite de intentos** y responden `429`.\n- Moneda: pesos colombianos (COP). Las fechas de viaje son solo fecha (`AAAA-MM-DD`).\n\n## Roles\n`admin` (administrador) · `empleado` · `cliente` · `estudiante`. Cliente y estudiante no tienen acceso a las rutas `/admin/...`.",
+    "contact": {
+      "name": "Equipo CPC"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Servidor actual"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Salud",
+      "description": "Comprobar que el servidor y la base de datos responden."
+    },
+    {
+      "name": "Autenticación",
+      "description": "Registro, login (JWT) y datos de la sesión."
+    },
+    {
+      "name": "Recuperar contraseña",
+      "description": "Enlace de un solo uso por correo (Gmail / SMTP)."
+    },
+    {
+      "name": "Catálogo público",
+      "description": "Lo que muestra el sitio sin necesidad de cuenta."
+    },
+    {
+      "name": "Cotizaciones",
+      "description": "El servidor calcula todo el dinero."
+    },
+    {
+      "name": "Ventas y reservas",
+      "description": "Reservar con cupos, portal del cliente, cancelaciones y boletas."
+    },
+    {
+      "name": "Contacto y boletín",
+      "description": "Formularios públicos con límite de envíos."
+    },
+    {
+      "name": "Usuarios (panel)",
+      "description": "Gestión de usuarios y roles (solo administrador)."
+    },
+    {
+      "name": "Catálogos (panel)",
+      "description": "CRUD genérico sobre una lista blanca de secciones."
+    },
+    {
+      "name": "Servicios (panel)",
+      "description": "Catálogo de servicios con detalle por tipo (hotel, plan, actividad, extra, transporte)."
+    },
+    {
+      "name": "Abonos y ajustes (panel)",
+      "description": "Abonos y ajustes de una venta por el personal."
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Salud"
+        ],
+        "summary": "¿El servidor está vivo?",
+        "operationId": "estadoApi",
+        "description": "No necesita token. Si responde, Express está arriba.",
+        "responses": {
+          "200": {
+            "description": "Servidor funcionando",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "API Caminantes por Colombia funcionando"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-db": {
+      "get": {
+        "tags": [
+          "Salud"
+        ],
+        "summary": "¿Conecta con MySQL?",
+        "operationId": "estadoBaseDeDatos",
+        "description": "Hace una consulta simple al pool de conexiones para comprobar que la base de datos responde.",
+        "responses": {
+          "200": {
+            "description": "Conexión exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "baseDatos": {
+                      "type": "string",
+                      "example": "cpc_db"
+                    }
+                  }
+                },
+                "example": {
+                  "mensaje": "Conexión exitosa con MySQL",
+                  "baseDatos": "cpc_db"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorServidor"
+          }
+        }
+      }
+    },
+    "/auth/registro": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registrar una cuenta",
+        "operationId": "registro",
+        "security": [],
+        "description": "Crea una cuenta nueva. **El rol lo decide el servidor, nunca el cliente**: se crea como `cliente`, o como `estudiante` si se envían `idColegio` e `idCurso` juntos. Cualquier campo `rol` que llegue se descarta (Zod).\n\nLímite de intentos por IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              },
+              "example": {
+                "nombre": "Laura Gómez",
+                "correo": "laura.gomez@example.com",
+                "telefono": "3001234567",
+                "tipoDocumento": "CC",
+                "numeroDocumento": "1090123456",
+                "password": "MiClave2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaUsuario"
+                },
+                "example": {
+                  "mensaje": "Cuenta creada correctamente",
+                  "usuario": {
+                    "id": 3,
+                    "nombre": "Mariana Cárdenas",
+                    "correo": "mariana.cardenas@example.com",
+                    "telefono": "3001234567",
+                    "rol": "cliente",
+                    "tipoDocumento": "CC",
+                    "numeroDocumento": "1020304050",
+                    "idColegio": null,
+                    "idCurso": null,
+                    "fechaRegistro": "2026-11-01T10:00:00.000Z",
+                    "permisos": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "operationId": "login",
+        "security": [],
+        "description": "Devuelve un **JWT** firmado que dura 2 horas. Cópialo y pulsa **Authorize** (arriba a la derecha) para probar los endpoints protegidos.\n\nEl mensaje de error es siempre el mismo (“Correo o contraseña incorrectos”) exista o no el correo, para no revelar qué cuentas hay. Solo los intentos **fallidos** cuentan para el límite (`429`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              },
+              "example": {
+                "correo": "mariana.cardenas@example.com",
+                "password": "Cpc2026*Demo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión iniciada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSesion"
+                },
+                "example": {
+                  "mensaje": "Sesión iniciada correctamente",
+                  "token": "eyJhbGciOiJIUzI1NiIs...",
+                  "usuario": {
+                    "id": 3,
+                    "nombre": "Mariana Cárdenas",
+                    "correo": "mariana.cardenas@example.com",
+                    "telefono": "3001234567",
+                    "rol": "cliente",
+                    "tipoDocumento": "CC",
+                    "numeroDocumento": "1020304050",
+                    "idColegio": null,
+                    "idCurso": null,
+                    "fechaRegistro": "2026-11-01T10:00:00.000Z",
+                    "permisos": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "description": "Credenciales incorrectas o cuenta inactiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Correo o contraseña incorrectos"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "¿Quién soy? (sesión actual)",
+        "operationId": "perfil",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Devuelve el usuario del token, con su rol y su matriz de permisos. El frontend lo llama al abrir la aplicación.",
+        "responses": {
+          "200": {
+            "description": "Usuario de la sesión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Cambiar correo o teléfono (Mi cuenta)",
+        "operationId": "perfilEditar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Cambiar el **correo** exige confirmar la contraseña actual (`contrasenaActual`). Cambiar solo el teléfono no la pide.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilEditar"
+              },
+              "example": {
+                "telefono": "3009998877"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Perfil actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaUsuario"
+                },
+                "example": {
+                  "mensaje": "Datos actualizados correctamente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "patch": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Cambiar la contraseña (con sesión)",
+        "operationId": "cambiarPassword",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Pide la contraseña actual. La nueva debe tener mínimo 8 caracteres y ser distinta. Se guarda con argon2id.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioPassword"
+              },
+              "example": {
+                "contrasenaActual": "Cpc2026*Demo",
+                "contrasenaNueva": "NuevaClave2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contraseña actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Contraseña actualizada correctamente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/olvide-password": {
+      "post": {
+        "tags": [
+          "Recuperar contraseña"
+        ],
+        "summary": "Paso 1: pedir el enlace por correo",
+        "operationId": "olvidePassword",
+        "security": [],
+        "description": "Si el correo es de una cuenta **activa**, se envía un enlace con un token aleatorio de 64 caracteres (vale **30 minutos** y se usa **una sola vez**; en la base solo se guarda su hash SHA-256).\n\n**Siempre responde lo mismo, exista o no la cuenta**, para no revelar qué correos están registrados. Solo se envía un correo por minuto por cuenta.\n\nEn desarrollo, sin Gmail configurado, el enlace se imprime en la consola del backend.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OlvidePassword"
+              },
+              "example": {
+                "correo": "mariana.cardenas@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitud recibida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña. Revisa también la carpeta de spam."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/restablecer-password": {
+      "post": {
+        "tags": [
+          "Recuperar contraseña"
+        ],
+        "summary": "Paso 2: crear la contraseña nueva con el token",
+        "operationId": "restablecerPassword",
+        "security": [],
+        "description": "Valida el token (que exista, no haya vencido y no se haya usado), guarda la contraseña nueva, invalida los demás enlaces de la cuenta y envía un aviso por correo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPassword"
+              },
+              "example": {
+                "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "contrasenaNueva": "NuevaClave2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contraseña actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Contraseña actualizada correctamente. Ya puedes iniciar sesión."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos, o el enlace no es válido / ya venció / ya se usó.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacion"
+                },
+                "example": {
+                  "mensaje": "El enlace no es válido o ya venció. Solicita uno nuevo."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/catalogo/publico": {
+      "get": {
+        "tags": [
+          "Catálogo público"
+        ],
+        "summary": "Catálogo para el sitio (destinos, servicios, colegios...)",
+        "operationId": "catalogoPublico",
+        "security": [],
+        "description": "No necesita sesión. Solo trae lo que el sitio público muestra: **nunca** incluye los códigos de descuento.",
+        "responses": {
+          "200": {
+            "description": "Catálogo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoPublico"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cotizaciones/calcular": {
+      "post": {
+        "tags": [
+          "Cotizaciones"
+        ],
+        "summary": "Calcular una cotización (sin sesión)",
+        "operationId": "calcularCotizacion",
+        "security": [],
+        "description": "El navegador solo manda **qué servicios y cuántos** (y un código). El servidor busca los precios en la base de datos y calcula:\n\n`subtotal` → `descuento = subtotal × %código` → `IVA = (subtotal − descuento) × 5 %` → `total = subtotal − descuento + IVA`.\n\n**Si el cliente envía `price` o `total`, se ignoran** (Zod descarta los campos desconocidos): no se puede manipular el precio. Ejemplo: 2 × plan de $550.000 con `PROM11` (10 %) → total **$1.039.500**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcularCotizacion"
+              },
+              "example": {
+                "items": [
+                  {
+                    "id": 2,
+                    "quantity": 2
+                  }
+                ],
+                "code": "PROM11"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cotización calculada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculoCotizacion"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": 2,
+                      "name": "Cartagena Histórica",
+                      "type": "PLAN",
+                      "quantity": 2,
+                      "price": 550000,
+                      "total": 1100000,
+                      "discount": 0,
+                      "unit": "por_persona",
+                      "destination": 1,
+                      "note": ""
+                    }
+                  ],
+                  "subtotal": 1100000,
+                  "discount": 110000,
+                  "tax": 49500,
+                  "total": 1039500,
+                  "code": "PROM11",
+                  "rate": 0.1,
+                  "taxRate": 0.05
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/cotizaciones": {
+      "post": {
+        "tags": [
+          "Cotizaciones"
+        ],
+        "summary": "Guardar una cotización",
+        "operationId": "guardarCotizacion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Requiere sesión. Congela los precios y el IVA al momento de guardar. La fecha de viaje es opcional hasta que se reserva.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarCotizacion"
+              },
+              "example": {
+                "items": [
+                  {
+                    "id": 2,
+                    "quantity": 1
+                  },
+                  {
+                    "id": 6,
+                    "quantity": 2
+                  }
+                ],
+                "code": "CPC2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cotización guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CotizacionGuardada"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/ventas": {
+      "post": {
+        "tags": [
+          "Ventas y reservas"
+        ],
+        "summary": "Reservar",
+        "operationId": "reservar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "En **una sola transacción** crea la cotización confirmada, la venta (estado *pendiente*), los detalles y las reservas, y **descuenta los cupos** del plan con un bloqueo de fila (`SELECT ... FOR UPDATE`): si dos personas reservan el último cupo a la vez, solo una lo consigue.\n\nLa fecha de viaje debe ser posterior a hoy. Los precios los calcula el servidor.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reservar"
+              },
+              "example": {
+                "items": [
+                  {
+                    "id": 2,
+                    "quantity": 2
+                  }
+                ],
+                "code": "PROM11",
+                "date": "2030-06-15",
+                "paymentMode": "abono",
+                "paymentMethod": "Nequi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reserva creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VentaReservada"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/ventas/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "Ventas y reservas"
+        ],
+        "summary": "Cancelar una reserva",
+        "operationId": "cancelarVenta",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id de la venta",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Puede cancelar el dueño de la venta o el personal. **Solo si no tiene abonos** (`409` si los tiene). Los cupos regresan al plan.",
+        "responses": {
+          "200": {
+            "description": "Reserva cancelada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/portal": {
+      "get": {
+        "tags": [
+          "Ventas y reservas"
+        ],
+        "summary": "Mi cuenta: ventas, cotizaciones, abonos y boletas",
+        "operationId": "portal",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Todo lo del usuario en una sola petición. Cada cliente ve **únicamente lo suyo**.",
+        "responses": {
+          "200": {
+            "description": "Datos del portal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          }
+        }
+      }
+    },
+    "/boletas": {
+      "post": {
+        "tags": [
+          "Ventas y reservas"
+        ],
+        "summary": "Registrar una boleta",
+        "operationId": "crearBoleta",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Código de 4 a 40 caracteres (letras, números y guion), siempre en mayúsculas y único. Queda pendiente de verificación.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Boleta"
+              },
+              "example": {
+                "code": "CPC-2026-0001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Boleta registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/contacto": {
+      "post": {
+        "tags": [
+          "Contacto y boletín"
+        ],
+        "summary": "Enviar un mensaje de contacto",
+        "operationId": "contacto",
+        "security": [],
+        "description": "Público, con límite de envíos por IP (`429`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contacto"
+              },
+              "example": {
+                "name": "Ana Pérez",
+                "email": "ana@example.com",
+                "subject": "Planes",
+                "message": "Quisiera información sobre los planes a Cartagena."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mensaje recibido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "¡Gracias! Recibimos tu mensaje y te responderemos pronto."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/newsletter": {
+      "post": {
+        "tags": [
+          "Contacto y boletín"
+        ],
+        "summary": "Suscribirse al boletín",
+        "operationId": "newsletter",
+        "security": [],
+        "description": "Público. El mismo correo no se duplica y **no se avisa si ya estaba suscrito** (para no revelar quién lo está).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Newsletter"
+              },
+              "example": {
+                "name": "Ana",
+                "email": "ana@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Suscripción recibida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "¡Listo! Te suscribiste a nuestro boletín."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/admin/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios (panel)"
+        ],
+        "summary": "Listar usuarios y roles",
+        "operationId": "usuariosListar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Ningún usuario trae su contraseña ni su hash.\n\n**Permiso requerido:** sección `usuarios` → acción `ver`. Roles autorizados: **administrador**.",
+        "responses": {
+          "200": {
+            "description": "Usuarios y roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "usuarios": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UsuarioPanel"
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuarios (panel)"
+        ],
+        "summary": "Crear un usuario (cualquier rol)",
+        "operationId": "usuariosCrear",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Es la **única forma** de crear administradores y empleados. Ids de rol: `1` administrador · `2` cliente · `3` estudiante · `4` empleado.\n\n**Permiso requerido:** sección `usuarios` → acción `crear`. Roles autorizados: **administrador**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioCrear"
+              },
+              "example": {
+                "nombre": "Pedro Empleado",
+                "correo": "pedro.empleado@example.com",
+                "idRol": 4,
+                "tipoDocumento": "CC",
+                "numeroDocumento": "778899",
+                "telefono": "3000000000",
+                "password": "Cpc2026*Demo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "usuario": {
+                      "$ref": "#/components/schemas/UsuarioPanel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/usuarios/directorio": {
+      "get": {
+        "tags": [
+          "Usuarios (panel)"
+        ],
+        "summary": "Directorio de nombres (para mostrar compradores)",
+        "operationId": "usuariosDirectorio",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Solo `id`, `nombre`, `correo` y `idEstado`, para que el personal vea quién compró en cada venta.\n\n**Permiso requerido:** sección `directorio` → acción `ver`. Roles autorizados: **administrador, empleado**.",
+        "responses": {
+          "200": {
+            "description": "Directorio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "usuarios": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "correo": {
+                            "type": "string"
+                          },
+                          "idEstado": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          }
+        }
+      }
+    },
+    "/admin/usuarios/{id}": {
+      "patch": {
+        "tags": [
+          "Usuarios (panel)"
+        ],
+        "summary": "Editar un usuario",
+        "operationId": "usuariosEditar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id del usuario",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Un administrador **no puede cambiarse su propio rol** (así siempre queda al menos uno). Ids de rol: `1` administrador · `2` cliente · `3` estudiante · `4` empleado.\n\n**Permiso requerido:** sección `usuarios` → acción `editar`. Roles autorizados: **administrador**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioEditar"
+              },
+              "example": {
+                "nombre": "Valentina Ríos",
+                "correo": "valentina.rios@example.com",
+                "idRol": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Usuario actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "usuario": {
+                      "$ref": "#/components/schemas/UsuarioPanel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/catalogos": {
+      "get": {
+        "tags": [
+          "Catálogos (panel)"
+        ],
+        "summary": "Modelo completo para el panel",
+        "operationId": "catalogosTodo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Devuelve todas las tablas que el rol puede **ver** (catálogos, servicios, ventas, cotizaciones...). El empleado recibe menos secciones que el administrador.\n\n**Permiso requerido:** sección `referencias` → acción `ver`. Roles autorizados: **administrador, empleado**.",
+        "responses": {
+          "200": {
+            "description": "Tablas visibles para el rol",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          }
+        }
+      }
+    },
+    "/admin/catalogos/catalogo_items": {
+      "get": {
+        "tags": [
+          "Servicios (panel)"
+        ],
+        "summary": "Listar servicios (con su detalle por tipo)",
+        "operationId": "serviciosListar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Cada servicio trae los campos base y los del detalle de su tipo con prefijo `ext_` (por ejemplo `ext_cupos_plan`).\n\n**Permiso requerido:** sección `catalogo_items` → acción `ver`. Roles autorizados: **administrador, empleado**.",
+        "responses": {
+          "200": {
+            "description": "Servicios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registros"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Servicios (panel)"
+        ],
+        "summary": "Crear un servicio",
+        "operationId": "serviciosCrear",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "El `tipo_item` (PLAN, HOTEL, ACTIVIDAD, TRANSPORTE, EXTRA) decide qué campos `ext_*` se exigen.\n\n**Permiso requerido:** sección `catalogo_items` → acción `crear`. Roles autorizados: **administrador**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ServicioCrear_PLAN"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ServicioCrear_HOTEL"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ServicioCrear_ACTIVIDAD"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ServicioCrear_TRANSPORTE"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ServicioCrear_EXTRA"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "tipo_item",
+                  "mapping": {
+                    "PLAN": "#/components/schemas/ServicioCrear_PLAN",
+                    "HOTEL": "#/components/schemas/ServicioCrear_HOTEL",
+                    "ACTIVIDAD": "#/components/schemas/ServicioCrear_ACTIVIDAD",
+                    "TRANSPORTE": "#/components/schemas/ServicioCrear_TRANSPORTE",
+                    "EXTRA": "#/components/schemas/ServicioCrear_EXTRA"
+                  }
+                }
+              },
+              "example": {
+                "tipo_item": "EXTRA",
+                "nombre_item": "Seguro de viaje premium",
+                "precio_base_item": 90000,
+                "ext_categoria_extra": "Seguros",
+                "ext_detalle_extra": "Cobertura internacional",
+                "ext_dias_vigencia_extra": 30
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Servicio creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/catalogos/catalogo_items/{id}": {
+      "patch": {
+        "tags": [
+          "Servicios (panel)"
+        ],
+        "summary": "Editar un servicio",
+        "operationId": "serviciosEditar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id del servicio",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Edición parcial. Nada se elimina: para retirar un servicio de la venta se cambia `estado_item` a `inactivo`.\n\n**Permiso requerido:** sección `catalogo_items` → acción `editar`. Roles autorizados: **administrador**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicioEditar"
+              },
+              "example": {
+                "precio_base_item": 600000,
+                "estado_item": "activo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Servicio actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          }
+        }
+      }
+    },
+    "/admin/catalogos/{seccion}": {
+      "get": {
+        "tags": [
+          "Catálogos (panel)"
+        ],
+        "summary": "Listar los registros de una sección",
+        "operationId": "catalogoListar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seccion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "destinos",
+                "colegios",
+                "curso",
+                "estados_usuario",
+                "estados_colegio",
+                "estados_ventas",
+                "servicios_adicionales",
+                "codigos_descuento",
+                "metodos_pagos"
+              ]
+            },
+            "description": "Sección del catálogo. Sale de una **lista blanca**: un nombre inventado responde `404`."
+          }
+        ],
+        "description": "CRUD genérico sobre una **lista blanca** de secciones. No existe `DELETE`: lo que tiene historial se inactiva con un estado.\n\n**Quién puede qué (leído de la matriz de permisos):**\n\n| Sección | Ver | Crear | Editar |\n|---|---|---|---|\n| `destinos` | administrador, empleado | administrador | administrador |\n| `colegios` | administrador, empleado | administrador | administrador |\n| `curso` | administrador, empleado | administrador | administrador |\n| `estados_usuario` | administrador | administrador | administrador |\n| `estados_colegio` | administrador | administrador | administrador |\n| `estados_ventas` | administrador | administrador | administrador |\n| `servicios_adicionales` | administrador, empleado | administrador | administrador |\n| `codigos_descuento` | administrador, empleado | administrador | administrador |\n| `metodos_pagos` | administrador | administrador | administrador |",
+        "responses": {
+          "200": {
+            "description": "Registros de la sección",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registros"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogos (panel)"
+        ],
+        "summary": "Crear un registro en una sección",
+        "operationId": "catalogoCrear",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seccion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "destinos",
+                "colegios",
+                "curso",
+                "estados_usuario",
+                "estados_colegio",
+                "estados_ventas",
+                "servicios_adicionales",
+                "codigos_descuento",
+                "metodos_pagos"
+              ]
+            },
+            "description": "Sección del catálogo. Sale de una **lista blanca**: un nombre inventado responde `404`."
+          }
+        ],
+        "description": "Los campos dependen de la sección (ver los esquemas `Catalogo_<sección>`). Los nombres de tabla y de columna **nunca** vienen del cliente.",
+        "requestBody": {
+          "required": true,
+          "description": "Campos de la sección indicada en la ruta",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Catalogo_destinos"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_colegios"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_curso"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_usuario"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_colegio"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_ventas"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_servicios_adicionales"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_codigos_descuento"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_metodos_pagos"
+                  }
+                ]
+              },
+              "example": {
+                "nombre_destino": "Eje Cafetero",
+                "descripcion_destino": "Paisaje cultural cafetero",
+                "estado_destino": "activo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registro creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/catalogos/{seccion}/{id}": {
+      "patch": {
+        "tags": [
+          "Catálogos (panel)"
+        ],
+        "summary": "Editar un registro de una sección",
+        "operationId": "catalogoEditar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seccion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "destinos",
+                "colegios",
+                "curso",
+                "estados_usuario",
+                "estados_colegio",
+                "estados_ventas",
+                "servicios_adicionales",
+                "codigos_descuento",
+                "metodos_pagos"
+              ]
+            },
+            "description": "Sección del catálogo. Sale de una **lista blanca**: un nombre inventado responde `404`."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id del registro",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Edición parcial: manda solo los campos que cambian.",
+        "requestBody": {
+          "required": true,
+          "description": "Solo los campos que cambian",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Catalogo_destinos"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_colegios"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_curso"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_usuario"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_colegio"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_estados_ventas"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_servicios_adicionales"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_codigos_descuento"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Catalogo_metodos_pagos"
+                  }
+                ]
+              },
+              "example": {
+                "nombre_destino": "Eje Cafetero",
+                "descripcion_destino": "Paisaje cultural cafetero",
+                "estado_destino": "activo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registro actualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/ventas/{id}/abonos": {
+      "post": {
+        "tags": [
+          "Abonos y ajustes (panel)"
+        ],
+        "summary": "Registrar un abono",
+        "operationId": "abonoRegistrar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id de la venta",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "El valor debe ser mayor que cero y **la suma de abonos nunca puede superar el total** (`400` con el saldo pendiente). No se abona a una venta cancelada (`409`). El estado de la venta **se calcula solo**: Pendiente → Parcial → Pagado. Los abonos no se editan ni se borran.\n\n**Permiso requerido:** sección `abonos` → acción `crear`. Roles autorizados: **administrador, empleado**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Abono"
+              },
+              "example": {
+                "valor_abono": 300000,
+                "fecha_abono": "2026-11-28"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Abono registrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkConId"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/ventas/{id}/lineas": {
+      "post": {
+        "tags": [
+          "Abonos y ajustes (panel)"
+        ],
+        "summary": "Agregar un servicio a una venta",
+        "operationId": "lineaAgregar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id de la venta",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Recalcula totales, cupos y estado. **Solo un administrador** puede enviar `price` o `discount` (`403` para el empleado).\n\n**Permiso requerido:** sección `ventas` → acción `editar`. Roles autorizados: **administrador, empleado**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineaAgregar"
+              },
+              "example": {
+                "id": 6,
+                "quantity": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Servicio agregado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/admin/ventas/{id}/lineas/{idDetalle}": {
+      "patch": {
+        "tags": [
+          "Abonos y ajustes (panel)"
+        ],
+        "summary": "Editar una línea de la venta",
+        "operationId": "lineaEditar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id de la venta",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "idDetalle",
+            "in": "path",
+            "required": true,
+            "description": "Id del detalle (línea)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Cambia cantidad, nota, y —solo el administrador— precio o descuento. El total nunca puede quedar por debajo de lo ya abonado.\n\n**Permiso requerido:** sección `ventas` → acción `editar`. Roles autorizados: **administrador, empleado**.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LineaEditar"
+              },
+              "example": {
+                "quantity": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Línea actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Abonos y ajustes (panel)"
+        ],
+        "summary": "Quitar una línea de la venta",
+        "operationId": "lineaQuitar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id de la venta",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "idDetalle",
+            "in": "path",
+            "required": true,
+            "description": "Id del detalle (línea)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "Es el **único `DELETE`** de la API. Si se quita el último servicio y no hay abonos, la venta se cancela; si hay abonos, `409`.\n\n**Permiso requerido:** sección `ventas` → acción `editar`. Roles autorizados: **administrador, empleado**.",
+        "responses": {
+          "200": {
+            "description": "Línea quitada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrado"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token que entrega `POST /auth/login`. Se envía en la cabecera `Authorization: Bearer <token>`. Dura 2 horas."
+      }
+    },
+    "responses": {
+      "Invalido": {
+        "description": "Datos inválidos: no pasaron la validación (Zod) o incumplen una regla.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorValidacion"
+            },
+            "example": {
+              "mensaje": "Correo electrónico inválido",
+              "errores": {
+                "correo": [
+                  "Correo electrónico inválido"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "NoAutenticado": {
+        "description": "Falta el token, es inválido o venció (o el usuario ya no está activo).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "Token de autenticación requerido"
+            }
+          }
+        }
+      },
+      "SinPermiso": {
+        "description": "Tienes sesión, pero tu rol no puede realizar esta acción.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "No tienes permisos para realizar esta acción"
+            }
+          }
+        }
+      },
+      "NoEncontrado": {
+        "description": "El recurso no existe.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "Recurso no encontrado"
+            }
+          }
+        }
+      },
+      "Conflicto": {
+        "description": "Conflicto con el estado actual (duplicado, sin cupos, venta con abonos...).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "El correo ya está registrado"
+            }
+          }
+        }
+      },
+      "DemasiadosIntentos": {
+        "description": "Se superó el límite de intentos. Espera unos minutos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+            }
+          }
+        }
+      },
+      "ErrorServidor": {
+        "description": "Error interno (el detalle solo queda en la consola del servidor).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Mensaje"
+            },
+            "example": {
+              "mensaje": "Error interno del servidor"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Mensaje": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mensaje"
+        ]
+      },
+      "ErrorValidacion": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "description": "El primer error, listo para mostrar al usuario"
+          },
+          "errores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Errores por campo"
+          }
+        },
+        "required": [
+          "mensaje"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "OkConId": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "id": {
+            "type": "integer"
+          }
+        }
+      },
+      "Permisos": {
+        "type": "object",
+        "description": "Matriz de permisos del rol: sección → acciones permitidas. Vacía para cliente y estudiante.",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ver",
+              "crear",
+              "editar"
+            ]
+          }
+        },
+        "example": {
+          "usuarios": [
+            "ver",
+            "crear",
+            "editar"
+          ],
+          "ventas": [
+            "ver",
+            "editar"
+          ]
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "description": "Datos públicos del usuario (nunca incluye la contraseña ni su hash).",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "empleado",
+              "cliente",
+              "estudiante"
+            ]
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "TI",
+              "CE",
+              "PA",
+              "RC"
+            ]
+          },
+          "numeroDocumento": {
+            "type": "string"
+          },
+          "idColegio": {
+            "type": "integer",
+            "nullable": true
+          },
+          "idCurso": {
+            "type": "integer",
+            "nullable": true
+          },
+          "fechaRegistro": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T14:03:21.000Z"
+          },
+          "permisos": {
+            "$ref": "#/components/schemas/Permisos"
+          }
+        }
+      },
+      "UsuarioPanel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefono": {
+            "type": "string",
+            "nullable": true
+          },
+          "tipoDocumento": {
+            "type": "string"
+          },
+          "numeroDocumento": {
+            "type": "string"
+          },
+          "idRol": {
+            "type": "integer"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "empleado",
+              "cliente",
+              "estudiante"
+            ]
+          },
+          "idEstado": {
+            "type": "integer",
+            "description": "1 = activo"
+          },
+          "idColegio": {
+            "type": "integer",
+            "nullable": true
+          },
+          "idCurso": {
+            "type": "integer",
+            "nullable": true
+          },
+          "fechaRegistro": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T14:03:21.000Z"
+          }
+        }
+      },
+      "RespuestaSesion": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "JWT firmado (HS256), vence en 2 horas"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "RespuestaUsuario": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Registro": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 150
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefono": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "TI",
+              "CE",
+              "PA",
+              "RC"
+            ]
+          },
+          "numeroDocumento": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "idColegio": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          "idCurso": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "nombre",
+          "correo",
+          "tipoDocumento",
+          "numeroDocumento",
+          "password"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "correo",
+          "password"
+        ]
+      },
+      "PerfilEditar": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefono": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "contrasenaActual": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      },
+      "CambioPassword": {
+        "type": "object",
+        "properties": {
+          "contrasenaActual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "contrasenaNueva": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "contrasenaActual",
+          "contrasenaNueva"
+        ]
+      },
+      "OlvidePassword": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "correo"
+        ]
+      },
+      "RestablecerPassword": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contrasenaNueva": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "contrasenaNueva"
+        ]
+      },
+      "UsuarioCrear": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 150
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "idRol": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idColegio": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          "idCurso": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          "telefono": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "TI",
+              "CE",
+              "PA",
+              "RC"
+            ]
+          },
+          "numeroDocumento": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "nombre",
+          "correo",
+          "idRol",
+          "tipoDocumento",
+          "numeroDocumento",
+          "password"
+        ]
+      },
+      "UsuarioEditar": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 150
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "idRol": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idColegio": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          "idCurso": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "nombre",
+          "correo",
+          "idRol"
+        ]
+      },
+      "CalcularCotizacion": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "id",
+                "quantity"
+              ]
+            }
+          },
+          "code": {
+            "default": "",
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "GuardarCotizacion": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "id",
+                "quantity"
+              ]
+            }
+          },
+          "code": {
+            "default": "",
+            "type": "string",
+            "maxLength": 30
+          },
+          "date": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Reservar": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "id",
+                "quantity"
+              ]
+            }
+          },
+          "code": {
+            "default": "",
+            "type": "string",
+            "maxLength": 30
+          },
+          "cotizacionId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "paymentMode": {
+            "default": "despues",
+            "type": "string",
+            "enum": [
+              "despues",
+              "abono",
+              "total"
+            ]
+          },
+          "paymentMethod": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "description": "Manda **o** `items` (servicios elegidos) **o** `cotizacionId` (una cotización guardada). Nunca precios ni totales: el servidor los calcula."
+      },
+      "Abono": {
+        "type": "object",
+        "properties": {
+          "valor_abono": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9999999999
+          },
+          "fecha_abono": {
+            "nullable": true,
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+          }
+        },
+        "required": [
+          "valor_abono"
+        ]
+      },
+      "LineaAgregar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "price": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "discount": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "note": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "quantity"
+        ]
+      },
+      "LineaEditar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "price": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "discount": {
+            "nullable": true,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "note": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "Boleta": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]{4,40}$"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Contacto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "subject",
+          "message"
+        ]
+      },
+      "Newsletter": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "default": "",
+            "type": "string",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150,
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "Linea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id del servicio (catalogo_items)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PLAN",
+              "HOTEL",
+              "ACTIVIDAD",
+              "TRANSPORTE",
+              "EXTRA"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "number",
+            "description": "Precio unitario tomado de la base de datos"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "Totales": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "tax": {
+            "type": "number",
+            "description": "IVA (5 %) sobre subtotal − descuento"
+          },
+          "total": {
+            "type": "number"
+          }
+        }
+      },
+      "CalculoCotizacion": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "id del servicio (catalogo_items)"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "PLAN",
+                    "HOTEL",
+                    "ACTIVIDAD",
+                    "TRANSPORTE",
+                    "EXTRA"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Precio unitario tomado de la base de datos"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "tax": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "code": {
+            "type": "string",
+            "description": "Código aplicado (vacío si no hay)"
+          },
+          "rate": {
+            "type": "number",
+            "description": "Porcentaje de descuento (0.10 = 10 %)"
+          },
+          "taxRate": {
+            "type": "number",
+            "example": 0.05
+          }
+        }
+      },
+      "CotizacionGuardada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "id del servicio (catalogo_items)"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "PLAN",
+                    "HOTEL",
+                    "ACTIVIDAD",
+                    "TRANSPORTE",
+                    "EXTRA"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Precio unitario tomado de la base de datos"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "subtotal": {
+                "type": "number"
+              },
+              "discount": {
+                "type": "number"
+              },
+              "tax": {
+                "type": "number",
+                "description": "IVA (5 %) sobre subtotal − descuento"
+              },
+              "total": {
+                "type": "number"
+              }
+            }
+          },
+          "kind": {
+            "type": "string",
+            "example": "quote"
+          },
+          "status": {
+            "type": "string",
+            "example": "pendiente"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "VentaReservada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha del viaje"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "id del servicio (catalogo_items)"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "PLAN",
+                    "HOTEL",
+                    "ACTIVIDAD",
+                    "TRANSPORTE",
+                    "EXTRA"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "Precio unitario tomado de la base de datos"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "parcial",
+              "pagado",
+              "cancelado"
+            ],
+            "description": "Se calcula solo a partir de los abonos"
+          },
+          "pricing": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtotal": {
+                    "type": "number"
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "tax": {
+                    "type": "number",
+                    "description": "IVA (5 %) sobre subtotal − descuento"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "paymentPreference": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "despues",
+                          "abono",
+                          "total"
+                        ]
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "requestedAmount": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "example": "booking"
+          }
+        }
+      },
+      "Portal": {
+        "type": "object",
+        "description": "Todo lo del usuario en un solo llamado. Cada cliente ve únicamente lo suyo; el personal ve lo necesario para atender.",
+        "properties": {
+          "cotizaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "detalles_ventas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "ventas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "reservas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "abonos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "boletas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "destinos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "colegios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "curso": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "metodos_pagos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "estados_ventas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "estados_usuario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "catalogo_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "CatalogoPublico": {
+        "type": "object",
+        "description": "Lo que necesita el sitio público. **No** incluye los códigos de descuento.",
+        "properties": {
+          "destinos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "colegios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "curso": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "estados_ventas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "metodos_pagos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "catalogo_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "Registros": {
+        "type": "object",
+        "properties": {
+          "registros": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "RegistroGuardado": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string"
+          },
+          "registro": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ServicioEditar": {
+        "type": "object",
+        "description": "Edición parcial: manda solo lo que cambia. Los campos `ext_*` son los del detalle según el tipo del servicio (el tipo no se puede cambiar).",
+        "properties": {
+          "tipo_item": {
+            "description": "Tipo de servicio",
+            "type": "string",
+            "enum": [
+              "PLAN",
+              "HOTEL",
+              "ACTIVIDAD",
+              "TRANSPORTE",
+              "EXTRA"
+            ]
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_duracion_dias_plan": {
+            "description": "Duración (días)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "ext_cupos_plan": {
+            "description": "Cupos disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "ext_medio_transporte_plan": {
+            "description": "Medio de transporte",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_alimentacion_plan": {
+            "description": "Alimentación incluida",
+            "type": "string",
+            "maxLength": 100
+          },
+          "ext_id_hotel_incluido_plan": {
+            "description": "Hotel incluido",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "ext_id_transporte_incluido_plan": {
+            "description": "Transporte incluido",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "ext_galeria_plan": {
+            "description": "Galería de fotos",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_itinerario_plan": {
+            "description": "Itinerario",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_incluye_plan": {
+            "description": "Qué incluye",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_no_incluye_plan": {
+            "description": "Qué no incluye",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_ids_actividades_plan": {
+            "description": "IDs de actividades",
+            "type": "string",
+            "maxLength": 100
+          },
+          "ext_categoria_estrellas_hotel": {
+            "description": "Categoría (estrellas)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "ext_precio_noche_hotel": {
+            "description": "Precio por noche",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "ext_precio_persona_hotel": {
+            "description": "Precio por persona",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "ext_tipo_habitacion_hotel": {
+            "description": "Tipo de habitación",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_ubicacion_hotel": {
+            "description": "Ubicación",
+            "type": "string",
+            "maxLength": 200
+          },
+          "ext_duracion_actividad": {
+            "description": "Duración",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_video_actividad": {
+            "description": "Video",
+            "type": "string",
+            "maxLength": 255
+          },
+          "ext_imagen_actividad": {
+            "description": "Imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "ext_tipo_transporte": {
+            "description": "Tipo de transporte",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_origen_transporte": {
+            "description": "Origen",
+            "type": "string",
+            "maxLength": 150
+          },
+          "ext_destino_transporte": {
+            "description": "Destino",
+            "type": "string",
+            "maxLength": 150
+          },
+          "ext_capacidad_pasajeros_transporte": {
+            "description": "Capacidad de pasajeros",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "ext_categoria_extra": {
+            "description": "Categoría",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_detalle_extra": {
+            "description": "Detalle",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_dias_vigencia_extra": {
+            "description": "Días de vigencia",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          }
+        }
+      },
+      "ServicioCrear_PLAN": {
+        "type": "object",
+        "description": "Crear un servicio de tipo **PLAN**.",
+        "properties": {
+          "tipo_item": {
+            "type": "string",
+            "enum": [
+              "PLAN"
+            ],
+            "description": "Tipo de servicio"
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_duracion_dias_plan": {
+            "description": "Duración (días)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "ext_cupos_plan": {
+            "description": "Cupos disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "ext_medio_transporte_plan": {
+            "description": "Medio de transporte",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_alimentacion_plan": {
+            "description": "Alimentación incluida",
+            "type": "string",
+            "maxLength": 100
+          },
+          "ext_id_hotel_incluido_plan": {
+            "description": "Hotel incluido",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "ext_id_transporte_incluido_plan": {
+            "description": "Transporte incluido",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "ext_galeria_plan": {
+            "description": "Galería de fotos",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_itinerario_plan": {
+            "description": "Itinerario",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_incluye_plan": {
+            "description": "Qué incluye",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_no_incluye_plan": {
+            "description": "Qué no incluye",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_ids_actividades_plan": {
+            "description": "IDs de actividades",
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "tipo_item",
+          "nombre_item",
+          "precio_base_item",
+          "ext_duracion_dias_plan",
+          "ext_cupos_plan",
+          "ext_medio_transporte_plan"
+        ]
+      },
+      "ServicioCrear_HOTEL": {
+        "type": "object",
+        "description": "Crear un servicio de tipo **HOTEL**.",
+        "properties": {
+          "tipo_item": {
+            "type": "string",
+            "enum": [
+              "HOTEL"
+            ],
+            "description": "Tipo de servicio"
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_categoria_estrellas_hotel": {
+            "description": "Categoría (estrellas)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "ext_precio_noche_hotel": {
+            "description": "Precio por noche",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "ext_precio_persona_hotel": {
+            "description": "Precio por persona",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "ext_tipo_habitacion_hotel": {
+            "description": "Tipo de habitación",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_ubicacion_hotel": {
+            "description": "Ubicación",
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "tipo_item",
+          "nombre_item",
+          "precio_base_item",
+          "ext_categoria_estrellas_hotel",
+          "ext_precio_noche_hotel",
+          "ext_tipo_habitacion_hotel"
+        ]
+      },
+      "ServicioCrear_ACTIVIDAD": {
+        "type": "object",
+        "description": "Crear un servicio de tipo **ACTIVIDAD**.",
+        "properties": {
+          "tipo_item": {
+            "type": "string",
+            "enum": [
+              "ACTIVIDAD"
+            ],
+            "description": "Tipo de servicio"
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_duracion_actividad": {
+            "description": "Duración",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_video_actividad": {
+            "description": "Video",
+            "type": "string",
+            "maxLength": 255
+          },
+          "ext_imagen_actividad": {
+            "description": "Imagen",
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "tipo_item",
+          "nombre_item",
+          "precio_base_item",
+          "ext_duracion_actividad"
+        ]
+      },
+      "ServicioCrear_TRANSPORTE": {
+        "type": "object",
+        "description": "Crear un servicio de tipo **TRANSPORTE**.",
+        "properties": {
+          "tipo_item": {
+            "type": "string",
+            "enum": [
+              "TRANSPORTE"
+            ],
+            "description": "Tipo de servicio"
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_tipo_transporte": {
+            "description": "Tipo de transporte",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_origen_transporte": {
+            "description": "Origen",
+            "type": "string",
+            "maxLength": 150
+          },
+          "ext_destino_transporte": {
+            "description": "Destino",
+            "type": "string",
+            "maxLength": 150
+          },
+          "ext_capacidad_pasajeros_transporte": {
+            "description": "Capacidad de pasajeros",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "tipo_item",
+          "nombre_item",
+          "precio_base_item",
+          "ext_tipo_transporte"
+        ]
+      },
+      "ServicioCrear_EXTRA": {
+        "type": "object",
+        "description": "Crear un servicio de tipo **EXTRA**.",
+        "properties": {
+          "tipo_item": {
+            "type": "string",
+            "enum": [
+              "EXTRA"
+            ],
+            "description": "Tipo de servicio"
+          },
+          "id_destino_item": {
+            "description": "Destino",
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "nombre_item": {
+            "description": "Nombre",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_item": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "precio_base_item": {
+            "description": "Precio base",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "unidad_venta_item": {
+            "description": "Unidad de venta",
+            "type": "string",
+            "enum": [
+              "unico",
+              "por_persona",
+              "por_noche",
+              "por_dia"
+            ],
+            "default": "unico"
+          },
+          "imagen_item": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_item": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          },
+          "ext_categoria_extra": {
+            "description": "Categoría",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "ext_detalle_extra": {
+            "description": "Detalle",
+            "type": "string",
+            "maxLength": 5000
+          },
+          "ext_dias_vigencia_extra": {
+            "description": "Días de vigencia",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          }
+        },
+        "required": [
+          "tipo_item",
+          "nombre_item",
+          "precio_base_item",
+          "ext_categoria_extra"
+        ]
+      },
+      "Catalogo_destinos": {
+        "type": "object",
+        "properties": {
+          "nombre_destino": {
+            "description": "Nombre del destino",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "descripcion_destino": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "imagen_destino": {
+            "description": "Ruta de imagen",
+            "type": "string",
+            "maxLength": 255
+          },
+          "estado_destino": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          }
+        },
+        "required": [
+          "nombre_destino",
+          "descripcion_destino"
+        ],
+        "description": "Campos de la sección **destinos** (destino)."
+      },
+      "Catalogo_colegios": {
+        "type": "object",
+        "properties": {
+          "nombre_colegio": {
+            "description": "Nombre del colegio",
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1
+          },
+          "correo_colegio": {
+            "description": "Correo de contacto",
+            "type": "string",
+            "format": "email",
+            "maxLength": 150
+          },
+          "tel_colegio": {
+            "description": "Teléfono",
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "direccion_colegio": {
+            "description": "Dirección",
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "num_estudiantes_colegio": {
+            "description": "N.º de estudiantes",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "id_estado_colegio": {
+            "description": "Estado",
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "nombre_colegio",
+          "tel_colegio",
+          "direccion_colegio",
+          "num_estudiantes_colegio"
+        ],
+        "description": "Campos de la sección **colegios** (colegio)."
+      },
+      "Catalogo_curso": {
+        "type": "object",
+        "properties": {
+          "nombre_curso": {
+            "description": "Nombre del curso",
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "id_colegio_curso": {
+            "description": "Colegio",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "nombre_curso",
+          "id_colegio_curso"
+        ],
+        "description": "Campos de la sección **curso** (curso)."
+      },
+      "Catalogo_estados_usuario": {
+        "type": "object",
+        "properties": {
+          "descripcion_estado": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "descripcion_estado"
+        ],
+        "description": "Campos de la sección **estados_usuario** (estado de usuario)."
+      },
+      "Catalogo_estados_colegio": {
+        "type": "object",
+        "properties": {
+          "descripcion_estado": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "descripcion_estado"
+        ],
+        "description": "Campos de la sección **estados_colegio** (estado de colegio)."
+      },
+      "Catalogo_estados_ventas": {
+        "type": "object",
+        "properties": {
+          "descripcion_estado": {
+            "description": "Descripción",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "descripcion_estado"
+        ],
+        "description": "Campos de la sección **estados_ventas** (estado de venta)."
+      },
+      "Catalogo_servicios_adicionales": {
+        "type": "object",
+        "properties": {
+          "nombre_servicio": {
+            "description": "Nombre del servicio",
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "nombre_servicio"
+        ],
+        "description": "Campos de la sección **servicios_adicionales** (servicio adicional)."
+      },
+      "Catalogo_codigos_descuento": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "description": "Código",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 3
+          },
+          "porcentaje_descuento": {
+            "description": "Porcentaje de descuento",
+            "type": "number",
+            "minimum": 0.0001,
+            "maximum": 1
+          },
+          "estado_codigo": {
+            "description": "Estado",
+            "type": "string",
+            "enum": [
+              "activo",
+              "inactivo"
+            ],
+            "default": "activo"
+          }
+        },
+        "required": [
+          "codigo",
+          "porcentaje_descuento"
+        ],
+        "description": "Campos de la sección **codigos_descuento** (código de descuento)."
+      },
+      "Catalogo_metodos_pagos": {
+        "type": "object",
+        "properties": {
+          "nombre_metodo": {
+            "description": "Nombre del método",
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "nombre_metodo"
+        ],
+        "description": "Campos de la sección **metodos_pagos** (método de pago)."
+      }
+    }
+  }
+}

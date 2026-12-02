@@ -3,6 +3,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const pool = require("./config/db");
+const { documentacion } = require("./docs/swagger");
 const authRoutes = require("./auth/auth.routes");
 const usuariosAdminRoutes = require("./admin/usuarios.routes");
 const catalogosRoutes = require("./catalogos/catalogos.routes");
@@ -30,6 +31,9 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: "10kb" }));
+
+// Documentación interactiva (Swagger UI) y especificación OpenAPI. Se omite en producción salvo DOCS_ENABLED=true.
+app.use("/api", documentacion());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);

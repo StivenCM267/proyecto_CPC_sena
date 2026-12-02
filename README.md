@@ -45,6 +45,20 @@ npm run dev               # http://localhost:5173
 
 El frontend redirige `/api` al backend (puerto 3001), así que no hay que configurar nada más.
 
+## Documentación de la API (Swagger / OpenAPI)
+
+Con el backend encendido (`npm run dev` en `backend/`) abre **http://localhost:3001/api/docs**: es Swagger UI, donde puedes ver los 33 endpoints y probarlos desde el navegador. Para los que tienen candado: haz `POST /auth/login`, copia el `token`, pulsa **Authorize** y pégalo.
+
+- La especificación OpenAPI 3.0 está en **http://localhost:3001/api/openapi.json** y exportada en `docs/openapi.json` (se puede importar en Postman o Insomnia). Para regenerarla: `npm run openapi` (en `backend/`).
+- No se escribe a mano: los cuerpos de las peticiones salen de los esquemas Zod, los catálogos de `catalogos.config.js` y los permisos de `config/permisos.js`. Una prueba automática falla si agregas una ruta sin documentarla.
+- **En producción no se publica** (le daría un mapa de la API a quien quiera atacarla). Para activarla igualmente: `DOCS_ENABLED=true` en el `.env`.
+
+## Recuperación de contraseña por correo (Gmail)
+
+El enlace de "¿Olvidaste tu contraseña?" se envía por SMTP con Gmail. En `backend/.env` completa `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` y `FRONTEND_URL` (ver `.env.example`). `MAIL_PASS` es una **contraseña de aplicación** de 16 caracteres (se crea en https://myaccount.google.com/apppasswords; exige la verificación en dos pasos), no la contraseña normal de Gmail.
+
+Si no configuras el correo (solo en desarrollo), el mensaje con el enlace se imprime en la consola del backend, así puedes probar el flujo sin Gmail. El archivo `.env` está en `.gitignore`: nunca lo subas a GitHub.
+
 ## Cuentas de prueba
 
 Contraseña de todas: `Cpc2026*Demo` (cámbiala o bórralas antes de publicar el sistema).
