@@ -40,6 +40,10 @@
       "description": "Reservar con cupos, portal del cliente, cancelaciones y boletas."
     },
     {
+      "name": "Asistente Leo",
+      "description": "Chat con Leo, la mascota virtual: precios y cotizaciones desde la base de datos."
+    },
+    {
       "name": "Contacto y boletín",
       "description": "Formularios públicos con límite de envíos."
     },
@@ -931,6 +935,67 @@
           },
           "429": {
             "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/leo": {
+      "post": {
+        "tags": [
+          "Asistente Leo"
+        ],
+        "summary": "Preguntarle algo a Leo (chat)",
+        "operationId": "leoPreguntar",
+        "security": [],
+        "description": "**Leo** es el asistente virtual de CPC. Es **público** (no pide cuenta) y responde en este orden:\n\n1. **Reglas fijas** (`origen: \"reglas:<intención>\"`): saludo, precios, cotizaciones, cupos, reservas, pagos, IVA, descuentos, contacto... Los precios y los cupos **salen de la base de datos**, no de memoria, y las cotizaciones usan el mismo cálculo que el cotizador (IVA incluido).\n2. **IA gratuita** (`origen: \"ia\"`): solo si ninguna regla aplicó y la IA está configurada en el `.env` (`LEO_IA_*`). Tiene instrucciones para no inventar precios ni políticas.\n3. **Respaldo** (`origen: \"respaldo\"`): un mensaje amable que ofrece hablar con una persona. Si la IA falla, Leo nunca se cae.\n\nPara que entienda seguimientos como “¿y para 3 personas?” se manda el `historial` con los últimos mensajes (máximo 8).\n\n**Límite:** cada mensaje puede consumir cuota de la IA gratuita, por eso hay un tope de mensajes por IP en un lapso corto (`429`).\n\nLas `acciones` son botones que el sitio muestra debajo de la respuesta: llevan a una página interna (`ruta`) o a un enlace permitido (`url`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreguntaLeo"
+              },
+              "example": {
+                "mensaje": "¿Cuánto cuesta Cartagena Histórica?",
+                "historial": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Respuesta de Leo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaLeo"
+                },
+                "example": {
+                  "respuesta": "Hola 👋 Soy Leo, el asistente de CPC. Puedo ayudarte con destinos, planes, precios, cotizaciones, reservas y pagos.",
+                  "acciones": [
+                    {
+                      "etiqueta": "🗺️ Ver planes",
+                      "ruta": "/catalogo"
+                    },
+                    {
+                      "etiqueta": "📬 Contacto",
+                      "ruta": "/#contacto"
+                    }
+                  ],
+                  "animo": "saludando",
+                  "origen": "reglas:saludo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalido"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorServidor"
           }
         }
       }
@@ -2768,6 +2833,102 @@
         },
         "required": [
           "code"
+        ]
+      },
+      "PreguntaLeo": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "historial": {
+            "default": [],
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rol": {
+                  "type": "string",
+                  "enum": [
+                    "usuario",
+                    "bot"
+                  ]
+                },
+                "texto": {
+                  "type": "string",
+                  "maxLength": 800
+                }
+              },
+              "required": [
+                "rol",
+                "texto"
+              ]
+            }
+          }
+        },
+        "required": [
+          "mensaje"
+        ]
+      },
+      "AccionLeo": {
+        "type": "object",
+        "description": "Botón que el sitio muestra debajo de la respuesta de Leo. Trae `ruta` (página interna) **o** `url` (enlace externo permitido).",
+        "properties": {
+          "etiqueta": {
+            "type": "string",
+            "example": "🗺️ Ver planes"
+          },
+          "ruta": {
+            "type": "string",
+            "example": "/catalogo"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "etiqueta"
+        ]
+      },
+      "RespuestaLeo": {
+        "type": "object",
+        "properties": {
+          "respuesta": {
+            "type": "string",
+            "description": "Texto para mostrar en el chat (sin markdown)"
+          },
+          "acciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccionLeo"
+            }
+          },
+          "animo": {
+            "type": "string",
+            "enum": [
+              "saludando",
+              "senalando",
+              "pensando",
+              "celebrando",
+              "despedida"
+            ],
+            "description": "Animación de la mascota"
+          },
+          "origen": {
+            "type": "string",
+            "description": "Quién respondió: `reglas:<intención>`, `ia` o `respaldo`",
+            "example": "reglas:saludo"
+          }
+        },
+        "required": [
+          "respuesta",
+          "acciones",
+          "animo",
+          "origen"
         ]
       },
       "Contacto": {

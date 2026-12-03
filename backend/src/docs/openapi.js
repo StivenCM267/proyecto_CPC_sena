@@ -6,6 +6,7 @@ const { securitySchemes, responses, schemas } = require("./componentes");
 const rutasAuth = require("./rutas/auth");
 const rutasTienda = require("./rutas/tienda");
 const rutasPanel = require("./rutas/panel");
+const rutasLeo = require("./rutas/leo");
 const paquete = require("../../package.json");
 
 const tags = [
@@ -15,6 +16,7 @@ const tags = [
   { name: "Catálogo público", description: "Lo que muestra el sitio sin necesidad de cuenta." },
   { name: "Cotizaciones", description: "El servidor calcula todo el dinero." },
   { name: "Ventas y reservas", description: "Reservar con cupos, portal del cliente, cancelaciones y boletas." },
+  { name: "Asistente Leo", description: "Chat con Leo, la mascota virtual: precios y cotizaciones desde la base de datos." },
   { name: "Contacto y boletín", description: "Formularios públicos con límite de envíos." },
   { name: "Usuarios (panel)", description: "Gestión de usuarios y roles (solo administrador)." },
   { name: "Catálogos (panel)", description: "CRUD genérico sobre una lista blanca de secciones." },
@@ -59,7 +61,7 @@ function construirOpenApi({ produccion = process.env.NODE_ENV === "production" }
     // URL relativa: "Try it out" funciona en cualquier host donde se publique la API
     servers: [{ url: "/api", description: "Servidor actual" }],
     tags,
-    paths: { ...rutasAuth(), ...rutasTienda(), ...rutasPanel() },
+    paths: { ...rutasAuth(), ...rutasTienda(), ...rutasLeo(), ...rutasPanel() },
     components: { securitySchemes, responses, schemas }
   };
 }

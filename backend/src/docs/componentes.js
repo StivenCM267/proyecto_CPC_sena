@@ -5,6 +5,7 @@ const usuarios = require("../admin/usuarios.schema");
 const cotizaciones = require("../cotizaciones/cotizaciones.schema");
 const ventas = require("../ventas/ventas.schema");
 const contacto = require("../contacto/contacto.schema");
+const leo = require("../leo/leo.schema");
 const { CATALOGOS } = require("../catalogos/catalogos.config");
 const { BASE, SUBTIPOS } = require("../catalogos/servicios.config");
 const { PREFIJO } = require("../catalogos/servicios.schema");
@@ -142,6 +143,23 @@ const schemas = {
   LineaAgregar: desdeZod(ventas.agregarLineaSchema),
   LineaEditar: desdeZod(ventas.editarLineaSchema),
   Boleta: desdeZod(ventas.boletaSchema),
+  PreguntaLeo: desdeZod(leo.preguntaSchema),
+  AccionLeo: {
+    type: "object",
+    description: "Botón que el sitio muestra debajo de la respuesta de Leo. Trae `ruta` (página interna) **o** `url` (enlace externo permitido).",
+    properties: { etiqueta: { type: "string", example: "🗺️ Ver planes" }, ruta: { type: "string", example: "/catalogo" }, url: { type: "string", format: "uri" } },
+    required: ["etiqueta"]
+  },
+  RespuestaLeo: {
+    type: "object",
+    properties: {
+      respuesta: { type: "string", description: "Texto para mostrar en el chat (sin markdown)" },
+      acciones: { type: "array", items: ref("AccionLeo") },
+      animo: { type: "string", enum: ["saludando", "senalando", "pensando", "celebrando", "despedida"], description: "Animación de la mascota" },
+      origen: { type: "string", description: "Quién respondió: `reglas:<intención>`, `ia` o `respaldo`", example: "reglas:saludo" }
+    },
+    required: ["respuesta", "acciones", "animo", "origen"]
+  },
   Contacto: desdeZod(contacto.contactoSchema),
   Newsletter: desdeZod(contacto.newsletterSchema),
 

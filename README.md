@@ -47,7 +47,7 @@ El frontend redirige `/api` al backend (puerto 3001), así que no hay que config
 
 ## Documentación de la API (Swagger / OpenAPI)
 
-Con el backend encendido (`npm run dev` en `backend/`) abre **http://localhost:3001/api/docs**: es Swagger UI, donde puedes ver los 33 endpoints y probarlos desde el navegador. Para los que tienen candado: haz `POST /auth/login`, copia el `token`, pulsa **Authorize** y pégalo.
+Con el backend encendido (`npm run dev` en `backend/`) abre **http://localhost:3001/api/docs**: es Swagger UI, donde puedes ver los 34 endpoints y probarlos desde el navegador. Para los que tienen candado: haz `POST /auth/login`, copia el `token`, pulsa **Authorize** y pégalo.
 
 - La especificación OpenAPI 3.0 está en **http://localhost:3001/api/openapi.json** y exportada en `docs/openapi.json` (se puede importar en Postman o Insomnia). Para regenerarla: `npm run openapi` (en `backend/`).
 - No se escribe a mano: los cuerpos de las peticiones salen de los esquemas Zod, los catálogos de `catalogos.config.js` y los permisos de `config/permisos.js`. Una prueba automática falla si agregas una ruta sin documentarla.

@@ -11,6 +11,7 @@ const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
 const ventasRoutes = require("./ventas/ventas.routes");
 const contactoRoutes = require("./contacto/contacto.routes");
 const leoRoutes = require("./leo/leo.routes");
+const { documentacion } = require("./docs/swagger");
 
 const app = express();
 
@@ -31,6 +32,10 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: "10kb" }));
+
+// Documentación interactiva (Swagger UI en /api/docs) y especificación OpenAPI (/api/openapi.json).
+// Se omite en producción salvo DOCS_ENABLED=true.
+app.use("/api", documentacion());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);

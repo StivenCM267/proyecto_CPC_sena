@@ -6,6 +6,11 @@ const SwaggerParser = require("@apidevtools/swagger-parser");
 const { iniciar, CUENTAS } = require("./helpers");
 const { construirOpenApi } = require("../src/docs/openapi");
 
+// Las pruebas nunca deben llamar a una IA real
+delete process.env.LEO_IA_URL;
+delete process.env.LEO_IA_KEY;
+delete process.env.LEO_IA_MODEL;
+
 let api;
 test.before(async () => { api = await iniciar(); });
 test.after(async () => { await api.cerrar(); });
@@ -74,7 +79,7 @@ test("las rutas protegidas declaran JWT y documentan 401; las del panel también
       assert.ok(op.responses[401], `${nombre}: debe documentar 401`);
     }
   }
-  for (const publica of ["/auth/login", "/auth/registro", "/auth/olvide-password", "/auth/restablecer-password", "/cotizaciones/calcular", "/catalogo/publico", "/contacto", "/newsletter"]) {
+  for (const publica of ["/auth/login", "/auth/registro", "/auth/olvide-password", "/auth/restablecer-password", "/cotizaciones/calcular", "/catalogo/publico", "/contacto", "/newsletter", "/leo"]) {
     const op = Object.values(spec.paths[publica])[0];
     assert.deepEqual(op.security, [], `${publica} es pública: no debe pedir token`);
   }
@@ -107,6 +112,11 @@ test("los ejemplos de la documentación funcionan contra la API real", async () 
   assert.equal(calculo.http, 200);
   assert.equal(calculo.total, 1039500, "el ejemplo de la documentación (2 × $550.000 con PROM11) debe dar $1.039.500");
   for (const clave of Object.keys(spec.components.schemas.CalculoCotizacion.properties)) assert.ok(clave in calculo, `el cálculo debe traer «${clave}»`);
+
+  const leo = await api.http("POST", "/leo", null, ejemplo("/leo", "post"));
+  assert.equal(leo.http, 200);
+  for (const clave of spec.components.schemas.RespuestaLeo.required) assert.ok(clave in leo, `la respuesta de Leo debe traer «${clave}»`);
+  assert.ok(spec.components.schemas.RespuestaLeo.properties.animo.enum.includes(leo.animo), `el ánimo «${leo.animo}» debe estar documentado`);
 
   const reserva = await api.http("POST", "/ventas", login.token, ejemplo("/ventas", "post"));
   assert.equal(reserva.http, 201);
