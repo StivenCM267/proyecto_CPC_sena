@@ -26,7 +26,7 @@ export default function PublicLayout() {
         <Outlet />
       </Suspense>
       <Footer />
-      {location.pathname === "/" && <Leo />}
+      <Leo />
     </>
   );
   return ["/mi-cuenta", "/mi-viaje"].includes(location.pathname) ? (

@@ -1,0 +1,27 @@
+/* Complementos del chat de Leo. Los estilos base (.leo-*) siguen en public/css/style.css */
+
+/* Respetar los saltos de línea de las respuestas (listas de precios, cotizaciones) */
+.leo-bubble { white-space: pre-line; max-width: 236px; }
+
+/* Columna que agrupa la burbuja y sus botones */
+.leo-msg-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+
+.leo-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.leo-accion {
+  border: 1.5px solid var(--blue, #0C3B6E);
+  background: #fff;
+  color: var(--blue, #0C3B6E);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-body, 'DM Sans', sans-serif);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.leo-accion:hover,
+.leo-accion:focus-visible { background: var(--blue, #0C3B6E); color: #fff; }
+
+.leo-chip:disabled,
+.leo-send:disabled { opacity: 0.55; cursor: not-allowed; }

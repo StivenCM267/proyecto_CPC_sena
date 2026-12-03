@@ -1,28 +1,83 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { preguntarALeo } from "../../services/leoService";
+import "./leo.css";
+
+const MASCOTA = "/imagenes/Mascota_CPC.webp";
+// Poses disponibles en /public/mascota (mascota_<pose>.png). Cualquier otra cosa usa la imagen normal.
+const POSES = ["saludando", "senalando", "pensando", "celebrando", "despedida", "sorprendido", "saltando"];
+const avatarDe = (animo) => (POSES.includes(animo) ? `/mascota/mascota_${animo}.png` : MASCOTA);
+const ENLACES_EXTERNOS = ["https://w.app/"]; // solo se abren enlaces externos conocidos
+
 export default function Leo() {
-  const [open, setOpen] = useState(false),
+  const navigate = useNavigate(),
+    bodyRef = useRef(null),
+    inputRef = useRef(null),
+    [open, setOpen] = useState(false),
     [question, setQuestion] = useState(""),
+    [loading, setLoading] = useState(false),
     [messages, setMessages] = useState([
       { role: "bot", text: "¡Hola! Soy Leo. ¿A dónde quieres viajar hoy?" },
     ]);
-  function send(text) {
-    if (!text.trim()) return;
-    const q = text.toLowerCase();
-    const answer =
-      q.includes("pago") || q.includes("precio")
-        ? "Puedes consultar los precios en Planes. Para coordinar abonos, escribe a la agencia."
-        : q.includes("contacto")
-          ? "Puedes escribirnos por WhatsApp desde la sección Contacto."
-          : q.includes("prom")
-            ? "Consulta con la agencia los planes de grado y las condiciones del Plan Padrino de tu colegio."
-            : "Explora nuestros destinos en Planes o arma tu viaje a medida. Soy un asistente de respuestas básicas.";
-    setMessages((m) => [
-      ...m,
-      { role: "usuario", text },
-      { role: "bot", text: answer },
-    ]);
+
+  // Siempre mostrar el último mensaje
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (body) body.scrollTop = body.scrollHeight;
+  }, [messages, loading]);
+
+  // Al abrir el chat, el cursor queda en la caja de texto; Escape lo cierra
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const alTeclear = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", alTeclear);
+    return () => document.removeEventListener("keydown", alTeclear);
+  }, [open]);
+
+  async function send(text) {
+    const mensaje = text.trim();
+    if (!mensaje || loading) return;
+    // Últimos mensajes para que Leo entienda "¿y para 3 personas?"
+    const historial = messages
+      .slice(-6)
+      .map((m) => ({ rol: m.role === "bot" ? "bot" : "usuario", texto: m.text.slice(0, 500) }));
+    setMessages((m) => [...m, { role: "usuario", text: mensaje }]);
     setQuestion("");
+    setLoading(true);
+    try {
+      const r = await preguntarALeo(mensaje, historial);
+      setMessages((m) => [
+        ...m,
+        { role: "bot", text: r.respuesta, acciones: r.acciones || [], animo: r.animo },
+      ]);
+    } catch (error) {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "bot",
+          animo: "sorprendido",
+          text:
+            error.status === 429
+              ? error.message
+              : "Ups, no pude responderte en este momento. Inténtalo de nuevo o escríbele a la agencia desde Contacto.",
+          acciones: [{ etiqueta: "📬 Contacto", ruta: "/#contacto" }],
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   }
+
+  function usarAccion(a) {
+    if (a.url && ENLACES_EXTERNOS.some((p) => a.url.startsWith(p))) {
+      window.open(a.url, "_blank", "noopener,noreferrer");
+    } else if (a.ruta?.startsWith("/")) {
+      navigate(a.ruta);
+      setOpen(false);
+    }
+  }
+
   return (
     <>
       <div className="leo-wrapper" id="leoWrapper" aria-live="polite">
@@ -50,11 +105,7 @@ export default function Leo() {
           <div className="leo-badge" id="leoBadge" aria-label="1 mensaje nuevo">
             1
           </div>
-          <img
-            src="/imagenes/Mascota_CPC.webp"
-            alt="Leo, mascota de CPC Turismo"
-            draggable="false"
-          />
+          <img src={MASCOTA} alt="Leo, mascota de CPC Turismo" draggable="false" />
         </div>
       </div>
       <div
@@ -66,20 +117,14 @@ export default function Leo() {
         inert={!open}
       >
         <div className="leo-panel-header">
-          <div
-            className="leo-avatar-mini"
-            id="leoAvatarMini"
-            aria-hidden="true"
-          >
-            <img src="/imagenes/Mascota_CPC.webp" alt="" />
+          <div className="leo-avatar-mini" id="leoAvatarMini" aria-hidden="true">
+            <img src={MASCOTA} alt="" />
           </div>
           <div className="leo-panel-info">
             <div className="leo-panel-nombre">Leo — Asistente CPC 🦁</div>
             <div className="leo-panel-estado">
               <div className="leo-dot" aria-hidden="true"></div>
-              <span className="leo-estado-texto">
-                En línea · responde al instante
-              </span>
+              <span className="leo-estado-texto">En línea · responde al instante</span>
             </div>
           </div>
           <button
@@ -107,54 +152,61 @@ export default function Leo() {
           </button>
         </div>
         <div className="leo-sugerencias" id="leoSugerencias" role="list">
-          <button
-            className="leo-chip"
-            type="button"
-            data-msg="¿Cuáles son sus destinos?"
-            role="listitem"
-            onClick={() => send("¿Cuáles son sus destinos?")}
-          >
-            🗺️ Destinos
-          </button>
-          <button
-            className="leo-chip"
-            type="button"
-            data-msg="¿Cuánto cuestan los planes?"
-            role="listitem"
-            onClick={() => send("¿Cuánto cuestan los planes?")}
-          >
-            💰 Precios
-          </button>
-          <button
-            className="leo-chip"
-            type="button"
-            data-msg="Información de Prom 11"
-            role="listitem"
-            onClick={() => send("Información de Prom 11")}
-          >
-            🎓 Prom 11
-          </button>
-          <button
-            className="leo-chip"
-            type="button"
-            data-msg="¿Cómo los contacto?"
-            role="listitem"
-            onClick={() => send("¿Cómo los contacto?")}
-          >
-            📞 Contacto
-          </button>
+          {[
+            ["🗺️ Destinos", "¿Cuáles son sus destinos?"],
+            ["💰 Precios", "¿Cuánto cuestan los planes?"],
+            ["🎓 Prom 11", "Información de Prom 11"],
+            ["📞 Contacto", "¿Cómo los contacto?"],
+          ].map(([etiqueta, pregunta]) => (
+            <button
+              key={pregunta}
+              className="leo-chip"
+              type="button"
+              data-msg={pregunta}
+              role="listitem"
+              disabled={loading}
+              onClick={() => send(pregunta)}
+            >
+              {etiqueta}
+            </button>
+          ))}
         </div>
-        <div className="leo-body" id="leoBody" role="log" aria-live="polite">
+        <div className="leo-body" id="leoBody" role="log" aria-live="polite" ref={bodyRef}>
           {messages.map((m, i) => (
             <div key={i} className={"leo-msg " + m.role}>
               {m.role === "bot" && (
                 <div className="leo-msg-avatar">
-                  <img src="/imagenes/Mascota_CPC.webp" alt="" />
+                  <img src={avatarDe(m.animo)} alt="" />
                 </div>
               )}
-              <div className="leo-bubble">{m.text}</div>
+              {m.acciones?.length ? (
+                <div className="leo-msg-col">
+                  <div className="leo-bubble">{m.text}</div>
+                  <div className="leo-acciones">
+                    {m.acciones.map((a) => (
+                      <button key={a.etiqueta} type="button" className="leo-accion" onClick={() => usarAccion(a)}>
+                        {a.etiqueta}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="leo-bubble">{m.text}</div>
+              )}
             </div>
           ))}
+          {loading && (
+            <div className="leo-msg bot" aria-label="Leo está escribiendo">
+              <div className="leo-msg-avatar">
+                <img src={avatarDe("pensando")} alt="" />
+              </div>
+              <div className="leo-bubble leo-typing">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          )}
         </div>
         <div className="leo-input-row">
           <input
@@ -165,6 +217,7 @@ export default function Leo() {
             maxLength="300"
             aria-label="Mensaje para Leo"
             value={question}
+            ref={inputRef}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") send(question);
@@ -175,6 +228,7 @@ export default function Leo() {
             id="leoSend"
             type="button"
             aria-label="Enviar mensaje"
+            disabled={loading || !question.trim()}
             onClick={() => send(question)}
           >
             <svg
