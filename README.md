@@ -29,7 +29,7 @@ mysql -u root -p < backend/database/cpc_auth.sql
 ```bash
 cd backend
 npm install
-cp .env.example .env      # y completa DB_USER, DB_PASSWORD y JWT_SECRET (y MAIL_USER / MAIL_PASS si quieres enviar correos de verdad: ver abajo)
+cp .env.example .env      # y completa DB_USER, DB_PASSWORD y JWT_SECRET (y MAIL_USER / MAIL_PASS si quieres enviar correos de verdad: ver abajo).
 npm run dev               # http://localhost:3001
 ```
 
