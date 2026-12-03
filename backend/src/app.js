@@ -3,7 +3,6 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const pool = require("./config/db");
-const { documentacion } = require("./docs/swagger");
 const authRoutes = require("./auth/auth.routes");
 const usuariosAdminRoutes = require("./admin/usuarios.routes");
 const catalogosRoutes = require("./catalogos/catalogos.routes");
@@ -11,6 +10,7 @@ const catalogoPublicoRoutes = require("./catalogos/publico.routes");
 const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
 const ventasRoutes = require("./ventas/ventas.routes");
 const contactoRoutes = require("./contacto/contacto.routes");
+const leoRoutes = require("./leo/leo.routes");
 
 const app = express();
 
@@ -32,14 +32,12 @@ app.use(cors({
 
 app.use(express.json({ limit: "10kb" }));
 
-// Documentación interactiva (Swagger UI) y especificación OpenAPI. Se omite en producción salvo DOCS_ENABLED=true.
-app.use("/api", documentacion());
-
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);
 app.use("/api/admin/catalogos", catalogosRoutes);
 app.use("/api/catalogo", catalogoPublicoRoutes);
 app.use("/api/cotizaciones", cotizacionesRoutes);
+app.use("/api/leo", leoRoutes); // asistente virtual Leo (pública, con límite de mensajes)
 // Cotizaciones guardadas, ventas, portal y boletas (cada ruta define su propia seguridad)
 app.use("/api", ventasRoutes);
 app.use("/api", contactoRoutes);

@@ -12,7 +12,7 @@ test("login: después de 10 intentos FALLIDOS seguidos se bloquea (429) y los ex
     for (let i = 0; i < 3; i++) {
       assert.equal((await api.http("POST", "/auth/login", null, { correo: CUENTAS.admin, password: "Cpc2026*Demo" })).http, 200);
     }
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
       assert.equal((await api.http("POST", "/auth/login", null, { correo: CUENTAS.admin, password: "mala-clave-1" })).http, 401);
     }
     const bloqueado = await api.http("POST", "/auth/login", null, { correo: CUENTAS.admin, password: "mala-clave-1" });

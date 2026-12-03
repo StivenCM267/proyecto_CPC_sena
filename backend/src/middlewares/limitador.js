@@ -42,5 +42,10 @@ module.exports = {
   limitarFormularios: limitador({
     minutos: 10, maximo: 5,
     mensaje: "Enviaste varios mensajes seguidos. Espera unos minutos."
+  }),
+  // Chat de Leo: cada mensaje puede consumir cuota de la IA gratuita, por eso se limita por IP
+  limitarLeo: limitador({
+    minutos: 5, maximo: 30,
+    mensaje: "Estás escribiendo muy rápido 😅. Espera unos minutos y seguimos conversando."
   })
 };
