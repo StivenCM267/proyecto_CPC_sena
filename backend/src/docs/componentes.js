@@ -4,8 +4,8 @@ const auth = require("../auth/auth.schema");
 const usuarios = require("../admin/usuarios.schema");
 const cotizaciones = require("../cotizaciones/cotizaciones.schema");
 const ventas = require("../ventas/ventas.schema");
+const pagos = require("../pagos/pagos.schema");
 const contacto = require("../contacto/contacto.schema");
-const leo = require("../leo/leo.schema");
 const { CATALOGOS } = require("../catalogos/catalogos.config");
 const { BASE, SUBTIPOS } = require("../catalogos/servicios.config");
 const { PREFIJO } = require("../catalogos/servicios.schema");
@@ -143,23 +143,8 @@ const schemas = {
   LineaAgregar: desdeZod(ventas.agregarLineaSchema),
   LineaEditar: desdeZod(ventas.editarLineaSchema),
   Boleta: desdeZod(ventas.boletaSchema),
-  PreguntaLeo: desdeZod(leo.preguntaSchema),
-  AccionLeo: {
-    type: "object",
-    description: "Botón que el sitio muestra debajo de la respuesta de Leo. Trae `ruta` (página interna) **o** `url` (enlace externo permitido).",
-    properties: { etiqueta: { type: "string", example: "🗺️ Ver planes" }, ruta: { type: "string", example: "/catalogo" }, url: { type: "string", format: "uri" } },
-    required: ["etiqueta"]
-  },
-  RespuestaLeo: {
-    type: "object",
-    properties: {
-      respuesta: { type: "string", description: "Texto para mostrar en el chat (sin markdown)" },
-      acciones: { type: "array", items: ref("AccionLeo") },
-      animo: { type: "string", enum: ["saludando", "senalando", "pensando", "celebrando", "despedida"], description: "Animación de la mascota" },
-      origen: { type: "string", description: "Quién respondió: `reglas:<intención>`, `ia` o `respaldo`", example: "reglas:saludo" }
-    },
-    required: ["respuesta", "acciones", "animo", "origen"]
-  },
+  PreferenciaMercadoPago: desdeZod(pagos.preferenciaSchema),
+  ConfirmarPagoMercadoPago: desdeZod(pagos.confirmarSchema),
   Contacto: desdeZod(contacto.contactoSchema),
   Newsletter: desdeZod(contacto.newsletterSchema),
 
@@ -188,6 +173,26 @@ const schemas = {
         allOf: [totales, { type: "object", properties: { paymentPreference: { type: "object", properties: { mode: { type: "string", enum: ["despues", "abono", "total"] }, method: { type: "string" }, requestedAmount: { type: "number" } } } } }]
       },
       payments: { type: "array", items: { type: "object" } }, kind: { type: "string", example: "booking" }
+    }
+  },
+  EnlaceMercadoPago: {
+    type: "object",
+    properties: {
+      ventaId: { type: "integer" }, modo: { type: "string", enum: ["abono", "saldo"] },
+      monto: { type: "number", description: "Pesos (COP) que se cobrarán, calculados por el servidor" },
+      preferenciaId: { type: "string" }, urlPago: { type: "string", description: "Enlace del checkout de Mercado Pago: el navegador debe ir allí" }
+    }
+  },
+  ResultadoPagoMercadoPago: {
+    type: "object",
+    properties: {
+      ventaId: { type: "integer" }, paymentId: { type: "string" },
+      estado: { type: "string", description: "Estado del pago en Mercado Pago: approved, pending, in_process, rejected..." },
+      detalle: { type: "string" }, monto: { type: "number" },
+      aplicado: { type: "boolean", description: "true si ESTA llamada registró el abono" },
+      yaRegistrado: { type: "boolean", description: "true si el pago ya se había registrado antes (no se duplica)" },
+      saldo: { type: "number", description: "Lo que falta por pagar de la reserva" },
+      estadoVenta: { type: "string", enum: ["pendiente", "parcial", "pagada", "cancelada"] }
     }
   },
   Portal: {

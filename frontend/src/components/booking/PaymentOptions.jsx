@@ -92,11 +92,19 @@ export default function PaymentOptions({
         </div>
       </div>
       <p className="rs-sim">
-        <span>
-          <strong>Sin cobro en línea:</strong> esta selección registra tu
-          preferencia. El pago queda pendiente hasta que la agencia lo
-          compruebe; no se piden datos de tarjeta.
-        </span>
+        {method === "Mercado Pago" && mode !== "despues" ? (
+          <span>
+            <strong>Pago de prueba con Mercado Pago:</strong> al confirmar te
+            llevamos a su checkout en modo de pruebas. No se cobra dinero real;
+            usa las tarjetas de prueba de Mercado Pago, no la tuya.
+          </span>
+        ) : (
+          <span>
+            <strong>Sin cobro en línea:</strong> esta selección registra tu
+            preferencia. El pago queda pendiente hasta que la agencia lo
+            compruebe; no se piden datos de tarjeta.
+          </span>
+        )}
       </p>
     </>
   );
