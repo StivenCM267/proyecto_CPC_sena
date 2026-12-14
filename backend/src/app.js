@@ -7,6 +7,7 @@ const authRoutes = require("./auth/auth.routes");
 const usuariosAdminRoutes = require("./admin/usuarios.routes");
 const catalogosRoutes = require("./catalogos/catalogos.routes");
 const catalogoPublicoRoutes = require("./catalogos/publico.routes");
+const uploadsRoutes = require("./uploads/uploads.routes");
 const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
 const ventasRoutes = require("./ventas/ventas.routes");
 const contactoRoutes = require("./contacto/contacto.routes");
@@ -40,6 +41,7 @@ app.use("/api", documentacion());
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/usuarios", usuariosAdminRoutes);
 app.use("/api/admin/catalogos", catalogosRoutes);
+app.use("/api/admin/uploads", uploadsRoutes); // firma para subir imágenes a Cloudinary
 app.use("/api/catalogo", catalogoPublicoRoutes);
 app.use("/api/cotizaciones", cotizacionesRoutes);
 app.use("/api/leo", leoRoutes); // asistente virtual Leo (pública, con límite de mensajes)

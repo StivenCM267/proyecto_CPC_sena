@@ -69,6 +69,44 @@ module.exports = () => ({
     }
   },
 
+  "/pagos/mercadopago/preferencia": {
+    post: {
+      tags: ["Pagos (Mercado Pago)"], summary: "Crear el enlace de pago de una reserva", operationId: "crearPreferenciaMercadoPago", security: SESION,
+      description:
+        "Solo el **dueño** de la reserva. El servidor calcula el monto (**nunca** se manda): `abono` = 30 % del total (sin pasar del saldo) o `saldo` = lo que falta. " +
+        "Devuelve `urlPago`: el navegador debe ir a ese enlace para pagar en Mercado Pago.\n\n" +
+        "Con credenciales de prueba (`TEST-...`) el pago es simulado. `503` si el servidor no tiene `MP_ACCESS_TOKEN`.",
+      requestBody: cuerpo(ref("PreferenciaMercadoPago"), { ventaId: 1, modo: "abono" }),
+      responses: {
+        201: ok("Enlace de pago creado", ref("EnlaceMercadoPago"), { ventaId: 1, modo: "abono", monto: 173250, preferenciaId: "123456789-abcd", urlPago: "https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=123456789-abcd" }),
+        400: respuesta("Invalido"), 401: respuesta("NoAutenticado"), 404: respuesta("NoEncontrado"), 409: respuesta("Conflicto")
+      }
+    }
+  },
+  "/pagos/mercadopago/confirmar": {
+    post: {
+      tags: ["Pagos (Mercado Pago)"], summary: "Confirmar un pago al volver de Mercado Pago", operationId: "confirmarPagoMercadoPago", security: SESION,
+      description:
+        "El sitio manda el `payment_id` que trae la URL de retorno. El servidor **le pregunta a Mercado Pago** por ese pago (no confía en el navegador) y, si está `approved`, " +
+        "lo registra como **abono** y recalcula el estado de la venta. Es **idempotente**: confirmar dos veces el mismo pago no crea dos abonos (`yaRegistrado: true`).",
+      requestBody: cuerpo(ref("ConfirmarPagoMercadoPago"), { paymentId: "1234567890" }),
+      responses: {
+        200: ok("Resultado del pago", ref("ResultadoPagoMercadoPago"), { ventaId: 1, paymentId: "1234567890", estado: "approved", detalle: "accredited", monto: 173250, aplicado: true, yaRegistrado: false, saldo: 404250, estadoVenta: "parcial" }),
+        400: respuesta("Invalido"), 401: respuesta("NoAutenticado"), 404: respuesta("NoEncontrado"), 409: respuesta("Conflicto")
+      }
+    }
+  },
+  "/pagos/mercadopago/webhook": {
+    post: {
+      tags: ["Pagos (Mercado Pago)"], summary: "Aviso automático de Mercado Pago (webhook)", operationId: "webhookMercadoPago", security: [],
+      description:
+        "Lo llama **Mercado Pago**, no el sitio. No necesita sesión: el servidor vuelve a consultar el pago a Mercado Pago antes de registrar nada. " +
+        "Si defines `MP_WEBHOOK_SECRET`, exige la firma `x-signature` (`401` si no coincide). Solo funciona con una URL pública (`MP_NOTIFICATION_URL`); en local el regreso del cliente ya confirma el pago.",
+      requestBody: { required: false, content: { "application/json": { schema: { type: "object", additionalProperties: true }, example: { type: "payment", data: { id: "1234567890" } } } } },
+      responses: { 200: ok("Aviso recibido", ref("Ok")), 401: { description: "La firma `x-signature` no coincide (solo se revisa si `MP_WEBHOOK_SECRET` está definido)." } }
+    }
+  },
+
   "/contacto": {
     post: {
       tags: ["Contacto y boletín"], summary: "Enviar un mensaje de contacto", operationId: "contacto", security: [],

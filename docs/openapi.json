@@ -1254,6 +1254,78 @@
         }
       }
     },
+    "/admin/uploads/firma": {
+      "post": {
+        "tags": [
+          "Servicios (panel)"
+        ],
+        "summary": "Firma para subir una imagen a Cloudinary",
+        "operationId": "imagenFirma",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "El panel pide esta firma y con ella sube la imagen **directo a Cloudinary** (`uploadUrl`); la API nunca recibe el archivo. La firma restringe la carpeta y los formatos (jpg, jpeg, png, webp) y caduca a los pocos minutos. `503` si el backend no tiene las variables `CLOUDINARY_*`.\n\n**Permiso requerido:** sección `catalogo_items` → acción `editar`. Roles autorizados: **administrador**.",
+        "responses": {
+          "200": {
+            "description": "Datos firmados para subir una imagen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cloudName": {
+                      "type": "string"
+                    },
+                    "apiKey": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "integer"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "allowedFormats": {
+                      "type": "string"
+                    },
+                    "maxMb": {
+                      "type": "integer"
+                    },
+                    "signature": {
+                      "type": "string"
+                    },
+                    "uploadUrl": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoAutenticado"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          },
+          "503": {
+            "description": "Cloudinary no está configurado en el backend.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "La subida de imágenes no está configurada (faltan las variables CLOUDINARY_* en el backend)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/catalogos": {
       "get": {
         "tags": [

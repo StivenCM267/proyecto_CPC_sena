@@ -137,6 +137,10 @@ export default function AdminPage() {
       showError("No tienes permiso para esta acción.");
       return;
     }
+    if (e.currentTarget.querySelector('[data-uploading="true"]')) {
+      showError("Espera a que termine de subirse la imagen para guardar.");
+      return;
+    }
     const all = Object.fromEntries(new FormData(e.currentTarget));
     const fields = [
       ...ENTITIES[edit.key].fields,
@@ -151,7 +155,7 @@ export default function AdminPage() {
         showError("Completa: " + f.label);
         return;
       }
-      body[f.key] = ["number", "fk", "fk-hotel"].includes(f.type)
+      body[f.key] = ["number", "fk", "fk-item"].includes(f.type)
         ? v === ""
           ? null
           : Number(v)

@@ -4,10 +4,15 @@ export const money = (value) =>
     currency: "COP",
     maximumFractionDigits: 0,
   }).format(Number(value) || 0);
+// Las imágenes de Cloudinary se piden con formato y calidad automáticos (WebP/AVIF, más livianas)
+const optimizada = (url) =>
+  /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//.test(url)
+    ? url.replace("/image/upload/", "/image/upload/f_auto,q_auto/")
+    : url;
 export const asset = (path) =>
   path
     ? /^(https?:|data:|\/)/.test(path)
-      ? path
+      ? optimizada(path)
       : "/" + path.replace(/^\.\//, "")
     : "/imagenes/excursion-opt.jpg";
 export const lines = (text) =>

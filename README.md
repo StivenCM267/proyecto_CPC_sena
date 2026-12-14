@@ -53,6 +53,16 @@ Con el backend encendido (`npm run dev` en `backend/`) abre **http://localhost:3
 - No se escribe a mano: los cuerpos de las peticiones salen de los esquemas Zod, los catálogos de `catalogos.config.js` y los permisos de `config/permisos.js`. Una prueba automática falla si agregas una ruta sin documentarla.
 - **En producción no se publica** (le daría un mapa de la API a quien quiera atacarla). Para activarla igualmente: `DOCS_ENABLED=true` en el `.env`.
 
+## Imágenes del panel (Cloudinary)
+
+Las imágenes de destinos, servicios, actividades y galerías de los planes se suben desde el panel con **Seleccionar archivo** y se guardan en Cloudinary; en la base de datos queda solo la URL.
+
+1. Crea una cuenta gratis en https://cloudinary.com y copia del *Dashboard* el **Cloud name**, el **API Key** y el **API Secret**.
+2. En `backend/.env` completa `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (y, si quieres, `CLOUDINARY_FOLDER`; por defecto `cpc`). Reinicia el backend.
+3. Listo: en *Panel → Destinos / Catálogo de servicios* los campos de imagen suben el archivo (JPG, PNG o WEBP, máx. 5 MB).
+
+Cómo funciona: el panel pide una **firma** al backend (`POST /api/admin/uploads/firma`, solo quien puede editar el catálogo) y con ella sube el archivo directo a Cloudinary. El `API_SECRET` nunca sale del backend. Si faltan las variables, el panel muestra el aviso «La subida de imágenes no está configurada». Las imágenes antiguas (rutas como `imagenes/cartagena.jfif`) siguen funcionando.
+
 ## Recuperación de contraseña por correo (Gmail)
 
 El enlace de "¿Olvidaste tu contraseña?" se envía por SMTP con Gmail. En `backend/.env` completa `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` y `FRONTEND_URL` (ver `.env.example`). `MAIL_PASS` es una **contraseña de aplicación** de 16 caracteres (se crea en https://myaccount.google.com/apppasswords; exige la verificación en dos pasos), no la contraseña normal de Gmail.

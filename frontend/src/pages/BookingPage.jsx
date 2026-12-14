@@ -9,6 +9,7 @@ import { asset, money, tomorrow, units } from "../utils/format";
 import { IVA } from "../utils/planModel";
 import PaymentOptions from "../components/booking/PaymentOptions";
 import BookingConfirmation from "../components/booking/BookingConfirmation";
+import { METODO_MERCADO_PAGO, irAMercadoPago } from "../services/pagosService";
 const types = {
   PLAN: "Plan",
   HOTEL: "Hotel",
@@ -124,6 +125,20 @@ export default function BookingPage() {
       cart.clear();
       setStep(4);
       window.scrollTo({ top: 0, behavior: "smooth" });
+      // Con Mercado Pago el cliente paga de una vez. Si no se logra abrir, la reserva ya quedó guardada
+      // y la pantalla de confirmación ofrece el botón para reintentar.
+      if (!onlyQuote && mode !== "despues" && method === METODO_MERCADO_PAGO) {
+        try {
+          await irAMercadoPago(result.id, mode === "abono" ? "abono" : "saldo");
+          return;
+        } catch (e) {
+          await showError(
+            "Tu reserva quedó registrada, pero no pudimos abrir Mercado Pago: " +
+              e.message,
+          );
+          return;
+        }
+      }
       await notifySuccess(
         onlyQuote ? "Cotización guardada" : "Reserva registrada",
       );

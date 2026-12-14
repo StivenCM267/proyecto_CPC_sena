@@ -25,9 +25,8 @@ const ENTITIES = {
       },
       {
         key: "imagen_destino",
-        label: "Ruta de imagen",
-        type: "text",
-        placeholder: "destinos/mi-imagen.jpg",
+        label: "Imagen del destino",
+        type: "image",
       },
       {
         key: "estado_destino",
@@ -259,7 +258,7 @@ const ENTITIES = {
         fk: "destinos",
         nullable: true,
       },
-      { key: "imagen_item", label: "Ruta de imagen", type: "text" },
+      { key: "imagen_item", label: "Imagen del servicio", type: "image", full: true },
       {
         key: "estado_item",
         label: "Estado",
@@ -814,28 +813,32 @@ const CATALOG_SUBTYPES = {
     {
       key: "ext_id_hotel_incluido_plan",
       label: "Hotel incluido (opcional)",
-      type: "fk-hotel",
+      type: "fk-item",
+      tipoItem: "HOTEL",
       nullable: true,
     },
     // ── Contenido de la página de detalle (plan.html). Todo es opcional: si falta, esa sección se oculta ──
     {
       key: "ext_ids_actividades_plan",
-      label: "IDs de actividades incluidas",
-      type: "text",
-      placeholder: "Ej: 4,5 (ver el ID en el listado del catálogo)",
+      label: "Actividades incluidas",
+      type: "multi-item",
+      tipoItem: "ACTIVIDAD",
+      full: true,
+      vacio:
+        "Todavía no hay actividades creadas. Crea primero un servicio de tipo ACTIVIDAD y vuelve a editar este plan.",
     },
     {
       key: "ext_id_transporte_incluido_plan",
-      label: "ID del transporte incluido (opcional)",
-      type: "number",
-      min: 1,
+      label: "Transporte incluido (opcional)",
+      type: "fk-item",
+      tipoItem: "TRANSPORTE",
+      nullable: true,
     },
     {
       key: "ext_galeria_plan",
-      label: "Galería de fotos (una ruta por línea)",
-      type: "textarea",
+      label: "Galería de fotos",
+      type: "gallery",
       full: true,
-      placeholder: "imagenes/foto1.jpg\nimagenes/foto2.jpg",
     },
     {
       key: "ext_itinerario_plan",
@@ -903,8 +906,8 @@ const CATALOG_SUBTYPES = {
     },
     {
       key: "ext_imagen_actividad",
-      label: "Imagen (ruta opcional)",
-      type: "text",
+      label: "Imagen de la actividad (opcional)",
+      type: "image",
     },
   ],
   TRANSPORTE: [

@@ -342,6 +342,23 @@ CREATE TABLE abonos (
   CONSTRAINT ck_abonos_valor CHECK (valor_abono > 0)
 ) ENGINE=InnoDB;
 
+-- Pagos aprobados por Mercado Pago que ya se convirtieron en abono (Fase 7).
+-- payment_id_mp es UNIQUE: aunque el aviso llegue dos veces (regreso del cliente + webhook), el abono se crea UNA sola vez.
+CREATE TABLE pagos_mercadopago (
+  id_pago_mp         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  payment_id_mp      VARCHAR(30) NOT NULL,
+  id_venta_pago_mp   INT UNSIGNED NOT NULL,
+  id_abono_pago_mp   INT UNSIGNED NOT NULL,
+  monto_pago_mp      DECIMAL(12,2) NOT NULL,
+  estado_pago_mp     VARCHAR(30) NOT NULL,
+  fecha_pago_mp      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_pago_mp),
+  UNIQUE KEY uq_pagos_mp_payment (payment_id_mp),
+  KEY idx_pagos_mp_venta (id_venta_pago_mp),
+  CONSTRAINT fk_pagos_mp_venta FOREIGN KEY (id_venta_pago_mp) REFERENCES ventas (id_venta),
+  CONSTRAINT fk_pagos_mp_abono FOREIGN KEY (id_abono_pago_mp) REFERENCES abonos (id_abono)
+) ENGINE=InnoDB;
+
 CREATE TABLE boletas (
   id_boleta         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   num_boleta        VARCHAR(40) NOT NULL,                        -- siempre en MAYÚSCULAS
@@ -403,7 +420,8 @@ INSERT INTO metodos_pagos (id_metodo_pago, nombre_metodo) VALUES
   (2, 'Tarjeta débito'),
   (3, 'PSE'),
   (4, 'Nequi'),
-  (5, 'Efectivo');
+  (5, 'Efectivo'),
+  (6, 'Mercado Pago');
 
 INSERT INTO codigos_descuento (id_codigo, codigo, porcentaje_descuento, estado_codigo) VALUES
   (1, 'PROM11', 0.1000, 'activo'),

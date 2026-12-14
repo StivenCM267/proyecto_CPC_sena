@@ -4,6 +4,8 @@ import { showError, notifySuccess } from "../../services/alerts";
 import { homeFor } from "../../utils/roles";
 import { Link } from "react-router-dom";
 import { money } from "../../utils/format";
+import { METODO_MERCADO_PAGO } from "../../services/pagosService";
+import PagarMercadoPago from "./PagarMercadoPago";
 export default function BookingConfirmation({ result, user, contact }) {
   const quote = result.kind === "quote";
   const { authenticate } = useAuth();
@@ -27,6 +29,13 @@ export default function BookingConfirmation({ result, user, contact }) {
     }
   }
 
+  const preferencia = result.pricing?.paymentPreference;
+  const pagarConMP =
+    !quote &&
+    result.id &&
+    preferencia?.method === METODO_MERCADO_PAGO &&
+    preferencia.mode !== "despues";
+
   return (
     <div className="rs-done">
       <div className="rs-done-icon">
@@ -36,7 +45,9 @@ export default function BookingConfirmation({ result, user, contact }) {
       <p className="rs-done-sub">
         {quote
           ? "Tu cotización quedó registrada. No se han descontado cupos."
-          : "Guardamos tu cupo. Un asesor te contactará para coordinar el pago."}
+          : pagarConMP
+            ? "Guardamos tu cupo. Falta completar el pago con Mercado Pago para avanzar."
+            : "Guardamos tu cupo. Un asesor te contactará para coordinar el pago."}
       </p>
       <div className="rs-ticket">
         <div className="rs-ticket-head">
@@ -122,6 +133,14 @@ export default function BookingConfirmation({ result, user, contact }) {
         </div>
       )}
       <div className="rs-done-actions">
+        {pagarConMP && (
+          <PagarMercadoPago
+            ventaId={result.id}
+            modo={preferencia.mode === "abono" ? "abono" : "saldo"}
+          >
+            Pagar {money(preferencia.requestedAmount)} con Mercado Pago
+          </PagarMercadoPago>
+        )}
         {user && (
           <Link className="btn-primary" to={homeFor(user)}>
             {user.role === "estudiante" ? "Ver mi viaje" : "Ver mi cuenta"}

@@ -17,6 +17,7 @@ const Home = lazy(() => import("../pages/HomePage")),
   Plan = lazy(() => import("../pages/PlanPage")),
   Builder = lazy(() => import("../pages/BuilderPage")),
   Booking = lazy(() => import("../pages/BookingPage")),
+  PagoResultado = lazy(() => import("../pages/PagoResultadoPage")),
   Login = lazy(() => import("../pages/LoginPage")),
   Recover = lazy(() => import("../pages/RecoverPage")),
   Account = lazy(() => import("../pages/AccountPage")),
@@ -62,6 +63,14 @@ export default function AppRouter() {
             <Route path="plan" element={<Plan />} />
             <Route path="armar-plan" element={<Builder />} />
             <Route path="reservar" element={<Booking />} />
+            <Route
+              path="pago/resultado"
+              element={
+                <Protected>
+                  <PagoResultado />
+                </Protected>
+              }
+            />
             <Route
               path="mi-cuenta"
               element={

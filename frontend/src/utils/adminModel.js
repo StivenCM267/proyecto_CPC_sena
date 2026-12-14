@@ -109,10 +109,34 @@ export function adminModel(DB) {
         total > 0 ? Math.min(Math.round((totalAbonado / total) * 100), 100) : 0,
     };
   }
-  const hotels = () => DB.catalogo_items.filter((i) => i.tipo_item === "HOTEL");
+  // Servicios que ya existen de un tipo (HOTEL, ACTIVIDAD, TRANSPORTE...) para elegirlos por su nombre.
+  // Los inactivos no se ofrecen, salvo los ya elegidos (para no ocultarlos en silencio al editar).
+  function itemOptions(tipo, selected) {
+    const elegidos = new Set(
+      String(selected ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    );
+    return DB.catalogo_items
+      .filter(
+        (i) =>
+          i.tipo_item === tipo &&
+          (i.estado_item === "activo" || elegidos.has(String(i.id_item))),
+      )
+      .map((i) => {
+        const destino = i.id_destino_item
+          ? getRecord("destinos", i.id_destino_item)?.nombre_destino
+          : null;
+        return {
+          value: i.id_item,
+          label:
+            i.nombre_item +
+            (destino ? ` · ${destino}` : "") +
+            (i.estado_item === "activo" ? "" : " (inactivo)"),
+        };
+      });
+  }
   return {
     getRecord,
-    hotels,
+    itemOptions,
     fkLabel,
     fkOptions,
     searchText,

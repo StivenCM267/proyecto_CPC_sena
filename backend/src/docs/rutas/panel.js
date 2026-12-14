@@ -57,6 +57,17 @@ module.exports = () => ({
     }
   },
 
+  "/admin/uploads/firma": {
+    post: {
+      tags: ["Servicios (panel)"], summary: "Firma para subir una imagen a Cloudinary", operationId: "imagenFirma", security: SESION,
+      description: "El panel pide esta firma y con ella sube la imagen **directo a Cloudinary** (`uploadUrl`); la API nunca recibe el archivo. La firma restringe la carpeta y los formatos (jpg, jpeg, png, webp) y caduca a los pocos minutos. `503` si el backend no tiene las variables `CLOUDINARY_*`." + permiso("catalogo_items", "editar"),
+      responses: {
+        200: ok("Datos firmados para subir una imagen", { type: "object", properties: { cloudName: { type: "string" }, apiKey: { type: "string" }, timestamp: { type: "integer" }, folder: { type: "string" }, allowedFormats: { type: "string" }, maxMb: { type: "integer" }, signature: { type: "string" }, uploadUrl: { type: "string" } } }),
+        503: { description: "Cloudinary no está configurado en el backend.", content: { "application/json": { schema: ref("Mensaje"), example: { mensaje: "La subida de imágenes no está configurada (faltan las variables CLOUDINARY_* en el backend)" } } } },
+        ...noAutorizado
+      }
+    }
+  },
   "/admin/catalogos": {
     get: {
       tags: ["Catálogos (panel)"], summary: "Modelo completo para el panel", operationId: "catalogosTodo", security: SESION,

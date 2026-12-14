@@ -1,0 +1,43 @@
+/* Subida de imágenes y selección de servicios en los formularios del panel.
+   Va en su propio archivo porque admin.css es una hoja protegida (ver test/original-css.sha256.json). */
+.img-upload { display: flex; flex-direction: column; gap: .6rem; }
+.img-upload-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.img-upload-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.img-upload-btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .5rem .9rem; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--blue-mid); background: var(--blue-light); color: var(--blue-mid);
+  font: inherit; font-size: .82rem; font-weight: 600;
+}
+.img-upload-btn:hover:not(:disabled) { background: var(--blue-mid); color: #fff; }
+.img-upload-btn:disabled { opacity: .6; cursor: progress; }
+.img-upload-btn--ghost { background: transparent; border-color: var(--gray-border); color: var(--gray-mid); }
+.img-upload-btn--ghost:hover:not(:disabled) { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.img-upload-spin { animation: img-upload-giro 1s linear infinite; }
+@keyframes img-upload-giro { to { transform: rotate(360deg); } }
+.img-upload-error { font-size: .78rem; color: var(--red); background: var(--red-light); border-radius: 8px; padding: .45rem .65rem; }
+
+.img-upload-thumb {
+  width: 100%; max-width: 220px; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 10px; border: 1px solid var(--gray-border); background: var(--gray-bg);
+}
+.img-upload-thumb--rota { display: flex; align-items: center; justify-content: center; color: var(--gray-mid); font-size: 1.6rem; }
+
+.img-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .6rem; }
+.img-gallery-item { display: flex; flex-direction: column; gap: .3rem; }
+.img-gallery-item .img-upload-thumb { max-width: none; }
+.img-gallery-tools { display: flex; justify-content: space-between; gap: .25rem; }
+.img-gallery-tools button {
+  flex: 1; border: 1px solid var(--gray-border); background: #fff; color: var(--gray-mid);
+  border-radius: 6px; padding: .2rem 0; cursor: pointer;
+}
+.img-gallery-tools button:hover:not(:disabled) { border-color: var(--blue-mid); color: var(--blue-mid); }
+.img-gallery-tools button:disabled { opacity: .35; cursor: default; }
+
+.item-checklist-list {
+  max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: .1rem;
+  border: 1px solid var(--gray-border); border-radius: 8px; padding: .35rem;
+}
+.item-checklist-row { display: flex; align-items: center; gap: .55rem; padding: .35rem .45rem; border-radius: 6px; font-size: .86rem; cursor: pointer; }
+.item-checklist-row:hover { background: var(--gray-bg); }
+.item-checklist-empty { font-size: .82rem; color: var(--gray-mid); background: var(--gray-bg); border-radius: 8px; padding: .6rem .75rem; }
