@@ -1,4 +1,6 @@
 import { ENTITIES, CATALOG_SUBTYPES } from "../../data/adminSchema";
+import { ImageField, GalleryField } from "./ImageUpload";
+import ItemChecklist from "./ItemChecklist";
 // Un campo del formulario (etiqueta + control + ayuda). Los controles no son
 // controlados: AdminPage lee el formulario completo con FormData al guardar.
 function Control({ field, value, model, id }) {
@@ -56,7 +58,8 @@ function Control({ field, value, model, id }) {
         </select>
       );
     }
-    case "fk-hotel":
+    // Un servicio que ya existe (hotel, transporte...), elegido por su nombre
+    case "fk-item":
       return (
         <select
           {...common}
@@ -64,13 +67,28 @@ function Control({ field, value, model, id }) {
           defaultValue={String(val)}
         >
           {field.nullable && <option value="">— Ninguno —</option>}
-          {model.hotels().map((h) => (
-            <option key={h.id_item} value={h.id_item}>
-              #{h.id_item} — {h.nombre_item}
+          {model.itemOptions(field.tipoItem, val).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
             </option>
           ))}
         </select>
       );
+    // Varios servicios que ya existen (las actividades de un plan), marcados en una lista
+    case "multi-item":
+      return (
+        <ItemChecklist
+          name={field.key}
+          value={val}
+          options={model.itemOptions(field.tipoItem, val)}
+          vacio={field.vacio}
+        />
+      );
+    // Archivo de imagen que se sube a Cloudinary; el valor guardado es la URL
+    case "image":
+      return <ImageField id={id} name={field.key} value={val} />;
+    case "gallery":
+      return <GalleryField id={id} name={field.key} value={val} />;
     case "password":
       return (
         <input

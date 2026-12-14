@@ -1,6 +1,6 @@
 import {
   iniciarSesionAPI, registrarClienteAPI, solicitarRecuperacionAPI, restablecerPasswordAPI, obtenerPerfilAPI, actualizarPerfilAPI, cambiarPasswordAPI,
-  leerSesion, guardarSesion, borrarSesion, sesionExpirada, aUsuarioCPC
+  leerSesion, guardarSesion, borrarSesion, sesionExpirada, aUsuarioCPC, API, peticion
 } from './authService.js';
 import { calcularCotizacionAPI } from './cotizacionesService.js';
 import {
@@ -172,6 +172,11 @@ export async function api(path, options = {}) {
   if (path === '/admin/model' && method === 'GET') {
     const [catalogos, usuarios] = await Promise.all([conToken(listarCatalogosAPI), cargarUsuarios()]);
     return { ...catalogos, ...usuarios };
+  }
+
+  // Firma para subir una imagen a Cloudinary (el archivo no pasa por la API)
+  if (path === '/admin/uploads/firma' && method === 'POST') {
+    return conToken((t) => peticion(`${API}/admin/uploads/firma`, { metodo: 'POST', token: t }));
   }
 
   // Abonos: solo se registran (no se editan ni se borran, regla 8.6)

@@ -7,7 +7,7 @@ const files = {
   catalogo: ["main", "style", "catalogo", "viajes", "cpc-account", "theme"],
   viaje: ["main", "style", "viajes", "cpc-account", "theme"],
   portal: ["main", "style", "admin", "cpc-account", "portal", "theme"],
-  admin: ["main", "admin", "theme"],
+  admin: ["main", "admin", "admin-upload", "theme"],
 };
 export function styleGroup(path) {
   const first = path.split("/")[1]?.replace(".html", "");
