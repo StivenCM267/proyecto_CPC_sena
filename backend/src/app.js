@@ -12,6 +12,7 @@ const cotizacionesRoutes = require("./cotizaciones/cotizaciones.routes");
 const ventasRoutes = require("./ventas/ventas.routes");
 const contactoRoutes = require("./contacto/contacto.routes");
 const leoRoutes = require("./leo/leo.routes");
+const pagosRoutes = require("./pagos/pagos.routes");
 const { documentacion } = require("./docs/swagger");
 
 const app = express();
@@ -45,6 +46,7 @@ app.use("/api/admin/uploads", uploadsRoutes); // firma para subir imágenes a Cl
 app.use("/api/catalogo", catalogoPublicoRoutes);
 app.use("/api/cotizaciones", cotizacionesRoutes);
 app.use("/api/leo", leoRoutes); // asistente virtual Leo (pública, con límite de mensajes)
+app.use("/api/pagos", pagosRoutes);
 // Cotizaciones guardadas, ventas, portal y boletas (cada ruta define su propia seguridad)
 app.use("/api", ventasRoutes);
 app.use("/api", contactoRoutes);
