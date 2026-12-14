@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 // Mismo orden de hojas de estilo que cada HTML original. No mezclar CSS de otras páginas.
 const files = {
-  home: ["main", "style", "tutorial", "cpc-account", "theme"],
-  login: ["main", "login", "cpc-account", "theme"],
+  home: ["main", "style", "tutorial", "cpc-account", "legal", "theme"],
+  login: ["main", "login", "cpc-account", "legal", "theme"],
   catalogo: ["main", "style", "catalogo", "viajes", "cpc-account", "theme"],
   viaje: ["main", "style", "viajes", "cpc-account", "theme"],
   portal: ["main", "style", "admin", "cpc-account", "portal", "theme"],

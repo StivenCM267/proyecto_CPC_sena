@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatCOP, formatDate } from "../../utils/format";
-import { quotationCard } from "../../utils/portalModel";
+import { quotationCard, estadoReserva } from "../../utils/portalModel";
 function HistoryCard({ db, cot, onCancel }) {
   const [open, setOpen] = useState(false);
   const { destino, pago, servicios } = quotationCard(db, cot);
+  const estado = estadoReserva(db, cot);
   // Regla 10.1: solo se puede cancelar una reserva que no esté cancelada y no tenga abonos
   const venta = db.ventas.find((v) => v.id_cotizacion_venta === cot.id_cotizacion);
   const puedeCancelar =
@@ -25,9 +26,7 @@ function HistoryCard({ db, cot, onCancel }) {
           </div>
         </div>
         <div className="mc-hist-badges">
-          <span className={"badge badge--" + cot.estado_cotizacion}>
-            {cot.estado_cotizacion}
-          </span>
+          <span className={"badge badge--" + estado.clase}>{estado.texto}</span>
         </div>
       </div>
       <div className="mc-hist-total">{formatCOP(cot.total_cotizacion)}</div>

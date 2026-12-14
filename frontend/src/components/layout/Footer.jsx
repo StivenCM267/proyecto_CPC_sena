@@ -196,15 +196,18 @@ export default function Footer() {
               Legal
             </div>
             <nav aria-label="Legal">
-              <a href="#" className="footer-link">
+              <Link to="/politica-de-privacidad" className="footer-link">
                 Política de privacidad
-              </a>
-              <a href="#" className="footer-link">
+              </Link>
+              <Link to="/terminos-y-condiciones" className="footer-link">
                 Términos y condiciones
-              </a>
-              <a href="#" className="footer-link">
+              </Link>
+              <Link
+                to="/politica-de-privacidad#cookies"
+                className="footer-link"
+              >
                 Política de cookies
-              </a>
+              </Link>
             </nav>
           </div>
         </div>
