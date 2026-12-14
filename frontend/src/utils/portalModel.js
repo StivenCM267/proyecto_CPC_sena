@@ -32,6 +32,18 @@ export function accountModel(db, user) {
   return { cotizaciones, ventas };
 }
 
+// Etiqueta que se muestra en una tarjeta del historial. Una cotización confirmada deja de ser lo que
+// importa cuando ya hay venta: la etiqueta sigue el estado de la venta (Pendiente, Parcial, Pagado o
+// Cancelado). Sin venta, se muestra el estado de la cotización (abierto, abandonado...).
+export function estadoReserva(db, cot) {
+  const venta = db.ventas.find((v) => v.id_cotizacion_venta === cot.id_cotizacion);
+  const estado = venta
+    ? db.estados_ventas.find((e) => e.id_estado_venta === venta.id_estado_venta)
+    : null;
+  const texto = estado ? estado.descripcion_estado : cot.estado_cotizacion;
+  return { texto, clase: String(texto).toLowerCase() };
+}
+
 // Datos de una tarjeta del historial (una cotización y su venta, si existe).
 export function quotationCard(db, cot) {
   const detalles = db.detalles_ventas.filter(

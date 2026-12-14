@@ -17,9 +17,9 @@ const Home = lazy(() => import("../pages/HomePage")),
   Plan = lazy(() => import("../pages/PlanPage")),
   Builder = lazy(() => import("../pages/BuilderPage")),
   Booking = lazy(() => import("../pages/BookingPage")),
-  PagoResultado = lazy(() => import("../pages/PagoResultadoPage")),
   Login = lazy(() => import("../pages/LoginPage")),
   Recover = lazy(() => import("../pages/RecoverPage")),
+  Legal = lazy(() => import("../pages/LegalPage")),
   Account = lazy(() => import("../pages/AccountPage")),
   Trip = lazy(() => import("../pages/TripPage")),
   Admin = lazy(() => import("../pages/AdminPage"));
@@ -64,12 +64,12 @@ export default function AppRouter() {
             <Route path="armar-plan" element={<Builder />} />
             <Route path="reservar" element={<Booking />} />
             <Route
-              path="pago/resultado"
-              element={
-                <Protected>
-                  <PagoResultado />
-                </Protected>
-              }
+              path="terminos-y-condiciones"
+              element={<Legal doc="terminos" />}
+            />
+            <Route
+              path="politica-de-privacidad"
+              element={<Legal doc="privacidad" />}
             />
             <Route
               path="mi-cuenta"

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useApi } from "../hooks/useApi";
+import LegalModal from "../components/legal/LegalModal";
 export default function LoginPage() {
   const [register, setRegister] = useState(false),
     [shown, setShown] = useState({}),
@@ -17,6 +18,8 @@ export default function LoginPage() {
     [schoolMode, setSchoolMode] = useState(false),
     [schoolId, setSchoolId] = useState(""),
     [courseId, setCourseId] = useState(""),
+    [terms, setTerms] = useState(false),
+    [legal, setLegal] = useState(null), // { doc, aceptable } mientras la ventana de lectura está abierta
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [errors, setErrors] = useState({}),
@@ -357,6 +360,25 @@ export default function LoginPage() {
                   <span className="btn-text">Ingresar</span>
                   <span className="spinner"></span>
                 </button>
+                <p className="legal-note">
+                  Al ingresar aceptas nuestros{" "}
+                  <button
+                    type="button"
+                    className="legal-link"
+                    onClick={() => setLegal({ doc: "terminos" })}
+                  >
+                    Términos y condiciones
+                  </button>{" "}
+                  y la{" "}
+                  <button
+                    type="button"
+                    className="legal-link"
+                    onClick={() => setLegal({ doc: "privacidad" })}
+                  >
+                    Política de privacidad
+                  </button>
+                  .
+                </p>
               </form>
               <p className="switch-text mobile-only">
                 ¿No tienes cuenta?{" "}
@@ -751,37 +773,37 @@ export default function LoginPage() {
                   </div>
                 </div>
                 <label className="check-wrap sm terms-check">
-                  <input type="checkbox" id="rg_terms" name="terms" />
+                  <input
+                    type="checkbox"
+                    id="rg_terms"
+                    name="terms"
+                    checked={terms}
+                    onChange={(e) => setTerms(e.target.checked)}
+                  />
                   <span className="check-box">
                     <i className="ti ti-check"></i>
                   </span>
                   <span className="check-text">
                     Acepto los{" "}
-                    <Link
-                      to="/#contacto"
-                      className="link-sm"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        notify(
-                          "Solicita a la agencia las condiciones y la política de tratamiento de datos vigentes.",
-                        );
-                      }}
+                    <button
+                      type="button"
+                      className="legal-link"
+                      onClick={() =>
+                        setLegal({ doc: "terminos", aceptable: true })
+                      }
                     >
                       Términos y condiciones
-                    </Link>{" "}
+                    </button>{" "}
                     y la{" "}
-                    <Link
-                      to="/#contacto"
-                      className="link-sm"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        notify(
-                          "Solicita a la agencia las condiciones y la política de tratamiento de datos vigentes.",
-                        );
-                      }}
+                    <button
+                      type="button"
+                      className="legal-link"
+                      onClick={() =>
+                        setLegal({ doc: "privacidad", aceptable: true })
+                      }
                     >
-                      Política de tratamiento de datos
-                    </Link>
+                      Política de privacidad
+                    </button>
                   </span>
                 </label>
                 <span className="field-error" id="err_rg_terms">
@@ -815,6 +837,21 @@ export default function LoginPage() {
         </div>
       </div>
 
+      {legal && (
+        <LegalModal
+          initial={legal.doc}
+          onClose={() => setLegal(null)}
+          onAccept={
+            legal.aceptable
+              ? () => {
+                  setTerms(true);
+                  setErrors((v) => ({ ...v, rg_terms: undefined }));
+                  setLegal(null);
+                }
+              : undefined
+          }
+        />
+      )}
       <div
         id="toast"
         className={"toast" + (toast ? " visible" : "")}

@@ -63,6 +63,12 @@ Las imágenes de destinos, servicios, actividades y galerías de los planes se s
 
 Cómo funciona: el panel pide una **firma** al backend (`POST /api/admin/uploads/firma`, solo quien puede editar el catálogo) y con ella sube el archivo directo a Cloudinary. El `API_SECRET` nunca sale del backend. Si faltan las variables, el panel muestra el aviso «La subida de imágenes no está configurada». Las imágenes antiguas (rutas como `imagenes/cartagena.jfif`) siguen funcionando.
 
+## Términos y condiciones y política de privacidad
+
+Los textos están en `frontend/src/data/legal.js` (es el único lugar donde se editan). Se ven en `/terminos-y-condiciones` y `/politica-de-privacidad`, en el pie de página, y en una ventana de lectura desde el login y el registro (la casilla de aceptación abre la ventana sin perder lo que ya escribiste).
+
+Antes de publicar: completa `nit`, `direccion` y `rnt` en `EMPRESA` (lo que está vacío no se muestra) y haz revisar los textos por un abogado.
+
 ## Recuperación de contraseña por correo (Gmail)
 
 El enlace de "¿Olvidaste tu contraseña?" se envía por SMTP con Gmail. En `backend/.env` completa `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` y `FRONTEND_URL` (ver `.env.example`). `MAIL_PASS` es una **contraseña de aplicación** de 16 caracteres (se crea en https://myaccount.google.com/apppasswords; exige la verificación en dos pasos), no la contraseña normal de Gmail.
